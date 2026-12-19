@@ -3,7 +3,7 @@
 A formalisation in [Lean 4](https://lean-lang.org) and [Mathlib](https://github.com/leanprover-community/mathlib4)
 of the paper
 
-> G. Canestrari, S. Chen, C. Liverani, *Sinai billiards in 3D are exponentially mixing*.
+> G. Canestrari, S. Chen, C. Liverani, *Sinai billiards and the Lorentz gas in dimension three*.
 
 ## What is proved
 

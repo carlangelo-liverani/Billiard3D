@@ -7,7 +7,7 @@ import Billiard3D.PeriodicOrbits.DoubledTable
 This file is the entry point of the project. It collects, in a form meant to be read, the
 definitions on which the main results depend and the main theorems of the paper
 
-  *Sinai billiards in 3D are exponentially mixing*.
+  *Sinai billiards and the Lorentz gas in dimension three*.
 
 A reader who wants to check what has been proved only needs to read this file: every result
 below is proved in the rest of the library, and Lean checks that the statements here are the ones
