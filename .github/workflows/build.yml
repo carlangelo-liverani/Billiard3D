@@ -10,9 +10,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      # Cache only our own build: the whole folder .lake (with Mathlib) is too large to be saved.
+      # Mathlib is downloaded already compiled by lean-action.
+      - uses: actions/cache@v6
+        with:
+          path: .lake/build
+          key: build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
       - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
       - name: No sorry, admit or extra axiom
         run: |
-          ! grep -rnwE --include='*.lean' 'sorry|admit|native_decide' Billiard3D
+          ! grep -rnwE --include='*.lean' 'sorry|admit|native_decide' Billiard3D || exit 1
           ! grep -rnE --include='*.lean' '^\s*axiom ' Billiard3D
