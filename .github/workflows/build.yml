@@ -1,0 +1,18 @@
+# Builds the project on every push and checks that no proof is missing.
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: No sorry, admit or extra axiom
+        run: |
+          ! grep -rnwE --include='*.lean' 'sorry|admit|native_decide' Billiard3D
+          ! grep -rnE --include='*.lean' '^\s*axiom ' Billiard3D

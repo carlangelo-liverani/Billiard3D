@@ -1,0 +1,20 @@
+# Builds the documentation (doc-gen4) and publishes it, with the folder home_page/, on GitHub Pages.
+# Enable it in the repository settings: Settings > Pages > Source: "GitHub Actions".
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover-community/docgen-action@main
