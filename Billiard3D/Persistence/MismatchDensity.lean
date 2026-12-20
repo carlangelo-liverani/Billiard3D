@@ -1,5 +1,7 @@
-import Billiard3D.Persistence.MismatchDet
-import Billiard3D.Persistence.MismatchLocal
+module
+
+public import Billiard3D.Persistence.MismatchDet
+public import Billiard3D.Persistence.MismatchLocal
 
 /-!
 # The partner maps and their derivatives (for Paper `lem:mismatch`)
@@ -8,6 +10,8 @@ import Billiard3D.Persistence.MismatchLocal
 collision, are given by the inverse function theorem, and their Jacobians are quotients of area
 elements of fronts.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SinaiBilliard.Table.isNext_iff",
+    "SinaiBilliard.Table.mu_invariant",
+    "SinaiBilliard.Table.exponential_mixing",
+    "SinaiBilliard.Table.central_limit_theorem",
+    "SinaiBilliard.Table.lorentz_gas",
+    "SinaiBilliard.Table.diffusion_posDef"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,5 +1,7 @@
-import Billiard3D.StandardPairs.TableParams
-import Billiard3D.StandardPairs.StandardFamily
+module
+
+public import Billiard3D.StandardPairs.TableParams
+public import Billiard3D.StandardPairs.StandardFamily
 
 /-!
 # Standard families of a table
@@ -10,6 +12,8 @@ add this condition, as `Params.IsStdPairOf` does for the pairs.
 * `Params.IsGenFamilyOf P T 𝒢`: the set `𝓕₊` of the paper, for the table `T`.
 * `Params.IsStdFamilyOf P T w B 𝒢`: the set `𝓕` of Paper `def:standard-family`, for the table `T`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

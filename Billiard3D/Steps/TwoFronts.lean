@@ -1,5 +1,8 @@
-import Billiard3D.Steps.GraphInvariance
-import Billiard3D.Steps.JacobianCore
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Billiard3D.Steps.GraphInvariance
+public import Billiard3D.Steps.JacobianCore
 
 /-!
 # Two fronts after a collision (Paper `lem:two-fronts`)
@@ -13,6 +16,8 @@ radius of the sphere.
 The matrices are `3 × 3`, as in the paper. Since `Bp = 0` and `Θp₊ = 0`, the determinants of `Id + τB` and
 `Id + sΘ` are those of their restrictions to `p^⊥` and `p₊^⊥`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set
 
@@ -397,10 +402,10 @@ depends only on the table and on `C_B`, such that the following holds for two co
 radius (`κ` is its inverse), with data `(n, p, τ, s, B)` and `(n', p', τ', s', B')` as in `FrontHit`; in
 particular `‖B‖, ‖B'‖ ≤ C_B`. Let `Θ`, `Θ'` be as in Paper `eq:Theta`, `Δ` the sum of the gaps (`frontGap`), and
 `ω` the norm of `(Id + τB)⁻¹` on `p^⊥`, so that `ω ≤ 1`. Then
-* (a) `‖(Id + σΘ)⁻¹ η₊‖ ≤ C cos φ` for all `σ ∈ [τmin/8, τmax]`;
-* (b) `‖𝐔_s(Θ) - 𝐔_s'(Θ')‖ ≤ ω ‖B - B'‖ + C Δ` and
+* `‖(Id + σΘ)⁻¹ η₊‖ ≤ C cos φ` for all `σ ∈ [τmin/8, τmax]`;
+* `‖𝐔_s(Θ) - 𝐔_s'(Θ')‖ ≤ ω ‖B - B'‖ + C Δ` and
   `‖(𝐔_s(Θ) - 𝐔_s'(Θ')) η₊‖ ≤ C (cos φ ‖B - B'‖ + Δ)`;
-* (c) `J₀ = cos φ det(Id + sΘ) det(Id + τB)` belongs to `[e^{-C}, e^C]`, and
+* `J₀ = cos φ det(Id + sΘ) det(Id + τB)` belongs to `[e^{-C}, e^C]`, and
   `|ln J₀ - ln J₀'| ≤ C (‖B - B'‖ + Δ)`. -/
 theorem Table.two_fronts (T : Table) (c : TableConst) {CB : ℝ} (hCB : 0 ≤ CB) : ∃ C > 0,
     ∀ (i : Fin T.k) (κ : ℝ), κ = (T.radius i)⁻¹ →

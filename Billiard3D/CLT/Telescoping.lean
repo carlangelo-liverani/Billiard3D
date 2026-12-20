@@ -1,10 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # From correlations to the Central Limit Theorem (proof of Paper `thm:CLT`, "Telescoping")
 
 No billiard here: a sequence `g j` of bounded functions on a probability space.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 

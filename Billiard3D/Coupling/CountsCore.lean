@@ -1,4 +1,7 @@
-import Billiard3D.Coupling.ChildrenDisjoint
+module
+
+public import Billiard3D.Coupling.ChildrenDisjoint
+public import Billiard3D.Setting.BilliardMeasure
 
 /-!
 # The family produced by one collision (Paper `lem:counts`)
@@ -7,6 +10,8 @@ For a pair `ℓ`, the children are evolved, each with its own step, until the st
 collide (`Table.one_collision`). The result is a family of pairs `𝒜` with `μ^♭_𝒜 = (𝓕_♭)_* μ^♭_ℓ`
 and `W(𝒜) ≤ θ W(ℓ) + g C`, where `g` bounds the number of the generations.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

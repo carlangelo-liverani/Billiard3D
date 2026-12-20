@@ -1,8 +1,12 @@
-import Billiard3D.Setting.BilliardMeasure
+module
+
+public import Billiard3D.Setting.BilliardMeasure
 
 /-!
 # The mixing of the billiard map (Paper `rem:mixing`), as a hypothesis
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal

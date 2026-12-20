@@ -1,5 +1,8 @@
-import Billiard3D.Persistence.Couples
-import Billiard3D.Persistence.LossCore
+module
+
+public import Billiard3D.Persistence.Couples
+public import Billiard3D.Persistence.LossCore
+public import Billiard3D.Persistence.UpdateGaps
 
 /-!
 # The couples after one collision: definition, gaps, injectivity (for Paper `prop:persistence`)
@@ -8,6 +11,8 @@ From the functions `q i j` of `Table.Couples` one gets those of the next level: 
 `q i j` (Paper `def:update`) is restricted to the points of the piece `U` whose partner is in the piece
 `U'`, and multiplied by the cutoffs near the boundaries of `U` and of `U'`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -155,7 +160,7 @@ def q (r : ℝ) (U : 𝒢₁.ι) (U' : 𝒢₁'.ι) (w : E2) : ℝ :=
 variable {S}
 
 lemma Good.rel (hg : S.Good U U' w) : S.Rel U U' w (S.V U U' w) := by
-  have : S.V U U' w = hg.2.choose := dif_pos hg.2
+  have : S.V U U' w = hg.2.choose := dite_eq_left hg.2
   rw [this]; exact hg.2.choose_spec
 
 lemma Rel.unique (h1 : S.Rel U U' w w') (h2 : S.Rel U U' w w'') : w' = w'' :=
@@ -163,7 +168,7 @@ lemma Rel.unique (h1 : S.Rel U U' w w') (h2 : S.Rel U U' w w'') : w' = w'' :=
 
 lemma Rel.V_eq (h1 : S.Rel U U' w w') : S.V U U' w = w' := by
   have h2 : ∃ w', S.Rel U U' w w' := ⟨w', h1⟩
-  have : S.V U U' w = h2.choose := dif_pos h2
+  have : S.V U U' w = h2.choose := dite_eq_left h2
   rw [this]; exact h2.choose_spec.unique h1
 
 variable (S)
@@ -193,7 +198,8 @@ lemma q_le (hr : 0 < r) (hw : w ∈ (𝒢₁.pair U).D) : S.q r U U' w ≤ S.f U
   unfold q
   split_ifs
   · exact mul_le_of_le_one_left (S.f_nonneg hw)
-      (mul_le_one₀ StdPair.edge_le_one (StdPair.edge_nonneg hr) StdPair.edge_le_one)
+      ((mul_le_of_le_one_left (StdPair.edge_nonneg hr) StdPair.edge_le_one).trans
+        StdPair.edge_le_one)
   · exact S.f_nonneg hw
 
 lemma good_of_pos (h0 : 0 < S.q r U U' w) : S.Good U U' w := by

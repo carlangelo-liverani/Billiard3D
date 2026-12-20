@@ -1,4 +1,7 @@
-import Billiard3D.WStep.SideDefs
+module
+
+public import Billiard3D.WStep.SideDefs
+public import Billiard3D.WStep.DirectionsRef
 
 /-!
 # The cuts between the layers (Paper `lem:cut-contribution`, the curves `{c = c_k}`)
@@ -6,6 +9,8 @@ import Billiard3D.WStep.SideDefs
 * `Table.RefStep.layer_cuts`: the curves `{c = c_k}`, `k ≥ 0`, weigh together at most `C δ^{1-2γ} 𝔓(A^c)`, by
   Paper `lem:level-curves` and `lem:sum-layers`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

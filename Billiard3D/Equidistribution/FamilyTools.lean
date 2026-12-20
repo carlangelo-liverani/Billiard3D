@@ -1,11 +1,14 @@
-import Billiard3D.Equidistribution.AppEPartition
-import Billiard3D.Equidistribution.PeriodicTools
-import Billiard3D.Equidistribution.Mixing
-import Billiard3D.Decay.DecayEqui
+module
+
+public import Billiard3D.Equidistribution.AppEPartition
+public import Billiard3D.Equidistribution.PeriodicTools
+public import Billiard3D.FirstEncounter.FirstClose
 
 /-!
 # Tools for the families (Paper `sec:proof-E`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

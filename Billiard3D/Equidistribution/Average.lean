@@ -1,6 +1,9 @@
-import Billiard3D.Equidistribution.Smoothing
-import Billiard3D.Equidistribution.PeriodicTools
-import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+module
+
+public import Billiard3D.Equidistribution.Smoothing
+public import Billiard3D.Equidistribution.PeriodicTools
+public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+public import Billiard3D.Setting.NearTangency
 
 /-!
 # Mixing for the averages (Paper `lem:average`)
@@ -13,6 +16,8 @@ In the paper the uniformity comes from a Hölder bound of the density of the ave
 fine partition; here it comes from the continuity of the law of `g x` in total variation
 (`smLaw_near`) and the compactness of the set of the states.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory RealInnerProductSpace
 open scoped ENNReal NNReal Quaternion
@@ -85,7 +90,7 @@ lemma eventually_le_of_ac {Ω : Type*} {m0 : MeasurableSpace Ω} {μ ν : Measur
         exact hgf x
 
 /-- The measurable periodic sets. -/
-def perSpace : MeasurableSpace (E3 × E3) where
+@[instance_reducible] def perSpace : MeasurableSpace (E3 × E3) where
   MeasurableSet' S := MeasurableSet S ∧ IsPeriodic S
   measurableSet_empty := ⟨MeasurableSet.empty, fun _ _ => Iff.rfl⟩
   measurableSet_compl S h := ⟨h.1.compl, fun v x => not_congr (h.2 v x)⟩
@@ -116,7 +121,7 @@ lemma measurable_hitO (s : ℝ) (a : Fin T.k × (Fin 3 → ℤ)) : Measurable (T
   (continuous_flow0 s).measurable.comp measurable_bounceAt
 
 /-- `μ^♭`-null periodic sets have null preimages. -/
-theorem null_bounce {τmin s : ℝ} (hF : T.FiniteHorizon) (hg : T.SepBound τmin) (hs : s < τmin)
+theorem null_bounce {τmin s : ℝ} (_hF : T.FiniteHorizon) (hg : T.SepBound τmin) (hs : s < τmin)
     (a : Fin T.k × (Fin 3 → ℤ)) {N : Set (E3 × E3)} (hN : MeasurableSet N) (hNp : IsPeriodic N)
     (h : T.muFlat s N = 0) : stMeas (T.meetsO a ∩ T.hitO s a ⁻¹' N) = 0 := by
   obtain ⟨i, z⟩ := a
@@ -125,10 +130,10 @@ theorem null_bounce {τmin s : ℝ} (hF : T.FiniteHorizon) (hg : T.SepBound τmi
   -- on one obstacle
   have h1 : T.outO (i, z) (flow0 s ⁻¹' N) = 0 := by
     have h2 : T.outO (i, 0) (flow0 s ⁻¹' N) = 0 := by
-      rw [muFlat_apply hg hs hN, mu, Measure.smul_apply, smul_eq_mul, mul_eq_zero] at h
+      rw [muFlat_apply hg hs hN, mu, smul_apply, smul_eq_mul, mul_eq_zero] at h
       rcases h with h | h
       · exact absurd h (ENNReal.inv_ne_zero.2 cell_lt_top.ne)
-      · rw [cellMeasure, Measure.sum_apply _ hN', ENNReal.tsum_eq_zero] at h
+      · rw [cellMeasure, Measure.sum_apply _ hN', tsum_eq_zero_iff] at h
         exact h i
     have e := lintegral_tshift_out (T := T) (f := (flow0 s ⁻¹' N).indicator 1)
       (measurable_one.indicator hN') i 0 z
@@ -206,7 +211,7 @@ theorem average_one {τmin s : ℝ} (hF : T.FiniteHorizon) (hg : T.SepBound τmi
     (hs : s < τmin)
     (hmix : ∀ A B : Set (E3 × E3), MeasurableSet A → MeasurableSet B → IsPeriodic A →
       IsPeriodic B → Tendsto (fun n : ℕ => T.mu (A ∩ (T.F^[n]) ⁻¹' B)) atTop (𝓝 (T.mu A * T.mu B)))
-    {W : E3 × ℍ → ℝ} (hW : Continuous W)
+    {W : E3 × ℍ → ℝ} (_hW : Continuous W)
     (hW1 : ∫⁻ t, ENNReal.ofReal (W t) = 1) {B : Set (E3 × E3)}
     (hBm : MeasurableSet B) (hBp : IsPeriodic B) (a : Fin T.k × (Fin 3 → ℤ))
     (c : E3) {x : E3 × E3} (hx : ‖x.2‖ = 1) {ε : ℝ≥0∞} (hε : 0 < ε) : ∀ᶠ n in atTop,

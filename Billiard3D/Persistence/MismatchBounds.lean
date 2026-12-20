@@ -1,5 +1,8 @@
-import Billiard3D.Persistence.MismatchHat
-import Billiard3D.Persistence.MismatchJac
+module
+
+public import Billiard3D.Persistence.MismatchHat
+public import Billiard3D.Persistence.MismatchJac
+public import Billiard3D.Persistence.MismatchNext
 
 /-!
 # The bounds of the Jacobians in Paper `lem:mismatch`
@@ -8,6 +11,8 @@ With the points of `HatData`: `jac_hat` bounds the gap of the factors `J` of the
 and at `x̂` (the point of `ℓ'` with the position of `x̂`), `maps_hat` gives the partner maps near
 `𝓕_♭x` and `x̂`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

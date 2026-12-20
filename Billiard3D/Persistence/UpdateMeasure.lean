@@ -1,9 +1,15 @@
-import Mathlib.MeasureTheory.Function.Jacobian
-import Billiard3D.StandardPairs.StandardPair
+module
+
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Billiard3D.StandardPairs.StandardGraph
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.CategoryTheory.Category.Init
 
 /-!
 # Comparison of two images of a measure, for `lem:update`
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

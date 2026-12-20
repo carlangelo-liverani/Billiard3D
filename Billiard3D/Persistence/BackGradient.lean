@@ -1,6 +1,8 @@
-import Billiard3D.Persistence.MismatchTube
-import Billiard3D.Persistence.MismatchBounds
-import Billiard3D.Coupling.GrowChain
+module
+
+public import Billiard3D.Persistence.MismatchTube
+public import Billiard3D.Persistence.MismatchBounds
+public import Billiard3D.Coupling.GrowChain
 
 /-!
 # The derivative of the time elapsed since the last collision (for Paper `prop:persistence`)
@@ -8,6 +10,8 @@ import Billiard3D.Coupling.GrowChain
 On the leaf of a pair the derivative of `back` is Hölder, with a constant inversely proportional to
 the cosine of the angle at the last collision.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

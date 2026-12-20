@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Coupling.BallChild
+module
+
+public import Billiard3D.Coupling.FlatPairs
+public import Billiard3D.Coupling.BallChild
 
 /-!
 # A disc of a pair through one collision: the steps (for Paper `lem:one-collision`)
@@ -9,6 +11,8 @@ import Billiard3D.Coupling.BallChild
 * `Table.IsPair.disc_step`: one step of the disc.
 * `Table.IsPair.disc_iterate`: the steps through the next collision.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

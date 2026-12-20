@@ -1,11 +1,13 @@
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Coupling.GraphFront
-import Billiard3D.Coupling.DiscCollisionCore
-import Billiard3D.Coupling.JacGap
+module
+
+public import Billiard3D.Coupling.FlatPairs
+public import Billiard3D.Coupling.GraphFront
 
 /-!
 # The fronts of a pair on `Σ_♭` and after one collision are differentiable (for Paper `lem:mismatch`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

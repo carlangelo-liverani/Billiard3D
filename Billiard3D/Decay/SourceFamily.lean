@@ -1,4 +1,8 @@
-import Billiard3D.Decay.SourcePieces
+module
+
+public import Billiard3D.Decay.SourcePieces
+public import Billiard3D.Decay.Classes
+public import Billiard3D.Decay.ConvexDomain
 
 /-!
 # The source fronts and the classes `𝒰_r` (proof of Paper `lem:sources`)
@@ -8,6 +12,8 @@ import Billiard3D.Decay.SourcePieces
 * `cap_piece`: the properties of one piece of a source front;
 * `srcE`, `srcE_mem`, `srcE_holder`: its density.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal
@@ -34,7 +40,7 @@ lemma cls_of_map (hT : T.Adm P) (hev : T.Evolves P w k₀ C₀) (hk₀ : 1 ≤ k
   rw [e, hT.map_iterate_add hν, Function.iterate_one, hT.map_iterate_add h2, h5]
   exact (hE.meas _).symm
 
-/-- The conclusion (b) of Paper `lem:regular`. -/
+/-- The conclusion of the second statement of Paper `lem:regular`. -/
 def RegularB (T : Table) (P : Params) (w : WParams) (B CR : ℝ) : Prop :=
   ∀ 𝒢 : Coll, P.IsGenFamily 𝒢 → (∀ i, T.IsPair P (𝒢.pair i)) →
     ∀ (d : 𝒢.ι → E2 → ℝ) (A H ε m : ℝ), 1 ≤ A → 1 ≤ H → 0 < ε → ε ≤ 1 →
@@ -245,7 +251,7 @@ lemma srcE_mem {g : E3 × E3 → ℝ} {n v : E3} {L c : ℝ} {x : E3 × E3} (hL 
 
 lemma srcE_holder {g : E3 × E3 → ℝ} {n v : E3} {L K : ℝ} {x y : E3 × E3} (hL : 1 ≤ L)
     (hn : ‖n‖ = 1) (hv : ‖v‖ = 1) (hx : ‖x.2‖ = 1) (hy : ‖y.2‖ = 1)
-    (hgx : L⁻¹ ≤ g x ∧ g x ≤ L) (hgy : L⁻¹ ≤ g y ∧ g y ≤ L) (hgl : |g x - g y| ≤ L * ‖x - y‖)
+    (_hgx : L⁻¹ ≤ g x ∧ g x ≤ L) (hgy : L⁻¹ ≤ g y ∧ g y ≤ L) (hgl : |g x - g y| ≤ L * ‖x - y‖)
     (hxy : ‖x - y‖ ≤ K * √‖x.2 - y.2‖) (hnx : 0 ≤ ⟪n, x.2⟫) (hny : 0 ≤ ⟪n, y.2⟫)
     (h2x : 1 / 2 ≤ ⟪v, x.2⟫) (h2y : 1 / 2 ≤ ⟪v, y.2⟫) :
     |srcE g n v L x - srcE g n v L y| ≤ (K + 6) * √‖x.2 - y.2‖ := by

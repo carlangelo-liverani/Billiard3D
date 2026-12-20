@@ -1,5 +1,8 @@
-import Billiard3D.Decay.Enters
-import Billiard3D.Decay.Sources
+module
+
+public import Billiard3D.Decay.Enters
+public import Billiard3D.Decay.Sources
+public import Billiard3D.Decay.TwoFamilies
 
 /-!
 # Two families and decay of correlations, from equidistribution
@@ -7,6 +10,8 @@ import Billiard3D.Decay.Sources
 Paper `prop:two-families` and `thm:decay` under the hypothesis `Table.Equi` (Paper `def:E`), with
 `c_E ≤ 1` arbitrary and `ε` small.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -132,7 +137,7 @@ theorem decay_of_assumption (T : Table) (c : TableConst) {a : ℝ} (ha : 0 < a) 
   · rintro ⟨cE, h0, h1, ε, hε, hεε', hEqui⟩
     have hcE : 0 < cE ∧ cE ≤ 1 := ⟨h0, h1⟩
     dsimp only at hεε'
-    rw [dif_pos hcE] at hεε'
+    rw [dite_eq_left hcE] at hεε'
     exact (h cE hcE).choose_spec.2 ε hε hεε' hEqui
 
 end Billiard3D

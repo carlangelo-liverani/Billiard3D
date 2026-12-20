@@ -1,11 +1,13 @@
-import Billiard3D.Setting.SingularSets
+module
+
+public import Billiard3D.Setting.SingularSets
 
 /-!
 # Near tangencies (Paper `lem:near-tangency`)
 
 The proof moves the point inside `Σ_♭` along a path, and uses that the obstacle of the next
 collision is constant along a path that does not meet `𝔖_{-1}` (`Table.obstacle_const_path`, from
-Paper `lem:sing`(a)). Two paths are needed.
+Paper `lem:sing` (first statement)). Two paths are needed.
 
 * `cap_path`: two points of `Σ_♭` at distance `a` (small) are joined in `Σ_♭` by a path of points at
   distance at most `C a` from them.
@@ -20,6 +22,8 @@ Paper `lem:sing`(a)). Two paths are needed.
 Moreover `𝔖_{-1}` is not empty (`Table.sing_neg_one_nonempty`), so, modulo `ℤ³`, all the points of
 `Σ_♭` are at a bounded distance from it, and the statement is empty if `a + c²` is not small.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace Filter Topology
 open scoped Classical

@@ -1,7 +1,9 @@
-import Billiard3D.WStep.ChildCuts
+module
+
+public import Billiard3D.WStep.ChildCuts
 
 /-!
-# The colliding side (Paper `lem:old-boundary` (a), with the new boundary of Paper `lem:child-weight`)
+# The colliding side (Paper `lem:old-boundary` (first bound), with the new boundary of Paper `lem:child-weight`)
 
 Let the step be of type N and `D_* = D_c`. For each child `U` the boundary functionals of `ℓ_U` are written
 on `∂V_U ⊂ closure D_c`, `V_U = Υ(U)`, in the chart of `ℓ_U` (`StarStep.child_weight`), which is based at a
@@ -19,6 +21,8 @@ The colliding side:
 * `SideStep.colliding_sum`: the estimate, with explicit errors.
 * `colliding_side`: the sum of `p_U W(ℓ_U)` over the children that come from `D_c`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal
@@ -143,7 +147,7 @@ lemma RefStep.Cal_nonneg (h : T.RefStep P ℓ t i z Ds ξ₀ R) (hδ : P.δ ≤ 
   have := h.aligned_point hδ hN hDs hξd hξd (norm_dirU 0)
   exact nonneg_of_mul_nonneg_left ((by positivity : (0 : ℝ) ≤ _).trans this) (by linarith [P.δ_pos])
 
-/-- The bound for `T_U⁻¹ v_U` in the proof of Paper `lem:old-boundary` (a), on `closure D ∩ {h < 0}`. -/
+/-- The bound for `T_U⁻¹ v_U` in the proof of Paper `lem:old-boundary` (first bound), on `closure D ∩ {h < 0}`. -/
 lemma RefStep.aligned_bdry (h : T.RefStep P ℓ t i z Ds ξ₀ R) (hδ : P.δ ≤ T.δtg P.toTableConst P.b)
     (hN : T.TypeN ℓ.toStdGraph P.δ t i z) (hDs : Ds = T.Dc ℓ.toStdGraph i z) {ξd : E2} (hξd : ξd ∈ Ds)
     {F : E2 → E2} (hF : T.ChartExt P ℓ t i z Ds ξ₀ R F) {x : E2}
@@ -160,14 +164,14 @@ lemma RefStep.aligned_bdry (h : T.RefStep P ℓ t i z Ds ξ₀ R) (hδ : P.δ �
 
 /-! ## The sum over the children -/
 
-/-- The error in Paper `lem:old-boundary` (a): `K = Λ`, `θ` bounds `θ_δ`. -/
+/-- The error in Paper `lem:old-boundary` (first bound): `K = Λ`, `θ` bounds `θ_δ`. -/
 def errC (T : Table) (P : Params) (K θ : ℝ) : ℝ :=
   θ + T.Ccr P.toTableConst P.a P.b * (T.Ccos P.toTableConst P.b * √P.δ) +
     K * (T.Cal P.toTableConst P.b (T.Cref P.toTableConst P.b) * (T.Ccos P.toTableConst P.b * √P.δ + P.δ))
 
-/-- The children that come from `D_c`, with explicit errors: Paper `lem:child-weight` (a) with `u = v_U`, the
-stretched direction in the chart of the child, then Paper `lem:old-boundary` (a) for the old boundary and Paper
-`lem:child-weight` (c) for the new one. -/
+/-- The children that come from `D_c`, with explicit errors: Paper `lem:child-weight` (`eq:child-weight`) with `u = v_U`, the
+stretched direction in the chart of the child, then Paper `lem:old-boundary` (first bound) for the old boundary and Paper
+`lem:child-weight` (`eq:new-weight`) for the new one. -/
 theorem SideStep.colliding_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮)
     (w : WParams) (hN : T.TypeN ℓ.toStdGraph P.δ t i z) (hDs : Ds = T.Dc ℓ.toStdGraph i z)
     (hδ : P.δ ≤ T.δcr P.toTableConst P.a P.b) (hδ' : P.δ ≤ T.δtg P.toTableConst P.b)
@@ -335,7 +339,7 @@ theorem SideStep.colliding_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R �
         rw [← mul_assoc, ← ENNReal.ofReal_mul (by linarith)]
         exact mul_le_mul_left (ENNReal.ofReal_le_ofReal hq) _
 
-/-- **Paper `lem:old-boundary` (a)**, together with Paper `lem:child-weight` (a) and (c). Let the step be of type
+/-- **Paper `lem:old-boundary`** (first bound), together with Paper `lem:child-weight` (`eq:child-weight` and `eq:new-weight`). Let the step be of type
 N, `ν = P.νe P.a` and let `u'` be a unit vector orthogonal to `ς̂_G(0)`. For each `ε > 0` there is `δ₀ > 0`,
 which depends only on the table, on the parameters other than `δ`, on `Λ` and on `ε`, such that, if `δ ≤ δ₀`,
 the sum over the children `U` that come from `D_c` satisfies

@@ -1,7 +1,9 @@
-import Billiard3D.CLT.Lorentz
-import Billiard3D.CLT.ThinTube
-import Billiard3D.CLT.DiscChain
-import Billiard3D.CLT.PositiveVarianceTest
+module
+
+public import Billiard3D.CLT.Lorentz
+public import Billiard3D.CLT.ThinTube
+public import Billiard3D.CLT.DiscChain
+public import Billiard3D.CLT.PositiveVarianceTest
 
 /-!
 # Positive variance (Paper `thm:CLT-var`, `cor:lorentz-D`)
@@ -10,6 +12,8 @@ import Billiard3D.CLT.PositiveVarianceTest
 * `Table.Setup.per_sum_nonpos`: the conclusion of Paper `thm:CLT-var`, for real functions on `Σ_♭`;
 * `Table.variance_periodic`, `Table.diffusion_posDef`: the statements on `𝓜`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Matrix
 open scoped ENNReal
@@ -26,7 +30,7 @@ section Basic
 
 variable {T : Table} {P : Params} {w : WParams} {k₀ Nc : ℕ} {C₀ B : ℝ}
 
-/-- Linear combinations of dynamically Hölder functions. -/
+/-- Linear combinations of adapted Hölder functions. -/
 private lemma dyn_add_mul {S S₀ : Set (E3 × E3)} {α F G : ℝ} {f g : E3 × E3 → ℝ}
     (hf : T.DynHolderOn S S₀ α F f) (hg : T.DynHolderOn S S₀ α G g) (t : ℝ) :
     T.DynHolderOn S S₀ α (F + |t| * G) fun x => f x + t * g x := by
@@ -41,7 +45,7 @@ private lemma dyn_add_mul {S S₀ : Set (E3 × E3)} {α F G : ℝ} {f g : E3 × 
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left (hg.holder x hx y hy h) (abs_nonneg t)
 
-/-- A dynamically Hölder function minus a constant. -/
+/-- An adapted Hölder function minus a constant. -/
 private lemma dyn_sub_const {S S₀ : Set (E3 × E3)} {α G : ℝ} {g : E3 × E3 → ℝ}
     (hg : T.DynHolderOn S S₀ α G g) (m : ℝ) :
     T.DynHolderOn S S₀ α (G + |m|) fun x => g x - m := by
@@ -109,7 +113,7 @@ private lemma linear_zero {b c : ℝ} (h : ∀ t : ℝ, 0 ≤ t * b + t ^ 2 * c)
 end Basic
 
 /-- **Paper `eq:CLT-zero`** If the variance of `f` vanishes, the two-sided sum of the correlations of `f`
-with every dynamically Hölder `g` vanishes. The second sum contains the negative times, by the
+with every adapted Hölder `g` vanishes. The second sum contains the negative times, by the
 invariance of `μ^♭`. -/
 theorem Setup.two_sided_zero {T : Table} {P : Params} {w : WParams} {k₀ Nc : ℕ} {C₀ B : ℝ}
     (h : T.Setup P w k₀ C₀ B Nc) {α F G : ℝ} {f g : E3 × E3 → ℝ} (hα : P.γ ≤ α) (hα1 : α ≤ 1)
@@ -392,7 +396,7 @@ private lemma Setup.neg_tail (h : T.Setup P w k₀ C₀ B Nc) {f : E3 × E3 → 
     show K * q - (K * q - i) = i by omega]
 
 /-- Paper `thm:CLT-var` for real functions on `Σ_♭`: if the variance vanishes, the sum along a
-nonsingular periodic orbit is not positive. The flight time is assumed dynamically Hölder. -/
+nonsingular periodic orbit is not positive. The flight time is assumed adapted Hölder. -/
 theorem Setup.per_sum_nonpos (h : T.Setup P w k₀ C₀ B Nc) {Fτ : ℝ}
     (hτ : T.DynHolderM (1 / 2) Fτ T.tau1) {α F : ℝ} {f : E3 × E3 → ℝ} (hα : P.γ ≤ α) (hα1 : α ≤ 1)
     (hf : T.DynHolder P.sf α F f) (hf0 : ∫ x, f x ∂(T.muFlat P.sf) = 0)
@@ -539,7 +543,7 @@ private lemma corr_flat (hT : T.FiniteHorizon) (u v : E3 × E3 → ℝ) (l : ℕ
   refine integral_congr_ae (ae_mu.mono fun x hx => ?_)
   simp only [Fb_iterate hT hg h0 hs (MPos_subset_M hx), flow0_neg_flow0]
 
-/-- A dynamically Hölder function on `𝓜`, as a function on `Σ_♭`. -/
+/-- An adapted Hölder function on `𝓜`, as a function on `Σ_♭`. -/
 private lemma dyn_flat (hT : T.FiniteHorizon) {α F : ℝ} (hα : 0 < α) {u : E3 × E3 → ℝ}
     (hF : 0 ≤ F) (hu : T.DynHolderM α F u) :
     T.DynHolder s α (F * (1 + s) ^ α) fun x => u (flow0 (-s) x) := by

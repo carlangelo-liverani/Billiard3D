@@ -1,10 +1,15 @@
-import Billiard3D.Equidistribution.SingleCouples
-import Billiard3D.Equidistribution.GapClose
-import Billiard3D.FirstEncounter.FirstTent
+module
+
+public import Billiard3D.Equidistribution.SingleCouples
+public import Billiard3D.Equidistribution.GapClose
+public import Billiard3D.FirstEncounter.FirstTent
+public import Billiard3D.Persistence.CouplesIter
 
 /-!
 # The couples of a moved piece and of the piece itself (Paper `app:E`, "Back to the piece")
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal Quaternion

@@ -1,8 +1,14 @@
-import Billiard3D.Coupling.GrowChain
+module
+
+public import Billiard3D.Coupling.CountsCore
+public import Billiard3D.Coupling.GrowOrbit
+public import Billiard3D.Coupling.Partners
 
 /-!
 # The present time in the proof of Paper `lem:grow`: the two partners coincide
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 

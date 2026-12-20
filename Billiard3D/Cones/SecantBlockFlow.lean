@@ -1,5 +1,7 @@
-import Billiard3D.Cones.SecantBlock
-import Billiard3D.Setting.MildTangency
+module
+
+public import Billiard3D.Cones.SecantBlock
+public import Billiard3D.Setting.MildTangency
 
 /-!
 # The local cone condition along the billiard flow (Paper, §3.3 `cor:secant-block`, `lem:separation`)
@@ -24,6 +26,8 @@ The paper writes `[0,t)` and `[δ₀,t)` for the intervals of the collision time
 the state at a collision time is the outgoing one (Paper, §2, and `Flow.lean`) the intervals are
 `(0,t]` (in `Table.SameItin`) and `(δ₀,t]` (in `Table.NoColAfter`).
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace
 

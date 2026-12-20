@@ -1,5 +1,12 @@
-import Billiard3D.Coupling.Fronts
-import Billiard3D.Coupling.PartnerMap
+module
+
+public import Billiard3D.Coupling.CurvatureGap
+public import Billiard3D.Setting.Setting
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Combinatorics.SimpleGraph.Init
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 /-!
 # Two points after a collision with the same sphere, for `lem:update`
@@ -7,6 +14,8 @@ import Billiard3D.Coupling.PartnerMap
 The partner after the collision is unique, and two points with the same partner coincide. The proofs
 use only the secant form of the cones for the two orbits, not the fronts after the collision.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 

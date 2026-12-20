@@ -1,5 +1,7 @@
-import Billiard3D.WStep.DirectionsAligned
-import Billiard3D.Steps.TangencyCut
+module
+
+public import Billiard3D.WStep.DirectionsAligned
+public import Billiard3D.Steps.TangencyCut
 
 /-!
 # The weight of the level curves of `cos φ` (Paper `lem:level-curves`)
@@ -12,6 +14,8 @@ Let the step be of type N. For `x > 0` the curve `{cos φ = x} ⊂ D_c` is a lev
 * `Table.ChartStep.crushing`: Paper `eq:crushing` in a chart with any base point, up to a factor 2.
 * `Table.level_curves`: Paper `lem:level-curves`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

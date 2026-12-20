@@ -1,6 +1,8 @@
-import Billiard3D.Coupling.DiscCollisionCore
-import Billiard3D.Coupling.GraphFront
-import Billiard3D.Coupling.OneCollision
+module
+
+public import Billiard3D.Coupling.GraphFront
+public import Billiard3D.Coupling.OneCollision
+public import Billiard3D.Coupling.FlatPairs
 
 /-!
 # The partner after one collision: preliminaries (for Paper `lem:one-collision`)
@@ -11,6 +13,8 @@ import Billiard3D.Coupling.OneCollision
 * `Uop_after`, `Table.state_flow0`: two points of the same orbit, after a collision.
 * `Table.exists_pair_front`: `graph_front` in terms of the section `Σ_♭`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.Counts
-import Billiard3D.Decay.CapGraph
+module
+
+public import Billiard3D.Coupling.Counts
+public import Billiard3D.Decay.CapGraph
 
 /-!
 # The first collision of the descendants of an initial-standard pair (proof of Paper `lem:sources`)
@@ -11,6 +13,8 @@ past.
   of pairs, with the measure `(𝓕_♭)_* μ^♭`, and going back the distances do not increase.
 * `exists_counts`: Paper `lem:counts`, together with the bound of `W` for this first collision.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

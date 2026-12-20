@@ -1,8 +1,12 @@
-import Billiard3D.FirstEncounter.FirstMass
+module
+
+public import Billiard3D.FirstEncounter.FirstMass
 
 /-!
 # The tents and the coupling (proof of Paper `prop:first`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

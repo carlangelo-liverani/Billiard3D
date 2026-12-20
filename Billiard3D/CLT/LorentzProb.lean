@@ -1,6 +1,11 @@
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # The random change of time (proof of Paper `thm:lorentz`)
@@ -12,6 +17,8 @@ Statements of probability, without the billiard.
 * `gaussian_scale`, `tendsto_time_change`: the limit law along `n = ⌊t/τ⌋`;
 * `tendsto_inv_sqrt_smul`: `t^{-1/2} Y → 0` in probability.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal

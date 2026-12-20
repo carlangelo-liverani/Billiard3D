@@ -1,5 +1,7 @@
-import Billiard3D.Setting.FlatSection
-import Mathlib.Topology.Algebra.Group.Quotient
+module
+
+public import Billiard3D.Setting.FlatSection
+public import Mathlib.Topology.Algebra.Group.Quotient
 
 /-!
 # Singular sets (Paper `def:sing`, `lem:sing`)
@@ -21,6 +23,8 @@ is allowed.
   (`torusProj`), or, equivalently, the existence of a compact subset that meets every orbit of
   `ℤ³`.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace Filter Topology
 open scoped Classical
@@ -401,7 +405,7 @@ theorem sing_reversal {n : ℕ} (hn : 1 ≤ n) :
     tauto
   · tauto
 
-/-! ## Part (a), `n < 0` -/
+/-! ## The first statement, `n < 0` -/
 
 lemma Fb_eqOn {y : E3 × E3} (hy : y ∈ T.Sigma s) : T.Fb s y = flow0 s (T.F y) :=
   hg.flow_eq hs (MPos_subset_M (F_mem_MPos' hT (sigma_subset_Omega h0.le hy)))
@@ -419,7 +423,7 @@ lemma continuousWithinAt_Fb {z : E3 × E3} (hz : z ∈ T.Sigma s) (hn : T.NoTang
   have h3 := (continuous_flow0 s).continuousAt.comp_continuousWithinAt (h2.mono hsub)
   exact h3.congr (fun y hy => Fb_eqOn hT hg h0 hs hy) (Fb_eqOn hT hg h0 hs hz)
 
-/-- Part (a) of Paper `lem:sing` for `n = -m < 0`, at a point. Induction on `m`, as in the paper. -/
+/-- The first statement of Paper `lem:sing` for `n = -m < 0`, at a point. Induction on `m`, as in the paper. -/
 theorem fwd_continuous {m : ℕ} {z : E3 × E3} (hz : z ∈ T.Sigma s) (hf : T.Fwd m z) :
     (∀ᶠ y in 𝓝[T.Sigma s] z, T.Fwd m y) ∧
       ∀ j ≤ m, ContinuousWithinAt (T.Fb s)^[j] (T.Sigma s) z := by
@@ -449,7 +453,7 @@ theorem fwd_continuous {m : ℕ} {z : E3 × E3} (hz : z ∈ T.Sigma s) (hf : T.F
       · rw [Function.iterate_succ]
         exact (d2 j (Nat.le_of_succ_le_succ hj)).comp c2 hmaps
 
-/-! ## Part (a), `n ≥ 0` -/
+/-! ## The first statement, `n ≥ 0` -/
 
 omit hT h0 in
 lemma continuousOn_starb : ContinuousOn (T.starb s) (T.Sigma s) := by
@@ -472,7 +476,7 @@ lemma eventually_MPos {x : E3 × E3} (hx : x ∈ T.MPos) : ∀ᶠ y in 𝓝[T.M]
     (hc.continuousAt.eventually_const_lt h2).filter_mono nhdsWithin_le_nhds] with y y1 y2 y3
   exact ⟨y2.1, i, v, y1, y3⟩
 
-/-- Part (a) of Paper `lem:sing` for `n ≥ 0`, at a point. -/
+/-- The first statement of Paper `lem:sing` for `n ≥ 0`, at a point. -/
 theorem regB_continuous {n : ℕ} {z : E3 × E3} (hz : z ∈ T.RegB s n) :
     (∀ᶠ y in 𝓝[T.Sigma s] z, y ∈ T.RegB s n) ∧
       ∀ j ≤ n, ContinuousWithinAt (T.Fbinv s j) (T.Sigma s) z := by
@@ -625,8 +629,8 @@ end
 
 /-! ## The lemma -/
 
-/-- **Paper `lem:sing` (partial: (a), and the compactness of `𝔖_n` in (b); the measure statements of
-(b) are missing)** For a table with finite horizon whose obstacles are at distance at least `τmin`
+/-- **Paper `lem:sing` (partial: the first statement, and the compactness of `𝔖_n`; the measure statements
+are missing)** For a table with finite horizon whose obstacles are at distance at least `τmin`
 from each other, and `0 < s < τmin` (Paper: `s = s_♭ = τmin/4`):
 * `ℜ_n` is open in `Σ_♭`, for all `n ∈ ℤ`;
 * for `n = -m < 0`, on `ℜ_n` the maps `𝓕_♭^j`, `j ≤ m`, are continuous and the obstacles (of the

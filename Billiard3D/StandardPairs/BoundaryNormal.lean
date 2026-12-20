@@ -1,5 +1,7 @@
-import Billiard3D.StandardPairs.CurveArea
-import Billiard3D.StandardPairs.StandardPair
+module
+
+public import Billiard3D.StandardPairs.CurveArea
+public import Billiard3D.StandardPairs.StandardPair
 
 /-!
 # The unit normal to a rectifiable plane set and the crossing formula (Paper, `eq:crossing`)
@@ -21,6 +23,8 @@ such a field. For a set contained in a level set of a function `h` the normal is
 (`IsUnitNormal.of_level`). Not proved: that `n` is orthogonal to the approximate tangent line of
 `A`, which is not defined here.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal Function

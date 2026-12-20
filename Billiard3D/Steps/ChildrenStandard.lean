@@ -1,4 +1,6 @@
-import Billiard3D.Steps.ChildrenStandardCore
+module
+
+public import Billiard3D.Steps.ChildrenStandardCore
 
 /-!
 # The children of a standard pair are standard pairs (Paper `cor:children-graphs`,
@@ -22,6 +24,8 @@ centre and rotation as `ℓ_U` and the same `G`, `ρ` on `U` (`StdPair.SameOn`),
   standard pairs, with `∑ p_U = 1`.
 * `Table.children_boundary` (the boundary of the children), `Table.cuts_tang`, `Table.cuts_straight`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal

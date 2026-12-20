@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.CurvatureCore
-import Billiard3D.StandardPairs.BoundaryNormal
+module
+
+public import Billiard3D.Coupling.CurvatureCore
+public import Billiard3D.StandardPairs.BoundaryNormal
 
 /-!
 # The linear algebra of the crushing law (Paper `lem:crushing`)
@@ -10,6 +12,8 @@ import Billiard3D.StandardPairs.BoundaryNormal
 * `expand3`: the expansion of a vector in an orthonormal basis of `ℝ³`.
 * `crush_core`: the estimate for one collision.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 

@@ -1,5 +1,7 @@
-import Billiard3D.Persistence.Persistence
-import Billiard3D.Decay.PairedTracks
+module
+
+public import Billiard3D.Persistence.Persistence
+public import Billiard3D.Decay.PairedTracks
 
 /-!
 # Persistence, in terms of the measures (Paper `app:E`, "Back to the piece")
@@ -8,6 +10,8 @@ import Billiard3D.Decay.PairedTracks
 `n`, up to the total loss, the measure `𝔮_0 μ` gives to the points with `𝓕_♭^n x ∈ Q^-` at most the mass
 that `𝔮'_0 μ'` gives to the points with `𝓕_♭^n x ∈ Q`, if the `ϑ^n`-neighbourhood of `Q^-` is in `Q`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -27,7 +31,7 @@ lemma wMeas_mono (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i)) {d d' : �
   rw [← lintegral_indicator_one hS, ← lintegral_indicator_one hS,
     lintegral_wMeas hT hp hd (measurable_one.indicator hS),
     lintegral_wMeas hT hp hd' (measurable_one.indicator hS)]
-  refine ENNReal.tsum_le_tsum fun i => mul_le_mul_right (lintegral_mono_ae ?_) _
+  refine tsum_le_tsum fun i => mul_le_mul_right (lintegral_mono_ae ?_) _
   filter_upwards [(hp i).std.isGen.ae_chartMeas] with ξ hξ
   exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (h i ξ hξ)) _
 

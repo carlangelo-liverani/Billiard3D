@@ -1,11 +1,16 @@
-import Billiard3D.Coupling.CountsCore
-import Billiard3D.Coupling.FirstSplit
+module
+
+public import Billiard3D.Coupling.CountsCore
+public import Billiard3D.Coupling.FirstSplit
+public import Billiard3D.Coupling.FirstDefs
 
 /-!
 # The families after `n` collisions (Paper `lem:counts`)
 
 The families are built by iterating `Table.one_collision`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

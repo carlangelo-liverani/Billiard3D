@@ -1,4 +1,6 @@
-import Billiard3D.Coupling.NormalMap
+module
+
+public import Billiard3D.Coupling.NormalMap
 
 /-!
 # Linear algebra for the curvatures of two points across one collision
@@ -22,6 +24,8 @@ No smallness of `d` with respect to `c` is needed in `curv_points`: the paper us
 only to compare `cos φ` with `cos φ'` and `η₊` with `η₊'` in the second bound; this is avoided by
 writing `η₊⊗η₊/cos φ - η₊'⊗η₊'/cos φ'` as in `abs_tan_term_le`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 
@@ -403,7 +407,7 @@ lemma core_bil [FiniteDimensional ℝ E] {n p n' p' : E} {κ σ₀ σ σ' δ L M
   have t4 := mul_le_mul_of_nonneg_left t3 (by positivity : 0 ≤ 2 * κ)
   linarith
 
-/-- Proof of Paper `lem:two-fronts` (b) (see `Table.two_fronts`), in terms of the gap `L` of `X`: the
+/-- Proof of Paper `lem:two-fronts` (`eq:two-fronts`) (see `Table.two_fronts`), in terms of the gap `L` of `X`: the
 comparison after the collision: `𝐔_σ(Θ) - 𝐔_σ'(Θ')`, for `σ, σ' ≥ σ₀`. Here `δ` bounds the
 gaps of `cos φ`, `n`, `p₊`, `η₊`, and `L` the gap of `X`. -/
 theorem curv_core [FiniteDimensional ℝ E] {n p n' p' : E} {κ σ₀ σ σ' δ L M : ℝ} (hκ : 0 < κ)

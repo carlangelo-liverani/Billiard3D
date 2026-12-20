@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
-import Mathlib.MeasureTheory.Covering.Besicovitch
-import Billiard3D.StandardPairs.BoundaryNormal
+module
+
+public import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Billiard3D.StandardPairs.BoundaryNormal
 
 /-!
 # Tangents of rectifiable plane sets (for Paper `app:density`)
@@ -17,6 +19,8 @@ countable union of Lipschitz curves. Then, for `ℋ¹`-almost every `x ∈ A`, t
 `E` is the image of a set where a curve is close to an affine map; the last item follows from the
 Besicovitch differentiation theorem, applied to `ℋ¹⌞(A \ E)` and `ℋ¹⌞E`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal NNReal Function

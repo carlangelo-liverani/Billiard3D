@@ -1,4 +1,7 @@
-import Billiard3D.CLT.Defs
+module
+
+public import Billiard3D.CLT.Defs
+public import Billiard3D.Equidistribution.CosLast
 
 /-!
 # From the classes `𝒰_r` to the densities in `L¹(μ^♭)` (proof of Paper `thm:CLT`, "The measures")
@@ -7,6 +10,8 @@ import Billiard3D.CLT.Defs
 all the measures `ν` of the classes `𝒰_r`. Then `∫ ψ_n dν → 0` for all the probability measures
 `ν ≪ μ^♭`, periodic or not.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

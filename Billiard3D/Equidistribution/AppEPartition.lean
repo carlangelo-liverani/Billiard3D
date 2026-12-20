@@ -1,5 +1,7 @@
-import Billiard3D.FirstEncounter.FirstCells
-import Mathlib.MeasureTheory.Measure.Portmanteau
+module
+
+public import Billiard3D.FirstEncounter.FirstCells
+public import Mathlib.MeasureTheory.Measure.Portmanteau
 
 /-!
 # Tools for the proof of Paper `thm:E` (Appendix A, `sec:proof-E`)
@@ -10,6 +12,8 @@ import Mathlib.MeasureTheory.Measure.Portmanteau
 
 It is first proved for any closed `ℤ³`-invariant set of the lift and any finite measure.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

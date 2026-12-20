@@ -1,0 +1,24 @@
+# Checks with `lake comparator` that Solution.lean proves exactly the statements of Challenge.lean, with the
+# same definitions and only the three standard axioms (see comparator.json). It replays the proofs in the
+# kernel, so it takes longer than the build.
+name: Comparator
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      # `lake comparator` runs in a bubblewrap sandbox, which needs unprivileged user namespaces.
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: lake comparator

@@ -1,5 +1,7 @@
-import Billiard3D.Cones.SecantCone
-import Billiard3D.Cones.Distances
+module
+
+public import Billiard3D.Cones.SecantCone
+public import Billiard3D.Cones.Distances
 
 /-!
 # The local cone condition along a common itinerary (Paper, §3.3: `cor:secant-block`)
@@ -22,6 +24,8 @@ each step lasts at most `2 τmax`; every sphere has curvature at least `κ`;
 `N = M + 1` if a free flight follows the last collision, see `Step.trail_le`,
 `Step.trail_concat_free`); `t - δ₀ ≤ Step.lastLag l` (no collision in `[δ₀,t)`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 

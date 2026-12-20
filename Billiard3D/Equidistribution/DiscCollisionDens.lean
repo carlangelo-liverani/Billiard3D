@@ -1,6 +1,10 @@
-import Billiard3D.Equidistribution.DiscStep
-import Billiard3D.Equidistribution.CosLast
-import Billiard3D.FirstEncounter.TangencyMassCore
+module
+
+public import Billiard3D.Equidistribution.DiscStep
+public import Billiard3D.Equidistribution.CosLast
+public import Billiard3D.FirstEncounter.TangencyMassCore
+public import Billiard3D.Coupling.DiscCollisionCore
+public import Billiard3D.Decay.SourceCollision
 
 /-!
 # A disc through one collision, with the transported density (for Paper `lem:rotated` and `lem:CLT-tube`)
@@ -8,6 +12,8 @@ import Billiard3D.FirstEncounter.TangencyMassCore
 `Table.disc_dens_collision`: as `Table.disc_collision`, for the descendants of the ready
 initial-standard pairs (so that it applies to the source fronts), with the transported density.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

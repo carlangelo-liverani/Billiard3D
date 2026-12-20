@@ -1,5 +1,7 @@
-import Billiard3D.Decay.DecayEqui
-import Billiard3D.Equidistribution.ProofE
+module
+
+public import Billiard3D.Decay.DecayEqui
+public import Billiard3D.Equidistribution.ProofE
 
 /-!
 # Equidistribution from mixing (Paper Appendix `app:E`)
@@ -9,6 +11,8 @@ Paper `thm:E`: mixing gives
 `(c_E,ε)`-equidistribution for every `c_E ∈ (0,1)` and every `ε > 0`. With `decay_equi` this gives
 `thm:decay` under mixing only.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal

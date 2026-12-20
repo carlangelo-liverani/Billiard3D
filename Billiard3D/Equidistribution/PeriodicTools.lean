@@ -1,5 +1,7 @@
-import Billiard3D.FirstEncounter.FirstCells
-import Billiard3D.FirstEncounter.FirstShift
+module
+
+public import Billiard3D.FirstEncounter.FirstCells
+public import Billiard3D.FirstEncounter.FirstShift
 
 /-!
 # Periodic sets and the mixing of `𝓕_♭` (beginning of Paper `app:E`)
@@ -8,6 +10,8 @@ import Billiard3D.FirstEncounter.FirstShift
 * `Table.mixing_flat`: mixing of `𝓕_♭` for `μ^♭`, from the mixing of the billiard map (conjugation by
   `Φ_{s_♭}`).
 -/
+
+@[expose] public section
 
 open Metric Filter Topology MeasureTheory Set
 open scoped ENNReal

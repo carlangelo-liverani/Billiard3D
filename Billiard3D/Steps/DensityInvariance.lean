@@ -1,6 +1,8 @@
-import Billiard3D.Steps.GraphInvariance
-import Billiard3D.Steps.JacobianCore
-import Billiard3D.Steps.Layers
+module
+
+public import Billiard3D.Steps.GraphInvariance
+public import Billiard3D.Steps.JacobianCore
+public import Billiard3D.Steps.Layers
 
 /-!
 # Density invariance: the Jacobian (Paper `sec:density-inv`)
@@ -11,6 +13,8 @@ import Billiard3D.Steps.Layers
 
 `prop:children-densities` is not here (it needs the cutting rule).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology
 

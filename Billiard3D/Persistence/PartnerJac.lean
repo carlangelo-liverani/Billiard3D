@@ -1,6 +1,7 @@
-import Billiard3D.Persistence.BackGradient
-import Billiard3D.Persistence.MismatchDensity
-import Billiard3D.Coupling.Partners
+module
+
+public import Billiard3D.Persistence.BackGradient
+public import Billiard3D.Persistence.MismatchDensity
 
 /-!
 # The Jacobian of the partner map is Hölder (for Paper `prop:persistence`)
@@ -8,6 +9,8 @@ import Billiard3D.Coupling.Partners
 `partner_jac` is an exact formula for the determinant of the derivative of the partner map;
 `partner_jac_holder` the estimate of the variation of its logarithm.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

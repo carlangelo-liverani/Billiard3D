@@ -1,4 +1,6 @@
-import Billiard3D.Setting.FlowDerivative
+module
+
+public import Billiard3D.Setting.FlowDerivative
 
 /-!
 # The momentum gap across one collision (Paper, `sec:one-collision`, `lem:normal-map`)
@@ -8,6 +10,8 @@ Notation of the paper: `n` is the normal at the collision point, `p` the incomin
 `Θ₀ = 𝓡 X 𝓡 + 2κ cos φ (Id - p₊⊗p₊)`, `Θ = Θ₀ + (2κ / cos φ) η₊⊗η₊`, `B_t = 𝐔_{s♭}(Θ)`,
 `𝓝 = (Id + s♭Θ)⁻¹ 𝓡 (Id + τB)⁻¹`. Here `s = s♭`, and `Ring.inverse` is the inverse.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 

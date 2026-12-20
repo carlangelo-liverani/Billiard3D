@@ -1,12 +1,17 @@
-import Billiard3D.Persistence.CouplesDual
+module
+
+public import Billiard3D.Persistence.CouplesDual
+public import Billiard3D.Persistence.CouplesSeq
 
 /-!
 # Persistence of the couplings, for families (for Paper `prop:persistence`)
 
 `persistence` is Paper `prop:persistence` for two evolutions of families of pairs and for any initial
-couples: the functions `𝔮_k`, the partner maps `𝔳_k` and the functions `𝔮'_k`, with the properties (a)-(d).
+couples: the functions `𝔮_k`, the partner maps `𝔳_k` and the functions `𝔮'_k`, with the properties `eq:pers-close`–`eq:pers-mass`.
 In the paper the two evolutions start from one pair each.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -139,18 +144,18 @@ theorem persistence (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
         (P.Hk D M e k) M M'), K 0 = K₀ ∧
       (∀ k, T.Gen P (𝒜 k) (𝒜 (k + 1)) (π k) (Y k)) ∧
       (∀ k, T.Gen P (𝒜' k) (𝒜' (k + 1)) (π' k) (Y' k)) ∧
-      -- (a) and the bounds of `𝔮_k` in (c)
+      -- `eq:pers-close` and the bounds of `𝔮_k` in `eq:pers-reg`
       (∀ k i j, ∀ ξ ∈ ((𝒜 k).pair i).D, (0 < (K k).q i j ξ →
           ‖T.xf P.sf ((𝒜 k).pair i).toStdGraph ξ -
             T.xf P.sf ((𝒜' k).pair j).toStdGraph ((K k).V i j ξ)‖ ≤ P.th ^ k) ∧
         (K k).q i j ξ ≤ M ∧ ∀ ζ ∈ ((𝒜 k).pair i).D, |(K k).q i j ξ - (K k).q i j ζ| ≤
           CP * M * (P.th ^ k * e ^ P.bet)⁻¹ *
             ‖((𝒜 k).pair i).pos ξ - ((𝒜 k).pair i).pos ζ‖ ^ P.γ) ∧
-      -- (b) for `𝔮_k`, and (d)
+      -- `eq:pers-monotone` for `𝔮_k`, and `eq:pers-mass`
       (∀ k, (K k).Follows (K (k + 1)) (π k) (Y k) (π' k) (Y' k) ∧
         massOf (𝒜 k) (𝒜' k) (K k).q ≤ massOf (𝒜 (k + 1)) (𝒜' (k + 1)) (K (k + 1)).q +
           ENNReal.ofReal (CP * (P.th ^ k * (η + e ^ P.bet)) * (M + (M + M') * W))) ∧
-      -- the functions `𝔮'_k`: the image of the measure, the bounds in (c), and (b)
+      -- the functions `𝔮'_k`: the image of the measure, the bounds in `eq:pers-reg`, and `eq:pers-monotone`
       ∀ k, (0 < k ∨ (K₀.Cos (P.ek e 0) ∧ K₀.Edge (P.ek e 0 ^ (2 * P.bet)))) → (K k).Smooth ∧ ∀ j,
         (∀ A : Set E2, MeasurableSet A → ∑' i, ENNReal.ofReal ((𝒜 k).p i) *
             ∫⁻ ξ in {ξ ∈ ((𝒜 k).pair i).D | (K k).V i j ξ ∈ A},

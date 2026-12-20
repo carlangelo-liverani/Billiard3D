@@ -1,12 +1,17 @@
-import Billiard3D.CLT.Defs
+module
+
+public import Billiard3D.CLT.Defs
+public import Billiard3D.CLT.RegularBalls
 
 /-! # Equidistribution of the classes `𝒰_r` (Paper `lem:CLT-equi`)
 
 * `Table.Setup.equi_holder`: Hölder functions, with a bound linear in the Hölder constant;
 * `Table.muFlat_near_singS`: `μ^♭{dist(·,𝔖_s) ≤ r} ≤ C r`;
-* `Table.Setup.equi_dyn`, `Table.Setup.equi_cont`: Paper `lem:CLT-equi` (a), (b), by a cut-off near
+* `Table.Setup.equi_dyn`, `Table.Setup.equi_cont`: Paper `lem:CLT-equi` (`eq:CLT-equi`, second statement), by a cut-off near
   the singular set.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal
@@ -366,7 +371,7 @@ private lemma holderOn_cut {S A : Set (E3 × E3)} (hS : IsPeriodic S) {ρ α : �
     · linarith [cut_le_one (S := S) (ρ := ρ) (x := x), cut_nonneg (S := S) (ρ := ρ) (x := y)]
     · linarith [cut_le_one (S := S) (ρ := ρ) (x := y), cut_nonneg (S := S) (ρ := ρ) (x := x)]
 
-/-- A dynamically Hölder function, cut off near `𝔖_s`, is Hölder with constant `C G ρ⁻¹`. -/
+/-- An adapted Hölder function, cut off near `𝔖_s`, is Hölder with constant `C G ρ⁻¹`. -/
 private lemma holderOn_mul_cut (hT : T.FiniteHorizon) {τmin s : ℝ} (hg : T.SepBound τmin)
     (h0 : 0 < s) (hs : s < τmin) {cr : ℝ} (hcr : 0 < cr) (hcr1 : cr ≤ 1) (hR : T.RegBalls s cr)
     {α G ρ : ℝ} {g : E3 × E3 → ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hgd : T.DynHolder s α G g)
@@ -437,7 +442,7 @@ private lemma holderOn_mul_cut (hT : T.FiniteHorizon) {τmin s : ℝ} (hg : T.Se
     · simp only [cut_eq_zero hρ h, cut_eq_zero hρ h', mul_zero, sub_self, abs_zero]
       positivity
 
-/-- **Paper `lem:CLT-equi`** (a) -/
+/-- **Paper `lem:CLT-equi`** (`eq:CLT-equi`) -/
 theorem Setup.equi_dyn (h : T.Setup P w k₀ C₀ B Nc) {α G : ℝ} {g : E3 × E3 → ℝ} (hα : 0 < α)
     (hα1 : α ≤ 1) (hg : T.DynHolder P.sf α G g) : ∃ C ≥ 0, ∃ θ : ℝ, 0 < θ ∧ θ < 1 ∧
       ∀ r : ℕ, ∀ ν ∈ T.cls P w B Nc r, ∀ n : ℕ,
@@ -551,7 +556,7 @@ private lemma exists_lipschitz_approx {τmin s : ℝ} (hg : T.SepBound τmin) (h
       have a2 : c * δ = 2 * G := by rw [hc]; field_simp
       linarith [(abs_le.1 (hG x hx)).2, (abs_le.1 (hG y y.2)).1]
 
-/-- Paper `lem:CLT-equi`(b) for functions continuous on `Σ_♭`. -/
+/-- Paper `lem:CLT-equi` (second statement) for functions continuous on `Σ_♭`. -/
 private lemma Setup.equi_contOn (h : T.Setup P w k₀ C₀ B Nc) {G : ℝ} {f : E3 × E3 → ℝ}
     (hfm : Measurable f) (hper : ∀ v x, f (tshift v x) = f x)
     (hG : ∀ x ∈ T.Sigma P.sf, |f x| ≤ G) (hf : ContinuousOn f (T.Sigma P.sf)) (r : ℕ) {ε : ℝ}
@@ -590,7 +595,7 @@ private lemma Setup.equi_contOn (h : T.Setup P w k₀ C₀ B Nc) {G : ℝ} {f : 
   rw [abs_le]
   constructor <;> linarith [a2.1, a2.2, a3.1, a3.2, a4.1, a4.2]
 
-/-- **Paper `lem:CLT-equi`** (b) -/
+/-- **Paper `lem:CLT-equi`** (second statement) -/
 theorem Setup.equi_cont (h : T.Setup P w k₀ C₀ B Nc) {G : ℝ} {g : E3 × E3 → ℝ} {S : Set (E3 × E3)}
     (hg : Measurable g) (hper : ∀ v x, g (tshift v x) = g x) (hG : ∀ x ∈ T.Sigma P.sf, |g x| ≤ G)
     (hS : IsClosed S) (hSper : IsPeriodic S) (hS0 : T.muFlat P.sf S = 0)

@@ -1,5 +1,7 @@
-import Billiard3D.Persistence.MismatchTube
-import Billiard3D.Coupling.Fronts
+module
+
+public import Billiard3D.Persistence.MismatchTube
+public import Billiard3D.Coupling.Fronts
 
 /-!
 # The points with a given partner (for Paper `prop:persistence`)
@@ -7,6 +9,8 @@ import Billiard3D.Coupling.Fronts
 If `y` is the partner in `ℓ'` of the point `w` of `ℓ`, then each point `y₂` of `ℓ'` near `y` is the
 partner of a point of `ℓ` near `w`, as long as the disc about `w` is in the domain.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 
@@ -130,7 +134,7 @@ theorem partner_back (T : Table) (c : TableConst) {a b Z γ : ℝ} (ha : 0 < a) 
   have hslope : ∀ s, |s| ≤ σ → |g s - g 0 - s| ≤ |s| / 2 := fun s hs => by
     obtain ⟨X, hX⟩ : ∃ X : E2 × ℝ, X = ((x 0).1, (x 0).2 + s) := ⟨_, rfl⟩
     have eX : X - (w, v₀) = (x 0 - (w, v₀)) + (0, s) := by
-      rw [hX]; ext <;> simp <;> ring
+      rw [hX]; ext <;> simp; ring
     have hXb : X ∈ Metric.ball (w, v₀) r := by
       rw [mem_ball_iff_norm, eX]
       refine (norm_add_le _ _).trans_lt ((add_le_add x0 ?_).trans_lt hrK')

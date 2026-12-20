@@ -1,5 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mathlib.Tactic.Lemma
 
 /-!
 # The contraction lemma (Paper, `sec:decay`)
@@ -14,6 +17,8 @@ contraction holds for all non negative sequences, without any summability hypoth
 `‖(c,u)‖_⋆ < ∞` then `‖(c̃,ũ)‖_⋆ < ∞` and the series are real ones
 (`SchemeStep.summable`, `contraction_real`).
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 open Filter Topology

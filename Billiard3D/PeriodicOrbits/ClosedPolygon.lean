@@ -1,5 +1,7 @@
-import Billiard3D.PeriodicOrbits.PolygonCore
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Billiard3D.PeriodicOrbits.PolygonCore
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Paper, App. `app:periodic`: the closed polygon of minimal length and its distance from an almost closed orbit
@@ -9,6 +11,8 @@ import Mathlib.Analysis.SpecificLimits.Normed
 * `shadow_exp` (Paper `lem:per-shadow`): the polygon is exponentially close to an almost closed orbit
   that visits the same balls; `shadow` is the form that we use.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Metric
 

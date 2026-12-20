@@ -1,4 +1,6 @@
-import Billiard3D.Coupling.Fronts
+module
+
+public import Billiard3D.Coupling.Fronts
 
 /-!
 # The last collision of the points of a pair (for Paper `eq:B-section`)
@@ -10,6 +12,8 @@ import Billiard3D.Coupling.Fronts
 * `Table.IsPair.hasPast`: this holds for the pairs of the paper §9. The proof is by induction on the steps:
   a step with collisions gives `HasPast`, a free flight preserves it.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology Asymptotics
 

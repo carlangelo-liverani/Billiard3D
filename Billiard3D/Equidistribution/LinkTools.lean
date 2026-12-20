@@ -1,10 +1,13 @@
-import Billiard3D.Equidistribution.DiscCollisionDens
-import Billiard3D.Equidistribution.Tent
-import Billiard3D.FirstEncounter.FirstMass
+module
+
+public import Billiard3D.FirstEncounter.FirstMass
+public import Billiard3D.Equidistribution.DiscStep
 
 /-!
 # The measure of a piece and that of its image (used in Paper `sec:proof-E`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

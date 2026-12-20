@@ -1,6 +1,7 @@
-import Billiard3D.WStep.WStep
-import Billiard3D.Coupling.CurvatureGap
-import Billiard3D.Setting.NearTangency
+module
+
+public import Billiard3D.Coupling.CurvatureGap
+public import Billiard3D.Steps.ChildrenStandard
 
 /-!
 # Pairs on the section `Σ_♭` and their fronts (Paper §9, definitions)
@@ -10,6 +11,8 @@ the curvature of the front at this point is `T.Bf s W ξ`. The front of a pair n
 described by a field of momenta on a ball of positions (`IsFront`): the partner of `(q,p)` is then
 `(q, Q q)`, up to a free flight.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

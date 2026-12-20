@@ -1,6 +1,6 @@
-import Billiard3D.Persistence.CouplesCos
-import Billiard3D.Persistence.PartnerJac
-import Billiard3D.Persistence.PartnerBack
+module
+
+public import Billiard3D.Persistence.CouplesPush
 
 /-!
 # The functions on the pairs of the second family (for Paper `prop:persistence`)
@@ -8,6 +8,8 @@ import Billiard3D.Persistence.PartnerBack
 Let `q i j`, `V i j` be the couples of a level. The image under the partner maps of the measures
 `q i j dμ_i` is `q' j dμ'_j`, where `q' j` is Hölder with the same constant as `q i j`, up to a factor.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -92,7 +94,7 @@ lemma fac_pos (hξ : ξ ∈ K.supp i j) : 0 < K.fac i j ξ := by
 lemma q'_eq (hξ : ξ ∈ K.supp i j) : K.q' j (K.V i j ξ) = K.q i j ξ * K.fac i j ξ := by
   have h : ∃ x : 𝒢.ι × E2, x.2 ∈ K.supp x.1 j ∧ K.V x.1 j x.2 = K.V i j ξ := ⟨(i, ξ), hξ, rfl⟩
   have e : K.q' j (K.V i j ξ) =
-    K.q h.choose.1 j h.choose.2 * K.fac h.choose.1 j h.choose.2 := dif_pos h
+    K.q h.choose.1 j h.choose.2 * K.fac h.choose.1 j h.choose.2 := dite_eq_left h
   rw [e]
   obtain ⟨h1, h2⟩ := h.choose_spec
   generalize h.choose = x at h1 h2
@@ -103,7 +105,7 @@ lemma q'_eq (hξ : ξ ∈ K.supp i j) : K.q' j (K.V i j ξ) = K.q i j ξ * K.fac
 
 omit hK in
 lemma q'_zero {y : E2} (h : ¬ ∃ x : 𝒢.ι × E2, x.2 ∈ K.supp x.1 j ∧ K.V x.1 j x.2 = y) :
-    K.q' j y = 0 := dif_neg h
+    K.q' j y = 0 := dite_eq_right h
 
 lemma q'_nonneg (y : E2) : 0 ≤ K.q' j y := by
   by_cases h : ∃ x : 𝒢.ι × E2, x.2 ∈ K.supp x.1 j ∧ K.V x.1 j x.2 = y
@@ -185,7 +187,7 @@ theorem push_eq (j : 𝒢'.ι) {A : Set E2} (hA : MeasurableSet A) :
     rintro _ ⟨ξ, hξ, rfl⟩
     rw [hB] at hξ; exact hξ.2
   have hUm := MeasurableSet.iUnion hWm
-  rw [← inter_union_diff A (⋃ i, K.V i j '' B i), inter_eq_right.2 hU,
+  rw [← inter_union_sdiff A (⋃ i, K.V i j '' B i), inter_eq_right.2 hU,
     lintegral_union (hA.diff hUm) disjoint_sdiff_right]
   have e2 : ∫⁻ y in A \ ⋃ i, K.V i j '' B i, ENNReal.ofReal (K.q' j y) ∂(𝒢'.pair j).chartMeas =
       ∫⁻ y in A \ ⋃ i, K.V i j '' B i, 0 ∂(𝒢'.pair j).chartMeas := by
@@ -219,7 +221,7 @@ theorem fac_le {G : ℝ} (hG : 0 ≤ G) (hd : K.Dens G)
   have hp := 𝒢.p_pos i
   have k1 : ENNReal.ofReal (𝒢.p i) * (𝒢.pair i).chartMeas B ≤
       ENNReal.ofReal (G * 𝒢'.p j) * (𝒢'.pair j).chartMeas (K.V i j '' B) := by
-    refine le_trans ?_ ((ENNReal.le_tsum i).trans (hd j _ hWm))
+    refine le_trans ?_ ((le_tsum _ i).trans (hd j _ hWm))
     have hsub : B ⊆ {x ∈ (𝒢.pair i).D | 0 < K.q i j x ∧ K.V i j x ∈ K.V i j '' B} :=
       fun x hx => ⟨hBD hx, (hBS hx).2, mem_image_of_mem _ hx⟩
     exact mul_le_mul_right (measure_mono hsub) _

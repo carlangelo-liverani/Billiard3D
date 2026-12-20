@@ -1,5 +1,7 @@
-import Billiard3D.Setting.Flow
-import Billiard3D.Setting.Tangency
+module
+
+public import Billiard3D.Setting.Flow
+public import Billiard3D.Setting.Tangency
 
 /-!
 # The section `Σ_♭ = Φ_{s_♭}(𝓜)` and the map `𝓕_♭` (Paper, `sec:coupling-tools`)
@@ -16,8 +18,10 @@ Preparation for `SingularSets.lean` (Paper `def:sing`, `lem:sing`).
 * `Table.star`: the involution `(x,p) ↦ (x, 2⟪p,n⟫n - p)` of `𝓜`; `Table.F_star_F`: it reverses
   the orbits.
 * `Table.continuousWithinAt_F`: `𝓕` is continuous, and `NoTang` is an open condition, at a state
-  outside the obstacles with `NoTang` (first step of the proof of Paper `lem:sing`(a)).
+  outside the obstacles with `NoTang` (first step of the proof of Paper `lem:sing` (first statement)).
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace Filter Topology
 open scoped Classical
@@ -453,7 +457,7 @@ lemma isClosed_others (i : Fin T.k) (w : Fin 3 → ℤ) :
   rw [this]
   exact (norm_sub_le _ _).trans (by linarith)
 
-/-- One step of the proof of Paper `lem:sing`(a). Let `x` be strictly outside the
+/-- One step of the proof of Paper `lem:sing` (first statement). Let `x` be strictly outside the
 obstacles, with a collision and no tangential contact before it. Then the same holds near `x`
 (among unit velocities), the next collision is with the same obstacle, and `𝓕` is continuous
 at `x`. -/

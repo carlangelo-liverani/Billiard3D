@@ -1,6 +1,8 @@
-import Billiard3D.Persistence.Persistence
-import Billiard3D.Decay.PairedSeq
-import Billiard3D.Coupling.InitialCoupling
+module
+
+public import Billiard3D.Persistence.Persistence
+public import Billiard3D.Decay.PairedSeq
+public import Billiard3D.Coupling.InitialCoupling
 
 /-!
 # Paper `prop:persistence`, for an initial coupling
@@ -9,6 +11,8 @@ import Billiard3D.Coupling.InitialCoupling
 at every collision. The pieces of `𝓕_♭^k(ℓ^♭)` are the pairs of the family `𝒜 k` of an evolution that
 starts from the single pair `ℓ`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -339,7 +343,7 @@ pieces of `𝓕_♭^k(ℓ^♭)` and `𝓕_♭^k(ℓ'^♭)`: evolutions (Paper `l
 The piece `U` of `𝒜 (k+1)` descends from the piece `π k U` of `𝒜 k`, and `Y k U` is `𝓕_♭⁻¹` in the charts of the
 two pieces (`Table.Gen`). Then there are functions `𝔮_k = Q k` and `𝔮'_k = Q' k` on the pieces and maps
 `𝔳_k = v k`, which give the piece that contains the image of a point and the image in the chart of this
-piece, such that `(𝔳_k)_*(𝔮_k μ_k) = 𝔮'_k μ'_k`, `𝔮_0` and `𝔳_0` are the given ones, and (a)-(d) hold with
+piece, such that `(𝔳_k)_*(𝔮_k μ_k) = 𝔮'_k μ'_k`, `𝔮_0` and `𝔳_0` are the given ones, and `eq:pers-close`–`eq:pers-mass` hold with
 `ϑ = P.th`, which depends only on `γ`, the table and the cone. The constant `CP` depends on `K₀` but not on
 `η` and `e`. -/
 theorem persistence_initial (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params,
@@ -362,13 +366,13 @@ theorem persistence_initial (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P :
             ENNReal.ofReal (Q k i ξ) ∂((𝒜 k).pair i).chartMeas =
         ENNReal.ofReal ((𝒜' k).p j) *
           ∫⁻ y in A, ENNReal.ofReal (Q' k j y) ∂((𝒜' k).pair j).chartMeas) ∧
-      -- (a); the point `𝔳_k(x)` is the partner of `x`
+      -- `eq:pers-close`; the point `𝔳_k(x)` is the partner of `x`
       (∀ k i, ∀ ξ ∈ ((𝒜 k).pair i).D, 0 < Q k i ξ →
         (∃ t, T.IsPartner P.sf ((𝒜' k).pair (v k i ξ).1).toStdGraph
           (T.xf P.sf ((𝒜 k).pair i).toStdGraph ξ) (v k i ξ).2 t) ∧
         ‖T.xf P.sf ((𝒜' k).pair (v k i ξ).1).toStdGraph (v k i ξ).2 -
           T.xf P.sf ((𝒜 k).pair i).toStdGraph ξ‖ ≤ P.th ^ k) ∧
-      -- (b)
+      -- `eq:pers-monotone`
       ((∀ k U, ∀ w ∈ ((𝒜 (k + 1)).pair U).D, Q (k + 1) U w ≤ Q k (π k U) (Y k U w)) ∧
         (∀ k U', ∀ A : Set E2, MeasurableSet A → A ⊆ ((𝒜' (k + 1)).pair U').D →
           ENNReal.ofReal ((𝒜' (k + 1)).p U') *
@@ -377,7 +381,7 @@ theorem persistence_initial (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P :
               ENNReal.ofReal (Q' k (π' k U') y) ∂((𝒜' k).pair (π' k U')).chartMeas) ∧
         ∀ k, 1 ≤ k → ∀ U', ∀ w ∈ ((𝒜' (k + 1)).pair U').D,
           Q' (k + 1) U' w ≤ Q' k (π' k U') (Y' k U' w)) ∧
-      -- (c)
+      -- `eq:pers-reg`
       ((∀ k i, ∀ ξ ∈ ((𝒜 k).pair i).D, (0 ≤ Q k i ξ ∧ Q k i ξ ≤ CP * m₀) ∧
           ∀ ζ ∈ ((𝒜 k).pair i).D, |Q k i ξ - Q k i ζ| ≤ CP * (e ^ P.bet)⁻¹ * (P.th ^ k)⁻¹ * m₀ *
             ‖((𝒜 k).pair i).pos ξ - ((𝒜 k).pair i).pos ζ‖ ^ P.γ) ∧
@@ -385,7 +389,7 @@ theorem persistence_initial (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P :
         ∀ k, 1 ≤ k → ∀ j, ∀ y ∈ ((𝒜' k).pair j).D, ∀ y₂ ∈ ((𝒜' k).pair j).D,
           |Q' k j y - Q' k j y₂| ≤ CP * (e ^ P.bet)⁻¹ * (P.th ^ k)⁻¹ * m₀ *
             ‖((𝒜' k).pair j).pos y - ((𝒜' k).pair j).pos y₂‖ ^ P.γ) ∧
-      -- (d)
+      -- `eq:pers-mass`
       ∀ k, ∑' i, ENNReal.ofReal ((𝒜 k).p i) *
           ∫⁻ ξ, ENNReal.ofReal (Q k i ξ) ∂((𝒜 k).pair i).chartMeas ≤
         ∑' i, ENNReal.ofReal ((𝒜 (k + 1)).p i) *
@@ -464,8 +468,8 @@ theorem persistence_initial (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P :
     (hVc k)
   obtain ⟨Q', hQ0, hQ1⟩ : ∃ Q' : ∀ k, (𝒜' k).ι → E2 → ℝ, (∀ j, Q' 0 j = q0 0 j) ∧
       ∀ k, 0 < k → ∀ j, Q' k j = (K k).q' j :=
-    ⟨fun k j => if k = 0 then q0 k j else (K k).q' j, fun j => if_pos rfl,
-      fun k hk j => if_neg hk.ne'⟩
+    ⟨fun k j => if k = 0 then q0 k j else (K k).q' j, fun j => ite_eq_left rfl,
+      fun k hk j => ite_eq_right hk.ne'⟩
   -- the bounds of `𝔮'_k` and the image of the measure
   have hQ' : ∀ k j, (∀ y, 0 ≤ Q' k j y ∧ Q' k j y ≤ 2 * K₀ * M) ∧ ∀ A : Set E2, MeasurableSet A →
       ∑' i, ENNReal.ofReal ((𝒜 k).p i) * ∫⁻ ξ in {ξ ∈ ((𝒜 k).pair i).D | (K k).V i j ξ ∈ A},

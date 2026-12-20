@@ -1,4 +1,7 @@
-import Billiard3D.CLT.Defs
+module
+
+public import Billiard3D.CLT.Defs
+public import Billiard3D.Decay.WeightedFamily
 
 /-!
 # Images of weighted families and next obstacles (auxiliary results for Paper `lem:CLT-cond`)
@@ -7,6 +10,8 @@ import Billiard3D.CLT.Defs
   next obstacle at each collision in between;
 * `Table.Evolution.push_meas`: the image under `𝓕_♭^n` of `g μ^♭_𝒢`, `g` Borel, on the descendants.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal

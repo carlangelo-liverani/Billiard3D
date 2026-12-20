@@ -1,5 +1,8 @@
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Billiard3D.StandardPairs.BoundaryFunctional
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Billiard3D.StandardPairs.BoundaryFunctional
+public import Aesop
 
 /-!
 # Families, the functional `W` and the layer lemma (Paper, `sec:dir-families`, second part)
@@ -23,6 +26,8 @@ questions of summability, and `sum_iUnion`, `sum_smul`, `sum_bind`, `sum_restric
 for all of them: `𝒢.mass`, `𝒢.bdry` = `𝔓(𝒢)`, `𝒢.dirBdry u` = `𝔓_u(𝒢)`, `𝒢.W w` = `W(𝒢)`,
 `𝒢.layer ε` = `|∂_ε 𝒢|`. The measure `μ_𝒢` is `𝒢.meas`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

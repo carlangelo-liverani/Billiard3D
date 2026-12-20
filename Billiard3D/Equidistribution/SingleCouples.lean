@@ -1,6 +1,8 @@
-import Billiard3D.Equidistribution.RotatedPairs
-import Billiard3D.Equidistribution.FollowMass
-import Billiard3D.Equidistribution.Tent
+module
+
+public import Billiard3D.Equidistribution.RotatedPairs
+public import Billiard3D.Equidistribution.Tent
+public import Billiard3D.Decay.WeightedFamily
 
 /-!
 # The first couples for a moved piece (Paper `app:E`, "Back to the piece")
@@ -10,6 +12,8 @@ import Billiard3D.Equidistribution.Tent
   the piece itself.
 * `Table.exists_bdry_le`: the boundary of the pairs on a disc.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal Quaternion
@@ -37,8 +41,8 @@ lemma wMeas_single (hT : T.Adm P) {ℓ : StdPair} (h : T.IsPair P ℓ) {d : E2 �
   rfl
 
 /-- The couples of two pairs, with one function and one partner map. -/
-lemma exists_single_couples (hT : T.Adm P) {ℓ ℓ' : StdPair} (h : T.IsPair P ℓ) {q : E2 → ℝ}
-    {V : E2 → E2} {u : E2 → ℝ} {e hh Hq Hp G : ℝ} (hq : ∀ ζ ∈ ℓ.D, 0 ≤ q ζ ∧ q ζ ≤ 1) (hG : 0 ≤ G)
+lemma exists_single_couples (_hT : T.Adm P) {ℓ ℓ' : StdPair} (h : T.IsPair P ℓ) {q : E2 → ℝ}
+    {V : E2 → E2} {u : E2 → ℝ} {e hh Hq Hp G : ℝ} (hq : ∀ ζ ∈ ℓ.D, 0 ≤ q ζ ∧ q ζ ≤ 1) (_hG : 0 ≤ G)
     (hHq : 0 ≤ Hq) (hqc : ContinuousOn q ℓ.D)
     (hpos : ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, |q ξ - q ζ| ≤ Hp * ‖ℓ.pos ξ - ℓ.pos ζ‖ ^ P.γ)
     (hxf : ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, |q ξ - q ζ| ≤
@@ -141,7 +145,7 @@ lemma rotated_partner (hT : T.Adm P) : ∃ C ≥ 1, ∃ d₁ > 0, ∀ {r K c₀ 
       linarith)
   exact ⟨ζ₀, hζ₀, e, ζ', u, h1, h2, h3, h4⟩
 
-/-- **Paper `lem:rotated`** (part 3 of 3: the last claim of (b)) The boundary of the standard pairs on a disc
+/-- **Paper `lem:rotated`** (part 3 of 3: the last claim) The boundary of the standard pairs on a disc
 of radius `r` is bounded by a constant that depends on `r`. -/
 lemma exists_bdry_le (P : Params) {r : ℝ} (hr : 0 < r) : ∃ C ≥ 0, ∀ ℓ : StdPair, P.IsStdPair ℓ →
     ℓ.D = ball 0 r → ℓ.bdry ≤ C := by

@@ -1,6 +1,7 @@
-import Billiard3D.Decay.Sources
-import Billiard3D.Decay.SourcePieces
-import Billiard3D.FirstEncounter.FirstCells
+module
+
+public import Billiard3D.Decay.SourcePieces
+public import Billiard3D.FirstEncounter.FirstCells
 
 /-!
 # The states of a source (for Paper `lem:CLT-tube`)
@@ -12,6 +13,8 @@ the sources are `z = Table.srcZ d i n = c_i + (r_i + d) n`, `‖n‖ = 1`, the d
 * `Table.Xi s (z,p) = 𝓕_♭(z,p)` is the state at the time `s_♭` after the next collision of `(z,p)`;
 * `Table.Xi_eq_Fb_srcPt`: it is the image under `𝓕_♭` of `Table.srcPt`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

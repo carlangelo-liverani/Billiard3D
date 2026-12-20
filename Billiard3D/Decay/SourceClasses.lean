@@ -1,4 +1,6 @@
-import Billiard3D.Decay.SourceFamily
+module
+
+public import Billiard3D.Decay.SourceFamily
 
 /-!
 # The source fronts are in `𝒰_r` (proof of Paper `lem:sources`)
@@ -7,6 +9,8 @@ import Billiard3D.Decay.SourceFamily
 * `Table.source_cls`: for each source `z`, the measure `σ_z` of the paper is `m_z ν_z` with `ν_z ∈ 𝒰_r`,
   and `r` does not depend on `z`, nor on the function `g`, but only on `L`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

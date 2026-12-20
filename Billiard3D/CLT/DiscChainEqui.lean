@@ -1,5 +1,7 @@
-import Billiard3D.CLT.EquiClass
-import Billiard3D.Equidistribution.SingleCouples
+module
+
+public import Billiard3D.CLT.EquiClass
+public import Billiard3D.Equidistribution.SingleCouples
 
 /-!
 # Equidistribution of a disc with a weight (for Paper `lem:CLT-tube`)
@@ -8,6 +10,8 @@ import Billiard3D.Equidistribution.SingleCouples
 `[1/2,1]` and a given Hölder constant, the sum of the correlations is bounded uniformly. This is the
 step of the proof which uses Paper `lem:regular` and `lem:CLT-equi`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

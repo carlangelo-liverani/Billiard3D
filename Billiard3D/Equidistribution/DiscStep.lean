@@ -1,5 +1,6 @@
-import Billiard3D.Decay.SourceCollision
-import Billiard3D.Coupling.DiscCollision
+module
+
+public import Billiard3D.Coupling.BallChild
 
 /-!
 # A disc in one step, with the transported density (for Paper `lem:rotated` and `lem:CLT-tube`)
@@ -10,6 +11,8 @@ import Billiard3D.Coupling.DiscCollision
   then the disc is carried to a standard pair, linked to the given one. This is `Table.ball_child`
   with the transported density in place of a constant one.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

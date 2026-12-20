@@ -1,5 +1,8 @@
-import Billiard3D.Persistence.MismatchDet
-import Billiard3D.Persistence.MismatchLocal
+module
+
+public import Billiard3D.Persistence.MismatchDet
+public import Billiard3D.Coupling.FlatPairs
+public import Billiard3D.Coupling.GraphFront
 
 /-!
 # Tube coordinates about the points of a pair (for Paper `lem:mismatch`)
@@ -8,6 +11,8 @@ import Billiard3D.Persistence.MismatchLocal
 long as the time elapsed since the last collision is at least `s_♭/2`, and it covers a ball of
 comparable radius; the logarithm of the determinant of its derivative is Hölder.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

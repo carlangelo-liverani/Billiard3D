@@ -1,8 +1,12 @@
-import Billiard3D.Persistence.CouplesHolder
+module
+
+public import Billiard3D.Persistence.CouplesStep
 
 /-!
 # The couples after one collision: the images of the measures (for Paper `prop:persistence`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -20,7 +24,7 @@ lemma Gen.tsum_lintegral {π : 𝒢₁.ι → 𝒢.ι} {Y : 𝒢₁.ι → E2 �
     (hT : T.Adm P) {g : 𝒢.ι → E2 → ℝ≥0∞} (hg : ∀ i, Measurable (g i)) :
     ∑' U, ENNReal.ofReal (𝒢₁.p U) * ∫⁻ w, g (π U) (Y U w) ∂(𝒢₁.pair U).chartMeas =
       ∑' i, ENNReal.ofReal (𝒢.p i) * ∫⁻ ξ, g i ξ ∂(𝒢.pair i).chartMeas := by
-  rw [← (Equiv.sigmaFiberEquiv π).tsum_eq, ENNReal.tsum_sigma']
+  rw [← (Equiv.sigmaFiberEquiv π).tsum_eq, tsum_sigma']
   refine tsum_congr fun i => ?_
   rw [← hG.lintegral hT i (hg i)]
   refine tsum_congr fun j => ?_
@@ -72,7 +76,7 @@ lemma tsum_toFun_le' (j : 𝒢'.ι) {B : Set E2} (hB : MeasurableSet B) :
     ∑' i, ENNReal.ofReal (𝒢.p i) * ∫⁻ ξ, S.toFun i j B ξ ∂(𝒢.pair i).chartMeas ≤
       ∑' i, ENNReal.ofReal (𝒢.p i) * ∫⁻ ξ in {ξ ∈ (𝒢.pair i).D | S.K.V i j ξ ∈ B},
         ENNReal.ofReal (S.K.q i j ξ) ∂(𝒢.pair i).chartMeas := by
-  refine ENNReal.tsum_le_tsum fun i => ?_
+  refine tsum_le_tsum fun i => ?_
   refine mul_le_mul_right ?_ _
   unfold toFun
   rw [lintegral_indicator (S.measurableSet_toSet i j hB)]
@@ -118,7 +122,7 @@ theorem tsum_into_le' (U' : 𝒢₁'.ι) {A : Set E2} (hA : A ⊆ (𝒢₁'.pair
   obtain ⟨hm, himg⟩ := S.gen'.chartMeas_image S.adm U' hAm hA
   have k1 := S.tsum_toFun_le' (S.π' U') hm
   rw [← S.gen.tsum_lintegral S.adm fun i => S.measurable_toFun i _ hm] at k1
-  refine le_trans (ENNReal.tsum_le_tsum fun U => ?_) k1
+  refine le_trans (tsum_le_tsum fun U => ?_) k1
   refine mul_le_mul_right ?_ _
   rw [← lintegral_indicator (measurableSet_into hA hAm)]
   refine lintegral_mono fun w => ?_
@@ -140,7 +144,7 @@ theorem tsum_into_le (hM' : 0 ≤ M') (U' : 𝒢₁'.ι) {A : Set E2} (hA : A �
   rwa [ENNReal.ofReal_mul hM', mul_assoc, himg, ← mul_assoc, ← ENNReal.ofReal_mul hM'] at k1
 
 /-- The image of the measure at the next level is at most the image at the level before: this is
-(b) of Paper `prop:persistence` for `𝔮'`. -/
+`eq:pers-monotone` of Paper `prop:persistence` for `𝔮'`. -/
 theorem push_rel {r : ℝ} (hr : 0 < r) (U' : 𝒢₁'.ι) (A : Set E2)
     (hA : MeasurableSet A) : ∑' U, ENNReal.ofReal (𝒢₁.p U) *
         ∫⁻ w in {w ∈ (𝒢₁.pair U).D | S.V U U' w ∈ A},
@@ -149,7 +153,7 @@ theorem push_rel {r : ℝ} (hr : 0 < r) (U' : 𝒢₁'.ι) (A : Set E2)
         ∫⁻ ξ in {ξ ∈ (𝒢.pair i).D | S.K.V i (S.π' U') ξ ∈ S.Y' U' '' (A ∩ (𝒢₁'.pair U').D)},
           ENNReal.ofReal (S.K.q i (S.π' U') ξ) ∂(𝒢.pair i).chartMeas := by
   have hD' := (S.gen'.pairs₁ U').std.isGen.graph.isOpen.measurableSet
-  refine le_trans (ENNReal.tsum_le_tsum fun U => ?_)
+  refine le_trans (tsum_le_tsum fun U => ?_)
     (S.tsum_into_le' U' (inter_subset_right (s := A)) (hA.inter hD'))
   refine mul_le_mul_right ?_ _
   have hm := measurableSet_into (S := S) (U := U) (U' := U') subset_rfl hD'
@@ -163,7 +167,7 @@ theorem push_rel {r : ℝ} (hr : 0 < r) (U' : 𝒢₁'.ι) (A : Set E2)
     by_cases hg : S.Good U U' w
     · have hmem : w ∈ S.Into U U' (𝒢₁'.pair U').D := ⟨hw, hg.1, _, hg.rel.1, hg.rel⟩
       rw [indicator_of_mem hmem]
-    · have : S.q r U U' w = 0 := if_neg hg
+    · have : S.q r U U' w = 0 := ite_eq_right hg
       rw [indicator_of_notMem, this, ENNReal.ofReal_zero]
       exact fun hmem => hg ⟨hmem.2.1, let ⟨w', _, h⟩ := hmem.2.2; ⟨w', h⟩⟩
   rw [e1, lintegral_indicator hm, Measure.restrict_restrict hm]
@@ -210,7 +214,7 @@ theorem dens_next {G r : ℝ} (hG : 0 ≤ G) (hK : S.K.Dens G) (U' : 𝒢₁'.ι
     calc _ ≤ ∑' i, ENNReal.ofReal (Real.exp (dbar P C e h)) * (ENNReal.ofReal (𝒢.p i) *
           (𝒢.pair i).chartMeas {ξ ∈ (𝒢.pair i).D | 0 < S.K.q i (S.π' U') ξ ∧
             S.K.V i (S.π' U') ξ ∈ B}) := by
-          refine ENNReal.tsum_le_tsum fun i => ?_
+          refine tsum_le_tsum fun i => ?_
           rw [mul_left_comm]
           refine mul_le_mul_right ((measure_mono fun ξ hξ => ?_).trans (S.hat.dens i _ B hm)) _
           exact ⟨hξ.1.1, hξ.1.2, hξ.2⟩
@@ -228,7 +232,7 @@ theorem dens_next {G r : ℝ} (hG : 0 ≤ G) (hK : S.K.Dens G) (U' : 𝒢₁'.ι
     fun i => measurable_one.indicator (S.measurableSet_toSet i _ hm)
   simp_rw [lintegral_indicator_one (S.measurableSet_toSet _ _ hm)] at k2
   rw [← k2]
-  refine ENNReal.tsum_le_tsum fun U => mul_le_mul_right ?_ _
+  refine tsum_le_tsum fun U => mul_le_mul_right ?_ _
   have hI := measurableSet_into (S := S) (U := U) (U' := U') hA'D (hA.inter hD')
   refine (measure_mono (t := S.Into U U' (A ∩ (𝒢₁'.pair U').D)) ?_).trans ?_
   · rintro w ⟨h1, h2, h3⟩

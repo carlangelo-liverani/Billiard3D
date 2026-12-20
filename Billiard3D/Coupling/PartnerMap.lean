@@ -1,8 +1,12 @@
-import Billiard3D.Coupling.FlatPairs
+module
+
+public import Billiard3D.Coupling.FlatPairs
 
 /-!
 # The partner map (Paper `lem:partner-map`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

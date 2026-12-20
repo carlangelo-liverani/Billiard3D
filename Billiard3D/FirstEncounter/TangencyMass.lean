@@ -1,6 +1,9 @@
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Setting.SingularMeasure
-import Billiard3D.FirstEncounter.TangencyMassCore
+module
+
+public import Billiard3D.Coupling.FlatPairs
+public import Billiard3D.Setting.SingularMeasure
+public import Billiard3D.FirstEncounter.TangencyMassCore
+public import Billiard3D.WStep.SideDefs
 
 /-!
 # Near tangencies on a pair (Paper `lem:tangency-mass`)
@@ -9,6 +12,8 @@ import Billiard3D.FirstEncounter.TangencyMassCore
   small and has a large gradient, for an obstacle `O` at bounded distance.
 * `tangency_mass`: Paper `lem:tangency-mass`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal

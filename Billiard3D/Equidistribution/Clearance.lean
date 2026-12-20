@@ -1,5 +1,9 @@
-import Billiard3D.Equidistribution.ReadyPieces
-import Billiard3D.Equidistribution.Average
+module
+
+public import Billiard3D.Coupling.Coupling
+public import Billiard3D.Equidistribution.DiscCollisionDens
+public import Billiard3D.Equidistribution.Motion
+public import Billiard3D.FirstEncounter.FirstCells
 
 /-!
 # The states near a regular state (Paper `lem:rotated`)
@@ -10,6 +14,8 @@ import Billiard3D.Equidistribution.Average
   `(5/2) s_♭` ago have no contact in the time interval `[-s_♭, s_♭]`.
 * `norm_move_sub_le`: the motions near the identity move the states little.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal Quaternion

@@ -1,4 +1,6 @@
-import Billiard3D.CLT.PositiveVariance
+module
+
+public import Billiard3D.CLT.CLTMap
 
 /-!
 # Paper, App. `app:periodic`. The doubled torus, and orbits that almost close with a displacement of given parity
@@ -7,6 +9,8 @@ import Billiard3D.CLT.PositiveVariance
 * `Table.MixingTwo.mixing`: then the billiard map on `(ℝ/ℤ)³` is mixing;
 * `Table.recurrence`: orbits that almost close, in the lift, with a displacement in `ν + 2ℤ³`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

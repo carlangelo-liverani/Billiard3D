@@ -1,6 +1,10 @@
-import Billiard3D.StandardPairs.BoundaryFunctional
-import Billiard3D.Setting.TangencyGeometry
-import Mathlib.Topology.MetricSpace.HausdorffDimension
+module
+
+public import Billiard3D.Setting.TangencyGeometry
+public import Mathlib.Topology.MetricSpace.HausdorffDimension
+public import Billiard3D.StandardPairs.BoundaryNormal
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 /-!
 # Curves in the plane and the lines that cross them
@@ -14,6 +18,8 @@ Tools for Paper `sec:onecut`.
   parallel to `v` each point of `D ∩ {g = 0}` is sent, injectively, to the first exit point after it,
   which belongs to `∂D ∩ {g < 0}`. This is the geometric step of Paper `lem:dir-projection`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

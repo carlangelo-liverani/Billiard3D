@@ -1,6 +1,11 @@
-import Billiard3D.CLT.Defs
+module
+
+public import Billiard3D.CLT.Defs
+public import Billiard3D.CLT.RegularBalls
 
 /-! # Thin tubes around a periodic orbit (Paper `lem:CLT-thin`) -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

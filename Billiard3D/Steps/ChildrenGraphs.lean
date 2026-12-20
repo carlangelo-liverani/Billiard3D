@@ -1,6 +1,8 @@
-import Billiard3D.Steps.ChildDomains
-import Billiard3D.Steps.ImageExtension
-import Billiard3D.Steps.TangencyCut
+module
+
+public import Billiard3D.Steps.ChildDomains
+public import Billiard3D.Steps.ImageExtension
+public import Billiard3D.Steps.TangencyCut
 
 /-!
 # The graphs of the children (Paper `cor:children-graphs`)
@@ -18,6 +20,8 @@ Setting as in `ImageStep.lean`: `h : T.StarStep P ℓ t i z Ds`. A child is give
 In the chart based at a point `ξ₀ ∈ V`, the paper's `U` is `𝓕^u_G(V)`, with `𝓕^u_G = T.Fu ℓ t R ξ₀`.
 `F` is here any `𝒞¹` map of `D_*` with `K ‖ξ'-ξ‖ ≤ ‖F(ξ')-F(ξ)‖`, `K > 0`, and bounded image.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

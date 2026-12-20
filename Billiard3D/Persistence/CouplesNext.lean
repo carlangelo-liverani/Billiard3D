@@ -1,8 +1,14 @@
-import Billiard3D.Persistence.CouplesLoss
+module
+
+public import Billiard3D.FirstEncounter.FirstClose
+public import Billiard3D.Persistence.CouplesHolder
+public import Billiard3D.Persistence.CouplesPush
 
 /-!
 # The couples of the next level (for Paper `prop:persistence`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

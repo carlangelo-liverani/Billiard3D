@@ -1,10 +1,14 @@
-import Billiard3D.FirstEncounter.FirstTent
-import Billiard3D.Coupling.Grow
-import Billiard3D.Coupling.PartnerMap
+module
+
+public import Billiard3D.Coupling.Grow
+public import Billiard3D.Coupling.FirstDefs
+public import Billiard3D.FirstEncounter.FirstMass
 
 /-!
 # The points of a good cell stay close (proof of Paper `prop:first`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

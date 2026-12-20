@@ -1,5 +1,7 @@
-import Billiard3D.Persistence.CouplesStep
-import Billiard3D.Persistence.MismatchTube
+module
+
+public import Billiard3D.Persistence.CouplesStep
+public import Billiard3D.Persistence.MismatchTube
 
 /-!
 # The couples after one collision: the Hölder constant (for Paper `prop:persistence`)
@@ -7,6 +9,8 @@ import Billiard3D.Persistence.MismatchTube
 The cutoff near the boundary of the piece `U'`, read at the partner, acts as a cutoff on `U`, even
 where the partner passes from a piece to another.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -147,7 +151,7 @@ lemma prod_sub_le {x x' y y' m m' M A B D : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
   have B0 := (abs_nonneg _).trans h2
   have D0 := (abs_nonneg _).trans h3
   have M0 := hm0.trans hm
-  have hxy : x * y ≤ 1 := mul_le_one₀ hx1 hy0 hy1
+  have hxy : x * y ≤ 1 := (mul_le_of_le_one_left hy0 hx1).trans hy1
   have c1 : x * y * (m - m') ≤ D := by
     calc x * y * (m - m') ≤ x * y * D := mul_le_mul_of_nonneg_left a3 (mul_nonneg hx0 hy0)
       _ ≤ 1 * D := mul_le_mul_of_nonneg_right hxy D0
@@ -219,7 +223,7 @@ lemma q_sub_le (hHp : 0 ≤ Hp) {C₃ r₃ r : ℝ} (hC₃ : 1 ≤ C₃) (hr : 0
   have hfζ0 := S.f_nonneg (U' := U') hζ
   by_cases hg : S.Good U U' w
   swap
-  · have : S.q r U U' w = 0 := if_neg hg
+  · have : S.q r U U' w = 0 := ite_eq_right hg
     rw [this]; linarith
   -- the case of two equal points
   rcases hd0.eq_or_lt with hd00 | hd1
@@ -248,7 +252,7 @@ lemma q_sub_le (hHp : 0 ≤ Hp) {C₃ r₃ r : ℝ} (hC₃ : 1 ≤ C₃) (hr : 0
     have : M * 1 ≤ M * B := mul_le_mul_of_nonneg_left k hM
     linarith
   have hqw : S.q r U U' w =
-      (𝒢₁.pair U).edge r w * (𝒢₁'.pair U').edge r (S.V U U' w) * S.f U U' w := if_pos hg
+      (𝒢₁.pair U).edge r w * (𝒢₁'.pair U').edge r (S.V U U' w) * S.f U U' w := ite_eq_left hg
   have e1 := StdPair.edge_nonneg (ℓ := 𝒢₁.pair U) (ξ := w) hr
   have e2 := StdPair.edge_le_one (ℓ := 𝒢₁.pair U) (r := r) (ξ := w)
   have e3 := StdPair.edge_nonneg (ℓ := 𝒢₁'.pair U') (ξ := S.V U U' w) hr
@@ -284,7 +288,7 @@ lemma q_sub_le (hHp : 0 ≤ Hp) {C₃ r₃ r : ℝ} (hC₃ : 1 ≤ C₃) (hr : 0
   have hR : S.Rel U U' ζ ζ' := rel_of_partner hζ h0 hp
   have hqz : S.q r U U' ζ =
       (𝒢₁.pair U).edge r ζ * (𝒢₁'.pair U').edge r ζ' * S.f U U' ζ := by
-    rw [← hR.V_eq]; exact if_pos ⟨h0, ζ', hR⟩
+    rw [← hR.V_eq]; exact ite_eq_left ⟨h0, ζ', hR⟩
   have l1 : |(𝒢₁.pair U).edge r w - (𝒢₁.pair U).edge r ζ| ≤ B := by
     refine htB _ (abs_nonneg _) ?_ ((StdPair.edge_lip hr).trans
       (mul_le_mul_of_nonneg_left hdK (inv_pos.2 hr).le))

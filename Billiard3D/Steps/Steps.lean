@@ -1,4 +1,6 @@
-import Billiard3D.StandardPairs.TableParams
+module
+
+public import Billiard3D.StandardPairs.TableParams
 
 /-!
 # Steps (Paper `sec:steps`), and the tangency of a standard pair (Paper `sec:tang`)
@@ -25,6 +27,8 @@ All the constants are explicit functions of `c : TableConst` and `b`: `c.R₀`, 
 constant `C` of `eq:h-lip`), `c.Cg b` (`C_g`), `c.Cτ b`, `c.C' b` (`eq:lines-close`) and the
 threshold `c.δ₀ b > 0`. "`δ` small enough" is `P.δ ≤ P.δ₀ P.b`.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace Set
 
@@ -515,7 +519,7 @@ lemma tau1_sub_le {ξ ξ' : E2} (hξ : ξ ∈ ℓ.D) (hξ' : ξ' ∈ ℓ.D)
     ← (isCol_phase_iff.1 hc').2.2] at k
 
 include hP hℓ in
-/-- Paper `lem:one-obstacle` (a). -/
+/-- Paper `lem:one-obstacle` (first statement). -/
 theorem one_obstacle_a (hδ : P.δ ≤ P.δ₀ P.b) (hr : T.IsReady P.toTableConst ℓ.toStdGraph) :
     (∀ ξ ∈ ℓ.D, T.HasCol (ℓ.phase ξ) ∧
       T.tau1 (ℓ.phase ξ) ∈ Ioc (P.τmin / 4) (P.τmax - P.τmin / 4)) ∧
@@ -571,7 +575,7 @@ theorem one_obstacle_a (hδ : P.δ ≤ P.δ₀ P.b) (hr : T.IsReady P.toTableCon
       linarith
 
 include hP hℓ in
-/-- Paper `lem:one-obstacle` (b). -/
+/-- Paper `lem:one-obstacle` (second statement). -/
 theorem one_obstacle_b (hδ : P.δ ≤ P.δ₀ P.b) (hs : T.IsStepOn P.toTableConst ℓ.toStdGraph t i z)
     (hcol : ∃ ξ ∈ ℓ.D, T.ColBy (ℓ.phase ξ) t) :
     T.Dc ℓ.toStdGraph i z = {ξ ∈ ℓ.D | T.ColBy (ℓ.phase ξ) t} ∧
@@ -606,12 +610,12 @@ include hP hℓ in
 /-- **Paper `lem:one-obstacle`** Let `ℓ` be a generalized standard pair of `T` and
 `δ ≤ c.δ₀ b`, a positive threshold that depends only on the table and on `b`.
 
-(a) If `ℓ` is ready, every point of the leaf has a first collision, at a time in
+If `ℓ` is ready, every point of the leaf has a first collision, at a time in
 `(τmin/4, τmax - τmin/4]`. With `τ_G` the infimum of these times, the points that collide in
 `[τ_G, τ_G + τmin/2)` collide with the same obstacle, at times in `[τ_G, τ_G + C_τ δ^{1/2}]`, and
 the other points do not collide before `τ_G + τmin - C'δ`.
 
-(b) If `t` is a step for `ℓ`, with the obstacle `(i,z)`, and some point collides in `[0,t]`, then
+Moreover, if `t` is a step for `ℓ`, with the obstacle `(i,z)`, and some point collides in `[0,t]`, then
 `D_c` is the set of the points of `D` that collide in `[0,t]`, and on `D_c` `eq:tau-explicit`
 holds: `cos φ = -⟪p,n⟫ = κ√(-h)`, `τ = -⟪q,p⟫ - κ⁻¹ cos φ` is the collision time,
 `q₋ = q + τ p`. -/
@@ -759,10 +763,10 @@ include hP hℓ in
 on `b`, and `t` an admissible step for the generalized standard pair `ℓ`, with the obstacle `(i,z)`
 of curvature `κ = (radius i)⁻¹`.
 
-(a) If `t` is of type T, then `D_c = D`, all the points of `D` collide with `(i,z)` and
+If `t` is of type T, then `D_c = D`, all the points of `D` collide with `(i,z)` and
 `cos φ = -⟪p,n⟫ ≥ κ δ^{1/2}`.
 
-(b) If `t` is of type N, then `ℓ` is near tangency: `|h| ≤ C_g δ` and `⟪q,p⟫ < 0` on `D`; and the
+If `t` is of type N, then `ℓ` is near tangency: `|h| ≤ C_g δ` and `⟪q,p⟫ < 0` on `D`; and the
 points of `D_c` collide with `(i,z)` with `cos φ ≤ κ (C_g δ)^{1/2}`. -/
 theorem types (hδ : P.δ ≤ P.δ₀ P.b) (hs : T.IsStepOn P.toTableConst ℓ.toStdGraph t i z) :
     (T.TypeT ℓ.toStdGraph P.δ t i z → T.Dc ℓ.toStdGraph i z = ℓ.D ∧

@@ -1,12 +1,16 @@
-import Billiard3D.Decay.SourceFamily
-import Billiard3D.Persistence.CouplesSeq
+module
+
+public import Billiard3D.Decay.SourceFamily
+public import Billiard3D.Persistence.CouplesLoss
 
 /-!
 # The measures `∑ p_i d_i μ^♭_{ℓ_i}` (for Paper `sec:decay`)
 
 `Table.wMeas` is the measure with density `d_i` on the pair `ℓ_i` of a family. The sums and the
-multiples, the image under `𝓕_♭`, and Paper `lem:regular`(b) in the form used for Paper `lem:scheme`.
+multiples, the image under `𝓕_♭`, and Paper `lem:regular` (second statement) in the form used for Paper `lem:scheme`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -57,7 +61,7 @@ lemma wMeas_add (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i)) {d d' : �
     T.wMeas P 𝒢 (fun i ξ => d i ξ + d' i ξ) = T.wMeas P 𝒢 d + T.wMeas P 𝒢 d' := by
   refine Measure.ext_of_lintegral _ fun f hf => ?_
   rw [lintegral_add_measure, lintegral_wMeas hT hp (d := fun i ξ => d i ξ + d' i ξ) (fun i => (hd i).add (hd' i)) hf,
-    lintegral_wMeas hT hp hd hf, lintegral_wMeas hT hp hd' hf, ← ENNReal.tsum_add]
+    lintegral_wMeas hT hp hd hf, lintegral_wMeas hT hp hd' hf, ← tsum_add]
   refine tsum_congr fun i => ?_
   rw [← mul_add]
   congr 1
@@ -133,7 +137,7 @@ lemma IsPair.continuousOn_of_holder {ℓ : StdPair} (h : T.IsPair P ℓ) {d : E2
     have h2 := (h1.tendsto y).mono_left (nhdsWithin_le_nhds (s := ℓ.D))
     simpa [Real.zero_rpow P.γ_pos.ne'] using h2
 
-/-- Paper `lem:regular`(b) for functions `d_i` with values in `[ε,C]`, of mass `m`; `K` bounds the
+/-- Paper `lem:regular` (second statement) for functions `d_i` with values in `[ε,C]`, of mass `m`; `K` bounds the
 distance of the positions by that of `Σ_♭`. -/
 theorem RegularB.mem {w : WParams} {B CR : ℝ} (hreg : T.RegularB P w B CR) (hT : T.Adm P)
     (h𝒢 : P.IsGenFamily 𝒢) (hp : ∀ i, T.IsPair P (𝒢.pair i)) {d : 𝒢.ι → E2 → ℝ}
@@ -174,9 +178,9 @@ theorem RegularB.mem {w : WParams} {B CR : ℝ} (hreg : T.RegularB P w B CR) (hT
         ((hwt i).wt_mem (hg i)).2) h𝒢.hasSum.summable
     rw [hs.hasSum_iff, ← ENNReal.ofReal_eq_ofReal_iff (tsum_nonneg h0) (by positivity),
       ENNReal.ofReal_tsum_of_nonneg h0 hs, ENNReal.ofReal_mul hCi.le, ← hmass, ← smul_eq_mul,
-      ← Measure.smul_apply, ← e1, wMeas, Measure.sum_apply _ MeasurableSet.univ]
+      ← smul_apply, ← e1, wMeas, Measure.sum_apply _ MeasurableSet.univ]
     refine tsum_congr fun i => ?_
-    rw [Measure.smul_apply, (hp i).flatW_univ hT (hwt i), smul_eq_mul,
+    rw [smul_apply, (hp i).flatW_univ hT (hwt i), smul_eq_mul,
       ENNReal.ofReal_mul (𝒢.p_pos i).le]
   have k := hreg 𝒢 h𝒢 hp (fun i ξ => C⁻¹ * d i ξ) A (H * K ^ P.γ) (C⁻¹ * ε) (C⁻¹ * m) hA
     (by nlinarith) (by positivity) (by nlinarith) hW

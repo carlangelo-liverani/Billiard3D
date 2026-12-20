@@ -1,6 +1,8 @@
-import Billiard3D.WStep.CollidingSide
-import Billiard3D.WStep.FreeSide
-import Billiard3D.WStep.LayerCuts
+module
+
+public import Billiard3D.WStep.CollidingSide
+public import Billiard3D.WStep.FreeSide
+public import Billiard3D.WStep.LayerCuts
 
 /-!
 # One step contracts `W` (Paper `lem:cut-contribution`, `prop:W-step`)
@@ -11,6 +13,8 @@ import Billiard3D.WStep.LayerCuts
 * `Table.type_N`, `Table.type_FT`: the estimate of `W(Φ_t ℓ)` in the three types of step (Paper `sec:W-proof`).
 * `Table.W_step`: Paper `prop:W-step`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal
@@ -60,7 +64,7 @@ lemma lintegral_cuts_tang_le {A : Set E2} {f : E2 → ℝ} {c : ℕ → ℝ} (hc
     (add_le_add (lintegral_iUnion_le _ _) le_rfl))
 
 /-- The weight of the cuts of a step of type N, for Paper `lem:cut-contribution` (`Table.new_boundary`), without
-the factor `2 (1 + C δ)` of Paper `lem:child-weight` (c).
+the factor `2 (1 + C δ)` of Paper `lem:child-weight` (`eq:new-weight`).
 There are `C`, `δ₀`, which do not depend on `δ`, such that, for `δ ≤ δ₀`, the offset of the straight grid can be
 chosen so that the cuts in `D'_c` and those in `D'_f` together weigh at most
 `C δ^{1-2γ} 𝔓(A^c) + 4√2 δ⁻¹`. (Types F and T: `grid_cuts_one`.) -/
@@ -176,7 +180,7 @@ def newW (T : Table) (ℓ : StdPair) (t : ℝ) (Ds : Set E2) (ξ₀ : E2) (R : E
     cwt (T.Fu ℓ.toStdGraph t (ch.rot U) (T.Ups ℓ.toStdGraph t R ξ₀ Ds (ch.base U)))
       (Billiard3D.unitNormal (frontier (T.Ups ℓ.toStdGraph t R ξ₀ Ds '' U))) x ∂μH[1]
 
-/-- Paper `lem:child-weight` (c), with the constant `21/10`. -/
+/-- Paper `lem:child-weight` (`eq:new-weight`), with the constant `21/10`. -/
 lemma SideStep.newW_le {T : Table} {ℓ₀ ℓ : StdPair} {P : Params} {s t : ℝ} {i : Fin T.k} {z : Fin 3 → ℤ} {Ds : Set E2}
     {ξ₀ : E2} {R : E3 ≃ₗᵢ[ℝ] E3} {𝒟 : T.CutData P} {𝒮 : Set (Set E2)}
     (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮)

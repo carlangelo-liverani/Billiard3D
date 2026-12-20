@@ -1,9 +1,16 @@
-import Billiard3D.Coupling.Fronts
-import Billiard3D.Steps.JacobianCore
+module
+
+public import Billiard3D.Steps.JacobianCore
+public import Billiard3D.Coupling.CurvatureGap
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Init
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 /-!
 # The Jacobians of two partners (Paper `lem:jac-gap`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

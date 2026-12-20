@@ -1,4 +1,9 @@
-import Billiard3D.Coupling.Fronts
+module
+
+public import Billiard3D.Setting.NearTangency
+public import Billiard3D.StandardPairs.FlatBoundary
+public import Billiard3D.WStep.LevelCurves
+public import Mathlib.Combinatorics.SimpleGraph.Init
 
 /-!
 # The mass of a pair near one tangency (Paper `lem:tangency-mass`)
@@ -11,6 +16,8 @@ import Billiard3D.Coupling.Fronts
 * `Table.tangent_slab_mass`: the mass of `{|h_O| ≤ s}` for one obstacle `O`.
 * `Table.exists_card_near`: the obstacles near a pair are boundedly many.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -398,7 +405,7 @@ lemma two_mul_impactW_le (hG : ContDiffAt ℝ 2 ℓ.G ξ) :
     have := mul_le_mul_of_nonneg_left h3 (norm_nonneg (∇ (T.hAt ℓ.toStdGraph i z) ξ))
     nlinarith
 
-/-- The proof of Paper `lem:singularity` (a) when the closest point to the centre may be in the past:
+/-- The proof of Paper `lem:singularity` (the lower bound on `∇h`) when the closest point to the centre may be in the past:
 if `⟪q,p⟫ ≤ (1 - θ) t` and `0 ≤ B ≤ t⁻¹` on `p^⊥`, then `‖w‖ ≥ θ ‖q_⊥‖`. -/
 lemma mul_norm_tanPerp_le {c : E3} {y : E3 × E3} {B : E3 →ₗ[ℝ] E3} (hp : ‖y.2‖ = 1)
     (hB : ∀ v, ⟪v, y.2⟫ = 0 → 0 ≤ ⟪v, B v⟫) {t θ : ℝ} (ht : 0 < t) (hθ : θ ≤ 1)

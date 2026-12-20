@@ -1,7 +1,9 @@
-import Billiard3D.WStep.ChildCuts
+module
+
+public import Billiard3D.WStep.ChildCuts
 
 /-!
-# The side that does not collide, and the steps of type F and T (Paper `lem:old-boundary` (b))
+# The side that does not collide, and the steps of type F and T (Paper `lem:old-boundary` (second bound))
 
 * `Table.ChartStep.free_directions_pt`: the pointwise bound behind Paper `lem:free-directions`.
 * `Table.SideStep.side_sum`: the sum over the children of one side `D_*` of a step, for every `D_*`.
@@ -11,6 +13,8 @@ import Billiard3D.WStep.ChildCuts
 With respect to the paper, each child is studied in its own chart, which is a reference chart based at a point of
 `D_*`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal
@@ -325,7 +329,7 @@ theorem SideStep.side_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 �
 def xFree (T : Table) (P : Params) : ℝ := 2 * T.Cn P.toTableConst P.b * (1 + P.Z) * P.δ ^ P.γ
 
 /-- The conditions on `δ` for the side that does not collide and for types F, T. The last one says that the
-error `o(1) 𝔓(ℓ)` of Paper `lem:old-boundary` (b) is at most `ε 𝔓(ℓ)`. -/
+error `o(1) 𝔓(ℓ)` of Paper `lem:old-boundary` (second bound) is at most `ε 𝔓(ℓ)`. -/
 structure FreeSmall (T : Table) (P : Params) (w : WParams) (ε : ℝ) : Prop where
   cut : P.δ ≤ T.δcut P.toTableConst P.b P.Z P.γ
   x_le : T.xFree P ≤ 1 / 2
@@ -375,7 +379,7 @@ lemma exists_freeSmall (T : Table) (P₀ : Params) (w : WParams) {ε : ℝ} (hε
   · rw [e1, e3, ← hc]; exact k4
   · rw [e1, e3, e4, e5, ← hc]; exact k5
 
-/-- **Paper `lem:old-boundary` (b)**, together with Paper `lem:child-weight` (a) and (c): if `𝔓(∂D_*) ≤ A`,
+/-- **Paper `lem:old-boundary`** (second bound), together with Paper `lem:child-weight` (`eq:child-weight` and `eq:new-weight`): if `𝔓(∂D_*) ≤ A`,
 `𝔓_u(∂D_*) ≤ B` and `𝔓(∂D_*) ≤ 3 𝔓(ℓ)`, then the sum over the children that come from `D_*` satisfies
 `∑_U p_U W(ℓ_U) ≤ ν (A + Λ B) + ε 𝔓(ℓ) + (1 + Λ) (21/10) 𝔓(𝒯)`. -/
 theorem SideStep.side_bound (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮)
@@ -464,7 +468,7 @@ theorem bdryOn_frontier_Dm_le (hP : T.IsConst P.toTableConst) (hℓ : P.IsStdPai
 lemma rhoD_mono {θ x : ℝ} (h : θ ≤ x) (hx : x ≤ 1 / 2) : P.rhoD θ ≤ P.rhoD x :=
   mul_le_mul_of_nonneg_left (inv_anti₀ (by linarith) (by linarith)) (by linarith [P.one_le_distE])
 
-/-- **Paper `lem:old-boundary` (b)** for `D_* = D_f`, together with Paper `lem:child-weight` (a) and (c). For all
+/-- **Paper `lem:old-boundary`** (second bound) for `D_* = D_f`, together with Paper `lem:child-weight` (`eq:child-weight` and `eq:new-weight`). For all
 `Λ` and `ε > 0` there is `δ₀ > 0`, that depends only on the table and on the parameters other than `δ`, such
 that, for `δ ≤ δ₀`, in a step of type N the children of `ℓ` that come from `D_f` satisfy, for each unit vector
 `u₀`,
@@ -508,7 +512,7 @@ theorem missing_side (T : Table) (P₀ : Params) (w : WParams) {ε : ℝ} (hε :
       (le_min (hgs.dirBdryOn_nonneg hAc _) (hgs.dirBdryOn_nonneg hAn _)) zero_le_two)
   linarith
 
-/-- **Paper `lem:old-boundary` (b)** for `D_* = D`, together with Paper `lem:child-weight` (a) and (c). For
+/-- **Paper `lem:old-boundary`** (second bound) for `D_* = D`, together with Paper `lem:child-weight` (`eq:child-weight` and `eq:new-weight`). For
 `δ ≤ δ₀`, in a step of type F or T, `W(Φ_t ℓ) ≤ ν W(ℓ) + ε 𝔓(ℓ) + (1 + Λ) (21/10) 𝔓(𝒯)`. -/
 theorem FT_side (T : Table) (P₀ : Params) (w : WParams) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ₀ > 0, ∀ P : Params, P.SameBut P₀ → P.δ ≤ δ₀ → ∀ (ℓ₀ ℓ : StdPair) (s t : ℝ) (i : Fin T.k)

@@ -1,4 +1,6 @@
-import Billiard3D.WStep.DirectionsAligned
+module
+
+public import Billiard3D.WStep.DirectionsAligned
 
 /-!
 # The cuts of the straight grid (Paper `lem:cut-contribution`, the offset)
@@ -8,6 +10,8 @@ import Billiard3D.WStep.DirectionsAligned
 * `exists_grid_offset`: if `∫ f ≤ 1` there is `a ∈ [0,l)²` with `∫_{gridLines a l} f dℋ¹ ≤ 2/l`.
 * `Table.grid_cuts`, `Table.grid_cuts_one`: the choice of the offset in Paper `lem:cut-contribution`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

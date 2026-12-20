@@ -1,5 +1,11 @@
-import Billiard3D.Steps.CurveWeightBoundary
-import Billiard3D.Steps.DensityInvariance
+module
+
+public import Billiard3D.Steps.CrushingCore
+public import Billiard3D.Steps.CurveImage
+public import Billiard3D.Steps.ImageStep
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 /-!
 # Tools for the directions of the image of a curve (Paper `eq:dual`, `sec:aligned`)
@@ -11,6 +17,8 @@ import Billiard3D.Steps.DensityInvariance
 * `ae_inner_normal_image`: the tangent to the image of a curve of tangent `t̂` is `DF t̂`.
 * `curve_weight_dir_aux`: the change of variables with the factor `|⟪n',u⟫|`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

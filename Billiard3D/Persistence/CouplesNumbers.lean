@@ -1,8 +1,12 @@
-import Billiard3D.Persistence.CouplesIter
+module
+
+public import Billiard3D.FirstEncounter.FirstClose
 
 /-!
 # The constants of Paper `prop:persistence`
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

@@ -1,4 +1,9 @@
-import Billiard3D.Coupling.JacGap
+module
+
+public import Billiard3D.Steps.JacobianCore
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Init
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 /-!
 # Determinants for Paper `lem:mismatch`
@@ -7,6 +12,8 @@ The area element of a front `x ↦ q(x) ∈ ℝ³`, `x ∈ ℝ²`, with momentum
 `(v,t) ↦ Dq v + t p`, a map from `ℝ² × ℝ` to `ℝ³`. It does not change if a multiple of `p` is added
 to `Dq v`, hence it does not depend on the times at which the points of the front are taken.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

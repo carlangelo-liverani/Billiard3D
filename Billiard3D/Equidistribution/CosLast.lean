@@ -1,8 +1,9 @@
-import Billiard3D.Setting.NearTangency
-import Billiard3D.Coupling.CurvatureGap
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Billiard3D.Setting.NearTangency
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.Measurability
+public import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The cosines of the last and of the next collision on `Σ_♭`
@@ -18,7 +19,9 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 are taken in the lift; since `𝔖_s` is invariant under `ℤ³`, they are the distances in `𝕋³ × ℝ³`.
 -/
 
-open Metric RealInnerProductSpace Filter Topology MeasureTheory
+@[expose] public section
+
+open Metric RealInnerProductSpace Filter Topology
 open scoped Classical
 
 noncomputable section

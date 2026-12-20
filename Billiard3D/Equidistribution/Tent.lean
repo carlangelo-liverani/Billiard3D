@@ -1,5 +1,9 @@
-import Billiard3D.StandardPairs.StandardPair
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Billiard3D.StandardPairs.StandardGraph
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.CategoryTheory.Category.Init
 
 /-!
 # The continuous partition in pieces (Paper `sec:proof-E`, "The pieces")
@@ -7,6 +11,8 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 Instead of the partition `∑_j φ_j = 1`, `j ∈ ℤ²`, of the paper, we use the translates of one tent
 function, with all the centres `c ∈ ℝ²`: `∫ φ(ξ - c) dc` does not depend on `ξ`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal

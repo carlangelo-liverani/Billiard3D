@@ -1,5 +1,7 @@
-import Billiard3D.Setting.TangencyGeometry
-import Billiard3D.Coupling.CurvatureGap
+module
+
+public import Billiard3D.Setting.TangencyGeometry
+public import Billiard3D.Coupling.CurvatureCore
 
 /-!
 # The points of a standard pair at a collision (Paper `sec:graph-inv`, first part)
@@ -18,6 +20,8 @@ import Billiard3D.Coupling.CurvatureGap
 Constants: `c.Yc b`, `c.Yt b`, `c.Yq b`, `c.Cy b` and `T.Cgap c b`; they depend only on the table
 and on `b`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology
 
@@ -149,7 +153,7 @@ section Step
 variable {T : Table} {P : Params} {ℓ : StdPair} {t : ℝ} {i : Fin T.k} {z : Fin 3 → ℤ}
   {Ds : Set E2} {ξ ξ' : E2}
 
-/-- The points of `D_c` collide, as in Paper `lem:one-obstacle` (b). -/
+/-- The points of `D_c` collide, as in Paper `lem:one-obstacle` (second statement). -/
 lemma colPt (hP : T.IsConst P.toTableConst) (hℓ : P.IsGenStdPairOf T ℓ) (hδ : P.δ ≤ P.δ₀ P.b)
     (hs : T.IsStepOn P.toTableConst ℓ.toStdGraph t i z)
     (hcol : ∃ ξ ∈ ℓ.D, T.ColBy (ℓ.phase ξ) t) (hξ : ξ ∈ T.Dc ℓ.toStdGraph i z) :

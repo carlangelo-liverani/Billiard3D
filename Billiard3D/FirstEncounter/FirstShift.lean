@@ -1,11 +1,15 @@
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Setting.SingularSets
+module
+
+public import Billiard3D.Setting.SingularSets
+public import Billiard3D.Coupling.Fronts
 
 /-!
 # Translations of pairs by `ℤ³`
 
 Paper §9 works in the torus. Here a pair is in the lift `ℝ³`, and its translates by `ℤ³` are pairs.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

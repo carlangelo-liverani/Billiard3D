@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # From two families to the decay of correlations: the abstract part (Paper `sec:proof-main`)
@@ -10,6 +12,8 @@ The three steps at the end of the paper §10, without billiards:
   values in `[1,3]` to Hölder functions;
 * `cov_rate`: the choice `l = θ^{-n/2}`.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 

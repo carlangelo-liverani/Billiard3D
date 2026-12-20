@@ -1,6 +1,8 @@
-import Billiard3D.CLT.DiscChainFirst
-import Billiard3D.CLT.DiscChainLoop
-import Billiard3D.CLT.SourceStates
+module
+
+public import Billiard3D.CLT.DiscChainFirst
+public import Billiard3D.CLT.DiscChainLoop
+public import Billiard3D.CLT.SourceStates
 
 /-!
 # The points of one source that follow a periodic orbit (for Paper `lem:CLT-tube`)
@@ -10,6 +12,8 @@ import Billiard3D.CLT.SourceStates
 collisions, to a disc of a radius that depends only on `ε`; all the points of the piece follow the
 track.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

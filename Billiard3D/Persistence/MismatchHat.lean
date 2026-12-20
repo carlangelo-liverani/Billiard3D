@@ -1,4 +1,9 @@
-import Billiard3D.Persistence.MismatchBack
+module
+
+public import Billiard3D.Persistence.MismatchBack
+public import Billiard3D.Coupling.Coupling
+public import Billiard3D.Persistence.MismatchPoints
+public import Billiard3D.Persistence.MismatchTube
 
 /-!
 # The points of the proof of Paper `lem:mismatch`
@@ -7,6 +12,8 @@ For a good partner `x' = π_♭(𝔾'(ξ'))` of `x = π_♭(𝔾(ξ))` the partn
 π_♭(𝔾'(w))`, and `x̂'` is the partner of `x̂ = π_♭(𝔾(ξ̂))`. `HatData` contains the bounds, in terms
 of `h = C 𝔢/c`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

@@ -1,5 +1,8 @@
-import Billiard3D.Coupling.DiscCollisionPartner
-import Billiard3D.Coupling.JacGap
+module
+
+public import Billiard3D.Coupling.DiscCollisionPartner
+public import Billiard3D.Coupling.JacGap
+public import Billiard3D.Coupling.DiscCollisionCore
 
 /-!
 # The gaps of two pairs across one collision (Paper `lem:normal-map`, `lem:curv-points`, `lem:curv-gap`,
@@ -10,6 +13,8 @@ to the curvatures `T.Bf` of the fronts of two pairs `ℓ`, `ℓ'`, with the boun
 (`Table.IsPair.B_section`). Here `x = π_♭(𝔾(ξ))`, `y = π_♭(𝔾'(ξ'))` and `z = Φ_u y`, `|u| ≤ s_♭/2`. The curvatures
 at `𝓕_♭x`, `𝓕_♭y` are `Table.Bnext` (see `Table.IsPair.flat_child`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 

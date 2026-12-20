@@ -1,8 +1,15 @@
-import Billiard3D.Persistence.CouplesCos
+module
+
+public import Billiard3D.Persistence.CouplesCos
+public import Billiard3D.Persistence.CouplesLoss
+public import Billiard3D.Persistence.CouplesNext
+public import Billiard3D.Persistence.Loss
 
 /-!
 # From one level to the next one, with uniform constants (for Paper `prop:persistence`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -19,7 +26,7 @@ variable {T : Table} {P : Params} {𝒢 𝒢' 𝒢₁ 𝒢₁' : Coll} {e h H Hp
 def Couples.Edge (K : T.Couples P 𝒢 𝒢' e h H Hp M M') (r : ℝ) : Prop :=
   ∀ i j, ∀ ξ ∈ (𝒢.pair i).D, K.q i j ξ ≤ M * (r⁻¹ * Metric.infDist ξ (𝒢.pair i).Dᶜ)
 
-/-- The couples `K₁` of a level are obtained from the couples `K` of the level before: (b) of the paper
+/-- The couples `K₁` of a level are obtained from the couples `K` of the level before: `eq:pers-monotone` of Paper
 `prop:persistence`, for `𝔮` and, in terms of the measures, for `𝔮'`. -/
 structure Couples.Follows (K : T.Couples P 𝒢 𝒢' e h H Hp M M') {e₁ h₁ H₁ Hp₁ : ℝ}
     (K₁ : T.Couples P 𝒢₁ 𝒢₁' e₁ h₁ H₁ Hp₁ M M') (π : 𝒢₁.ι → 𝒢.ι) (Y : 𝒢₁.ι → E2 → E2)
@@ -38,7 +45,7 @@ lemma massIn_le {N : StdPair → Set E2} {κ W : ℝ} (hκ : 0 ≤ κ)
   rw [ENNReal.ofReal_mul hκ]
   refine le_trans ?_ (mul_le_mul_right hW _)
   rw [Coll.bdry, Coll.sum, massIn, ← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun i => ?_
+  refine tsum_le_tsum fun i => ?_
   rw [mul_left_comm, ← ENNReal.ofReal_mul hκ]
   exact mul_le_mul_right (hN i) _
 

@@ -1,5 +1,7 @@
-import Billiard3D.Persistence.Persistence
-import Billiard3D.Decay.Scheme
+module
+
+public import Billiard3D.Decay.WeightedFamily
+public import Billiard3D.Persistence.CouplesPartner
 
 /-!
 # The two tracks given by persistence (from Paper `prop:persistence` to `def:coupled-mass`)
@@ -8,6 +10,8 @@ import Billiard3D.Decay.Scheme
 different from zero. `exists_paired` is Paper `prop:persistence` in the form used in `sec:decay`: two
 tracks (`Table.Paired`), whose level `k` is the level `k + 1` of the couples.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -82,7 +86,7 @@ lemma ofReal_tot (hξ : ξ ∈ (𝒢.pair i).D) :
 
 lemma continuousOn_tot (hp : ∀ i, T.IsPair P (𝒢.pair i)) (hM : 0 ≤ M) (hHp : 0 ≤ Hp) (i : 𝒢.ι) :
     ContinuousOn (K.tot i) (𝒢.pair i).D :=
-  (hp i).continuousOn_of_holder hHp fun ξ hξ ζ hζ =>
+  (hp i).continuousOn_of_holder hHp fun _ξ hξ _ζ hζ =>
     tot_holder hM hHp (fun j => K.hol i j) hξ hζ
 
 /-- The measure of the functions `tot`, tested with `g`. -/
@@ -94,7 +98,7 @@ lemma lintegral_tot (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i)) (hM : 
           ∂(𝒢.pair i).chartMeas := by
   have hc : ∀ i, ContinuousOn (K.tot i) (𝒢.pair i).D := continuousOn_tot hp hM hHp
   rw [wMeas_mul hT hp hc hL, lintegral_smul_measure, smul_eq_mul, lintegral_wMeas hT hp hc hg,
-    ENNReal.tsum_comm]
+    tsum_comm]
   congr 1
   refine tsum_congr fun i => ?_
   rw [ENNReal.tsum_mul_left]
@@ -136,10 +140,10 @@ theorem Smooth.lintegral_push (hK : K.Smooth) (j : 𝒢'.ι) {g : E2 → ℝ≥0
       ENNReal.ofReal (𝒢'.p j) • (𝒢'.pair j).chartMeas.withDensity
         fun y => ENNReal.ofReal (K.q' j y) := by
     ext A hA
-    rw [Measure.sum_apply _ hA, Measure.smul_apply, withDensity_apply _ hA, smul_eq_mul,
+    rw [Measure.sum_apply _ hA, smul_apply, withDensity_apply _ hA, smul_eq_mul,
       ← hK.push_eq j hA]
     refine tsum_congr fun i => ?_
-    rw [Measure.smul_apply, smul_eq_mul, Measure.map_apply_of_aemeasurable (hVd i) hA,
+    rw [smul_apply, smul_eq_mul, Measure.map_apply_of_aemeasurable (hVd i) hA,
       withDensity_apply₀ _ ((hV i).nullMeasurableSet_preimage hA),
       Measure.restrict_restrict' (hSm i)]
     congr 1
@@ -169,7 +173,7 @@ lemma tot_univ (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i)) (hM : 0 ≤
       ENNReal.ofReal L * massOf 𝒢 𝒢' K.q := by
   have k := lintegral_tot (K := K) hT hp hM hHp hL (g := fun _ => 1) measurable_const
   simp only [mul_one, lintegral_one] at k
-  rw [k, ENNReal.tsum_comm, massOf]
+  rw [k, tsum_comm, massOf]
   congr 1
   exact tsum_congr fun i => ENNReal.tsum_mul_left
 
@@ -227,17 +231,17 @@ lemma sum_le_of_close (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i)) {c :
           c * massOf 𝒢 𝒢' K.q := by
   have e : c * massOf 𝒢 𝒢' K.q = ∑' j, ∑' i, ENNReal.ofReal (𝒢.p i) *
       ∫⁻ ξ, ENNReal.ofReal (K.q i j ξ) * c ∂(𝒢.pair i).chartMeas := by
-    rw [ENNReal.tsum_comm, massOf, ← ENNReal.tsum_mul_left]
+    rw [tsum_comm, massOf, ← ENNReal.tsum_mul_left]
     refine tsum_congr fun i => ?_
     rw [ENNReal.tsum_mul_left, mul_left_comm, ← ENNReal.tsum_mul_left]
     congr 1
     refine tsum_congr fun j => ?_
     rw [lintegral_mul_const'' _ (Step.aemeasurable_chart (hp i)
       ((K.part i j).continuousOn ((hp i).continuousOn_xf hT))), mul_comm]
-  rw [e, ← ENNReal.tsum_add]
-  refine ENNReal.tsum_le_tsum fun j => ?_
-  rw [← ENNReal.tsum_add]
-  refine ENNReal.tsum_le_tsum fun i => ?_
+  rw [e, ← tsum_add]
+  refine tsum_le_tsum fun j => ?_
+  rw [← tsum_add]
+  refine tsum_le_tsum fun i => ?_
   rw [← mul_add]
   refine mul_le_mul_right ?_ _
   rw [← lintegral_add_right' _ ((Step.aemeasurable_chart (hp i)

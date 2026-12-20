@@ -1,4 +1,9 @@
-import Billiard3D.WStep.DirectionsCore
+module
+
+public import Billiard3D.WStep.DirectionsCore
+public import Billiard3D.Steps.Crushing
+public import Billiard3D.Steps.ImageExtension
+public import Billiard3D.Steps.JacobianCore
 
 /-!
 # The colliding side: the stretched direction (Paper `sec:aligned`)
@@ -15,6 +20,8 @@ the bound `‖p(t,ξ) - p_{G_1}‖ ≤ K δ^{1/2}` on `D_*`, `p_{G_1} = p(t,ξ�
 The directional weights are in `DirectionsAligned.lean`, Paper `lem:free-directions` in
 `DirectionsInverse.lean`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

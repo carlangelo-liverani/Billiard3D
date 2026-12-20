@@ -1,4 +1,8 @@
-import Billiard3D.Decay.PairedSeq
+module
+
+public import Billiard3D.Decay.PairedSeq
+public import Billiard3D.Decay.Scheme
+public import Billiard3D.Persistence.Persistence
 
 /-!
 # Paper `prop:persistence` as two tracks
@@ -7,6 +11,8 @@ import Billiard3D.Decay.PairedSeq
 levels `k + 1` of the couples, multiplied by `L`, if the initial mass is `1/L`. `Persists.paired`: they
 are two tracks as in `Table.Paired`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -47,7 +53,7 @@ lemma Couples.Follows.mass_le {K : T.Couples P 𝒢 𝒢' e h H Hp M M'}
   have hcY : ∀ U, ContinuousOn (fun z => K.tot (π U) (Y U z)) (𝒢₁.pair U).D := fun U =>
     (hc (π U)).comp (hG.continuousOn U) fun z hz => hG.mem hz
   rw [← k2, k3, wMeas_univ hT hG.pairs₁ hc₁, wMeas_univ hT hG.pairs₁ hcY]
-  refine ENNReal.tsum_le_tsum fun U => mul_le_mul_right (lintegral_mono_ae ?_) _
+  refine tsum_le_tsum fun U => mul_le_mul_right (lintegral_mono_ae ?_) _
   filter_upwards [(hG.pairs₁ U).std.isGen.ae_chartMeas] with z hz
   exact ENNReal.ofReal_le_ofReal (hle U z hz)
 

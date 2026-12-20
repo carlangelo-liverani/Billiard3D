@@ -1,5 +1,7 @@
-import Billiard3D.Equidistribution.Average
-import Billiard3D.Equidistribution.CosLast
+module
+
+public import Billiard3D.Equidistribution.Average
+public import Billiard3D.Equidistribution.CosLast
 
 /-!
 # The collision with a given obstacle is Lipschitz, away from the tangencies
@@ -7,6 +9,8 @@ import Billiard3D.Equidistribution.CosLast
 `Table.hitO_lipschitz`: for Paper `lem:rotated` (the dependence on `t` of the moved pieces, and the
 expansion of the charts).
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory RealInnerProductSpace
 open scoped ENNReal NNReal Quaternion

@@ -1,6 +1,8 @@
-import Billiard3D.Setting.FlatSection
-import Billiard3D.Cones.SecantBlockFlow
-import Billiard3D.StandardPairs.StandardPair
+module
+
+public import Billiard3D.Setting.FlatSection
+public import Billiard3D.Cones.SecantBlockFlow
+public import Billiard3D.StandardPairs.StandardPair
 
 /-!
 # The constants of a table, and the standard pairs of a table
@@ -19,6 +21,8 @@ import Billiard3D.StandardPairs.StandardPair
 As in the paper, the radii of the obstacles may differ. Here `κ` is a lower bound for the curvatures
 (`κ_min` in the paper), so `κ⁻¹` bounds the radii from above.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace
 

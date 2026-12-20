@@ -1,5 +1,8 @@
-import Billiard3D.Decay.FirstCouples
-import Billiard3D.Decay.TwoFamilies
+module
+
+public import Billiard3D.Decay.FirstCouples
+public import Billiard3D.Decay.PairedTracks
+public import Billiard3D.FirstEncounter.First
 
 /-!
 # The mass that enters the coupling (proof of Paper `lem:scheme`, uncoupled mass of class `0`)
@@ -8,6 +11,8 @@ import Billiard3D.Decay.TwoFamilies
 `Table.Enters`: after `N_c` collisions, a fraction `p` of two standard families is the first level of
 two tracks.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -59,7 +64,7 @@ lemma _root_.Billiard3D.Coupling.weights (hg : P.IsGenFamily 𝒢) (hg' : P.IsGe
       ENNReal.ofReal (1 / 2 * 𝒢.p i₀) := fun i₀ => by
     have h1 : ∀ j : {j : K.J // K.i j = i₀}, ENNReal.ofReal (K.p j.1 * K.wt j.1) ≤
         ENNReal.ofReal (K.p j.1) * ENNReal.ofReal (1 / 2) := fun j => hw1 j.1
-    have h2 := ENNReal.tsum_le_tsum h1
+    have h2 := tsum_le_tsum h1
     rw [ENNReal.tsum_mul_right, K.split i₀, mul_comm (ENNReal.ofReal (𝒢.p i₀)),
       ← ENNReal.ofReal_mul (by norm_num)] at h2
     exact h2
@@ -82,8 +87,8 @@ lemma _root_.Billiard3D.Coupling.weights (hg : P.IsGenFamily 𝒢) (hg' : P.IsGe
     have h1 : K.mass ≤ 1 := by
       calc K.mass = ∑' j, ENNReal.ofReal (K.p j * K.wt j) := (tsum_congr e1).symm
         _ = ∑' i₀, ∑' j : {j : K.J // K.i j = i₀}, ENNReal.ofReal (K.p j.1 * K.wt j.1) := by
-            rw [← (Equiv.sigmaFiberEquiv K.i).tsum_eq, ENNReal.tsum_sigma']; rfl
-        _ ≤ ∑' i₀, ENNReal.ofReal (𝒢.p i₀) := ENNReal.tsum_le_tsum fun i₀ => (b1 i₀).trans
+            rw [← (Equiv.sigmaFiberEquiv K.i).tsum_eq, tsum_sigma']; rfl
+        _ ≤ ∑' i₀, ENNReal.ofReal (𝒢.p i₀) := tsum_le_tsum fun i₀ => (b1 i₀).trans
             (ENNReal.ofReal_le_ofReal (by have := 𝒢.p_pos i₀; linarith))
         _ = 1 := Coll.sum_p_eq hg
     exact (h1.trans_lt ENNReal.one_lt_top).ne
@@ -94,7 +99,7 @@ lemma _root_.Billiard3D.Coupling.weights (hg : P.IsGenFamily 𝒢) (hg' : P.IsGe
   have hinj : ∀ {I : Type} (g : K.J → I) (i₀ : I),
       ∑' j : {j : K.Act // g j.1 = i₀}, ENNReal.ofReal (K.p j.1.1 * K.wt j.1.1) ≤
         ∑' j : {j : K.J // g j = i₀}, ENNReal.ofReal (K.p j.1 * K.wt j.1) := fun g i₀ =>
-    ENNReal.tsum_comp_le_tsum_of_injective
+    tsum_comp_le_tsum_of_injective
       (f := fun j : {j : K.Act // g j.1 = i₀} => (⟨j.1.1, j.2⟩ : {j : K.J // g j = i₀}))
       (fun a b h => Subtype.ext (Subtype.ext (congrArg (fun x => x.1) h)))
       fun j => ENNReal.ofReal (K.p j.1 * K.wt j.1)
@@ -200,7 +205,7 @@ structure BuiltConst.Ok (c : BuiltConst) (P : Params) (w : WParams) : Prop where
 lemma _root_.Billiard3D.Coupling.exists_pos {K : Coupling T P η (1 / 2) 𝒢 𝒢'} (j : K.Act) :
     ∃ ξ, 0 < K.q j.1 ξ := by
   by_contra hn
-  push_neg at hn
+  push Not at hn
   have := j.2.2
   rw [Coupling.wt, integral_congr_ae (ae_of_all _ fun ξ =>
     le_antisymm (hn ξ) (K.q_nonneg j.1 ξ)), integral_zero] at this
@@ -232,7 +237,7 @@ lemma BuiltConst.Ok.one_le_H {w : WParams} {c : BuiltConst} (hc : c.Ok P w) : 1 
   have heβ := Real.rpow_pos_of_pos hc.e_pos P.bet
   have heβ1 := Real.rpow_le_one hc.e_pos.le hc.e_le P.bet_pos.le
   have hth := P.th_pos
-  have h1 : P.th * c.e ^ P.bet ≤ 1 := mul_le_one₀ P.th_lt_one.le heβ.le heβ1
+  have h1 : P.th * c.e ^ P.bet ≤ 1 := (mul_le_of_le_one_left heβ.le P.th_lt_one.le).trans heβ1
   exact one_le_mul_of_one_le_of_one_le hc.one_le_K₀ (one_le_mul_of_one_le_of_one_le
     (one_le_mul_of_one_le_of_one_le hc.one_le_CP hc.one_le_K₀)
     ((one_le_inv₀ (by positivity)).2 h1))

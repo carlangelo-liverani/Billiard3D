@@ -1,9 +1,14 @@
-import Billiard3D.Coupling.GrowChain
-import Billiard3D.Coupling.GrowNum
+module
+
+public import Billiard3D.Coupling.GrowChain
+public import Billiard3D.Coupling.DiscCollision
+public import Mathlib
 
 /-!
 # One step of the induction in the proof of Paper `lem:grow`
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 

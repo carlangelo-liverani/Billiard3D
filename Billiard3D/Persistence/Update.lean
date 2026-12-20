@@ -1,10 +1,15 @@
-import Billiard3D.Persistence.Mismatch
-import Billiard3D.Persistence.UpdateMeasure
-import Billiard3D.Persistence.UpdatePairs
+module
+
+public import Billiard3D.Persistence.Mismatch
+public import Billiard3D.Persistence.UpdateMeasure
+public import Billiard3D.Persistence.UpdatePairs
+public import Billiard3D.Coupling.Partners
 
 /-!
 # One collision of a coupling (Paper `lem:update`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

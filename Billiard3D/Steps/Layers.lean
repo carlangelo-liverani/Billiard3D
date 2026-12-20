@@ -1,6 +1,9 @@
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Tactic.Lemma
 
 /-!
 # The layers near a tangency (Paper, `sec:tang_boundary` and `lem:sum-layers`)
@@ -8,6 +11,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 The sequence `c_k` of `eq:layers`: `c_0 = (2δ)^{1-γ}` and, for `k ≥ 0`, `c_{k+1} ∈ (0, c_k)` solves
 `c_k - c_{k+1} = c_{k+1}^{1/(1-γ)}`. Here `γ ∈ (0,1/2)` and `0 < 2δ ≤ 1`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 

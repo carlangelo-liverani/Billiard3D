@@ -1,5 +1,8 @@
-import Billiard3D.Steps.CollisionPoint
-import Billiard3D.Steps.ImageGraph
+module
+
+public import Billiard3D.Steps.CollisionPoint
+public import Billiard3D.Steps.ImageGraph
+public import Billiard3D.Coupling.CurvatureGap
 
 /-!
 # Graph invariance (Paper `sec:graph-inv`)
@@ -19,6 +22,8 @@ Differences with the paper. (1) `‖B_{G_1}‖ ≤ 4/τmin` follows from `𝐔_s
 condition for the image, hence the hypothesis that `ℓ` is a descendant of a ready pair, is not needed.
 (2) `D_1` is any subset of `𝓕^u_G(D_*)`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology
 
@@ -520,7 +525,7 @@ lemma StarStep.sep (h : T.StarStep P ℓ t i z Ds) (hξ : ξ ∈ Ds) (hξ' : ξ'
   obtain ⟨⟨-, n1⟩, n2⟩ := separation_star h.const h.gen h.small₀ h.step h.star
   exact (n2 ξ' hξ' ξ hξ).trans (mul_le_of_le_one_left (norm_nonneg _) n1.le)
 
-/-- The bound for `Θ₀` in the proof of Paper `lem:two-fronts` (b). If the points of `D_*` collide, then for `ξ, ξ' ∈ D_*` and
+/-- The bound for `Θ₀` in the proof of Paper `lem:two-fronts` (`eq:two-fronts`). If the points of `D_*` collide, then for `ξ, ξ' ∈ D_*` and
 `d = ‖q(t,ξ)-q(t,ξ')‖`, `‖Θ₀-Θ₀'‖ ≤ ‖X-X'‖ + C d ≤ Z ν_*^γ d^γ + C d`, with `C = T.Creg c b`
 depending only on the table and on `b`. -/
 theorem Omega0_reg (h : T.StarStep P ℓ t i z Ds)

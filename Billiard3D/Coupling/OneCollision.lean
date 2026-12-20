@@ -1,8 +1,12 @@
-import Billiard3D.Coupling.OneCollisionCore
+module
+
+public import Billiard3D.Coupling.OneCollisionCore
 
 /-!
 # One collision of two partners (Paper `lem:one-collision`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

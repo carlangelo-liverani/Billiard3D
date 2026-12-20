@@ -1,5 +1,7 @@
-import Billiard3D.Equidistribution.LinkTools
-import Billiard3D.FirstEncounter.FirstTent
+module
+
+public import Billiard3D.Equidistribution.LinkTools
+public import Billiard3D.FirstEncounter.FirstTent
 
 /-!
 # The density of the image under the partner map (Paper `app:E`, "Back to the piece")
@@ -7,6 +9,8 @@ import Billiard3D.FirstEncounter.FirstTent
 The image `q'` of the measure `g ∘ Y_t` is compared with `g ∘ Y_0` by the averages on the small discs: both are
 equicontinuous, and the partner map is uniformly close to `Y_0⁻¹ ∘ Y_t` (`push_le`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

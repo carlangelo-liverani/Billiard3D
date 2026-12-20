@@ -1,12 +1,16 @@
-import Billiard3D.Coupling.Coupling
-import Billiard3D.Coupling.DiscCollision
-import Billiard3D.Coupling.JacGap
-import Billiard3D.Coupling.Partners
-import Billiard3D.Persistence.MismatchBounds
+module
+
+public import Billiard3D.Coupling.Coupling
+public import Billiard3D.Coupling.DiscCollision
+public import Billiard3D.Coupling.JacGap
+public import Billiard3D.Persistence.MismatchBounds
+public import Billiard3D.WStep.SideDefs
 
 /-!
 # Densities after one collision (Paper `lem:mismatch`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

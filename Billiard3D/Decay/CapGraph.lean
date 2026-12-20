@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.FlatPairsCore
-import Billiard3D.Decay.SourceMeasure
+module
+
+public import Billiard3D.Coupling.FlatPairsCore
+public import Billiard3D.Decay.SourceMeasure
 
 /-!
 # Pieces of spheres (proof of Paper `lem:sources`)
@@ -11,6 +13,8 @@ import Billiard3D.Decay.SourceMeasure
 * `Cap.isReady`: it is ready if `z` is at distance `d` from an obstacle and the velocities are in
   `srcDir`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal Gradient
@@ -50,7 +54,7 @@ lemma grad_eq (h : ‖ξ‖ < s) : ∇ (capGraph s z R D).G ξ = -((ht s ξ)⁻�
   have h3 : √(s ^ 2 - ‖ξ‖ ^ 2) ≠ 0 := (ht_pos h).ne'
   ext δ
   simp only [ht, InnerProductSpace.toDual_apply_apply, inner_neg_left, real_inner_smul_left,
-    smul_apply, ContinuousLinearMap.neg_apply, innerSL_apply_apply, nsmul_eq_mul, smul_eq_mul,
+    smul_apply, neg_apply, innerSL_apply_apply, nsmul_eq_mul, smul_eq_mul,
     Nat.cast_ofNat]
   field_simp
 
@@ -144,7 +148,7 @@ lemma norm_B_sub_le (h : ‖ξ‖ < s) (h' : ‖ξ'‖ < s) :
       2 * s⁻¹ ^ 2 * ‖(capGraph s z R D).pos ξ - (capGraph s z R D).pos ξ'‖ := by
   have hs : 0 < s := (norm_nonneg ξ).trans_lt h
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
-  rw [ContinuousLinearMap.sub_apply, B_eq h, B_eq h', ← smul_sub, pos_sub h' h, norm_smul,
+  rw [sub_apply, B_eq h, B_eq h', ← smul_sub, pos_sub h' h, norm_smul,
     norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hs), abs_of_pos hs]
   have k := norm_perp_sub_le (StdGraph.norm_vel (capGraph s z R D) ξ)
     (StdGraph.norm_vel (capGraph s z R D) ξ') v

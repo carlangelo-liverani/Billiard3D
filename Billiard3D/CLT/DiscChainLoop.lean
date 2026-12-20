@@ -1,6 +1,7 @@
-import Billiard3D.CLT.EquiClass
-import Billiard3D.Equidistribution.DiscCollisionDens
-import Billiard3D.CLT.DiscChainOrbit
+module
+
+public import Billiard3D.Equidistribution.DiscCollisionDens
+public import Billiard3D.CLT.DiscChainOrbit
 
 /-!
 # The chain of the discs along a periodic orbit (for Paper `lem:CLT-tube`)
@@ -10,6 +11,8 @@ import Billiard3D.CLT.DiscChainOrbit
 * `Table.Chain.next`, `Table.exists_chain`: the chain exists as long as the centre follows the
   orbit, and it contains all the points that follow the orbit.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

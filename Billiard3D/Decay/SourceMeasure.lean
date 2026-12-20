@@ -1,4 +1,6 @@
-import Billiard3D.Setting.BilliardMeasure
+module
+
+public import Billiard3D.Setting.BilliardMeasure
 
 /-!
 # The billiard measure seen from larger spheres (proof of Paper `lem:sources`)
@@ -8,6 +10,8 @@ terms of lines the measures `⟪p,n⟫ dA dω` of the two spheres coincide (`lin
 measure of the small sphere is the image of the one of the large sphere, restricted to the lines
 that meet `B(c,r)`. In Paper, `exitAt c r (z,p) = ι(z,p)`.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace MeasureTheory Set
 open scoped ENNReal

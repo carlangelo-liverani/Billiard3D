@@ -1,6 +1,8 @@
-import Billiard3D.Steps.CuttingRule
-import Billiard3D.Steps.ChildrenGraphs
-import Billiard3D.Steps.DensityInvariance
+module
+
+public import Billiard3D.Steps.CuttingRule
+public import Billiard3D.Steps.ChildrenGraphs
+public import Billiard3D.Steps.DensityInvariance
 
 /-!
 # Pieces, blocks and distortion (for Paper `cor:children-graphs`, `lem:logcos`,
@@ -19,6 +21,8 @@ It connects the cutting rule (`CuttingRule.lean`) with the description of the pi
 * `Table.StarStep.log_density_child`: the log-Hölder estimate in the proof of the paper
   `prop:children-densities`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal

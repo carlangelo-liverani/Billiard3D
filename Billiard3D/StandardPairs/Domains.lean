@@ -1,7 +1,10 @@
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Billiard3D.StandardPairs.BoundaryDensity
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Billiard3D.StandardPairs.BoundaryDensity
+public import Aesop
 
 /-!
 # Admissible domains (Paper `lem:domains`)
@@ -12,6 +15,8 @@ import Billiard3D.StandardPairs.BoundaryDensity
 * `frontier_image`, `admissible_image`, `noSlits_image`: item (e);
 * `domains`: the complete statement; item (a) is `isConnected_frontier`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory Metric
 open scoped ENNReal NNReal

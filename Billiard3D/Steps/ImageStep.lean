@@ -1,7 +1,10 @@
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
-import Mathlib.MeasureTheory.Function.Jacobian
-import Billiard3D.Steps.History
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+public import Billiard3D.Steps.History
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.MeasureTheory.Covering.Besicovitch
 
 /-!
 # An admissible step of a standard pair (Paper `sec:graph`, first part)
@@ -22,6 +25,8 @@ no argument uses connectedness.
 Constants: `T.rmin` (a lower bound of the radii), `T.Cp c b`, `c.νs a = ν_*`,
 `c.νe a = ν = ν_*^{1/2}` and the threshold `T.δgr c a b`. They depend only on the table, `a`, `b`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal

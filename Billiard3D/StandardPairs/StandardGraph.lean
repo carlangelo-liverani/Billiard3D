@@ -1,10 +1,12 @@
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Gradient.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Billiard3D.Setting.Setting
-import Billiard3D.Cones.LocalToInf
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Billiard3D.Setting.Setting
+public import Billiard3D.Cones.LocalToInf
 
 /-!
 # Standard graphs (Paper, Section "Standard pairs and standard families", first two subsections)
@@ -23,6 +25,8 @@ Dictionary: `W.pos` = `𝐆` (position), `W.vel` = `𝐏`, `W.phase` = `𝔾 = (
 
 The pair `(ξ, s) ∈ ℝ² × ℝ = ℝ³` is `inclE ξ + s • e3`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set
 

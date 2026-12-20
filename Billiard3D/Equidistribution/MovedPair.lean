@@ -1,5 +1,8 @@
-import Billiard3D.Equidistribution.Motion
-import Billiard3D.Coupling.Fronts
+module
+
+public import Billiard3D.Equidistribution.Motion
+public import Billiard3D.Coupling.Fronts
+public import Billiard3D.Setting.SingularSets
 
 /-!
 # The moved pairs (Paper `app:E`, "Moved pieces")
@@ -9,6 +12,8 @@ import Billiard3D.Coupling.Fronts
 * `Table.ReadyPiece`: a ready initial-standard pair on a disc, with a margin in the times of the last and
   of the next collision, whose centre is `σ`-regular: the pairs to which Paper `lem:rotated` applies.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal Quaternion
@@ -114,7 +119,7 @@ lemma LocalCone.move {a b : ℝ} {S : Set (E3 × E3)} (h : LocalCone a b S) (c :
     rw [hm, e1, e2, e2, ← map_sub, LinearIsometryEquiv.norm_map, LinearIsometryEquiv.norm_map]
     exact h.2 x hx y hy
 
-/-- (In the proof of Paper `lem:rotated` (b).) The moved pair is an initial-standard pair. -/
+/-- (In the proof of Paper `lem:rotated` (second statement).) The moved pair is an initial-standard pair. -/
 theorem Params.IsInitialPair.moved {P : Params} {ℓ : StdPair} (h : P.IsInitialPair ℓ) (t : E3 × ℍ) :
     P.IsInitialPair (ℓ.moved t) := by
   have hg := h.graph

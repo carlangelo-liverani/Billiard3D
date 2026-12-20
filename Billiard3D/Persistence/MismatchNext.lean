@@ -1,12 +1,16 @@
-import Billiard3D.Persistence.MismatchDensity
-import Billiard3D.Coupling.PairGaps
-import Billiard3D.Coupling.Coupling
+module
+
+public import Billiard3D.Persistence.MismatchDensity
+public import Billiard3D.Coupling.PairGaps
+public import Billiard3D.Coupling.Coupling
 
 /-!
 # The partner map after one collision (for Paper `lem:mismatch`)
 
 `partner_map_next`: the partner map of `𝓕_♭(ℓ^♭)` with values in `𝓕_♭(ℓ'^♭)`, near a point.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

@@ -1,5 +1,7 @@
-import Billiard3D.StandardPairs.Tangents
-import Billiard3D.StandardPairs.BoundaryConnected
+module
+
+public import Billiard3D.StandardPairs.Tangents
+public import Billiard3D.StandardPairs.BoundaryConnected
 
 /-!
 # The boundary of an admissible set near almost every point (for Paper `app:density`)
@@ -16,6 +18,8 @@ on the axes have measure at most `η r`. At `ℋ¹`-almost every point of `∂D`
 * `app:density`: if the density is zero, there are a horizontal and a vertical segment, near `x`,
   that do not meet `D` (`FlatAt.exists_lines`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal NNReal

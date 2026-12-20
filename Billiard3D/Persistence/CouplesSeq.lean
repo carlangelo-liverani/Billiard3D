@@ -1,8 +1,13 @@
-import Billiard3D.Persistence.CouplesNumbers
+module
+
+public import Billiard3D.Persistence.CouplesNumbers
+public import Billiard3D.Persistence.CouplesIter
 
 /-!
 # The couples of all the levels (for Paper `prop:persistence`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -58,7 +63,7 @@ lemma Couples.massOf_le (K : T.Couples P 𝒢 𝒢' e h H Hp M M') (hT : T.Adm P
       · exact not_le.1 fun k => h1 (ENNReal.ofReal_of_nonpos k)
       · exact not_le.1 fun k => h2 (ENNReal.ofReal_of_nonpos k)
     · rw [lintegral_const, (hp i).std.isGen.chartMeas_univ, mul_one]
-  refine (ENNReal.tsum_le_tsum fun i => mul_le_mul_right (h1 i) _).trans ?_
+  refine (tsum_le_tsum fun i => mul_le_mul_right (h1 i) _).trans ?_
   rw [ENNReal.tsum_mul_right, Coll.sum_p_eq h𝒢, one_mul]
 
 lemma Evolution.bdry_le {w : WParams} {k₀ : ℕ} {C₁ W : ℝ} {𝒜 : ℕ → Coll}
@@ -68,7 +73,7 @@ lemma Evolution.bdry_le {w : WParams} {k₀ : ℕ} {C₁ W : ℝ} {𝒜 : ℕ �
   have h1 := hE.W_le 0 k
   rw [zero_add] at h1
   refine le_trans ?_ (h1.trans (le_trans (add_le_add ?_ le_rfl) hW))
-  · refine ENNReal.tsum_le_tsum fun i => mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _
+  · refine tsum_le_tsum fun i => mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _
     exact w.bdry_le_pairW (hE.pairs k i).std.toIsStdPair.toIsGenStdPair
   · refine mul_le_of_le_one_left' ?_
     rw [← ENNReal.ofReal_one]

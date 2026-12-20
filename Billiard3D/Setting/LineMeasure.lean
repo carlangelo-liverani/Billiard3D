@@ -1,8 +1,11 @@
-import Billiard3D.Setting.FlatSection
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+module
+
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+public import Billiard3D.Setting.Setting
+public import Billiard3D.Setting.Tangency
 
 /-!
 # The area of `𝕊²`, and the measure `⟪p,n⟫ dA dω` in terms of lines
@@ -20,6 +23,8 @@ Preparation for `BilliardMeasure.lean` (the invariant measure of Paper `sec:sett
   ball, both when a line gives the state in which it leaves the ball and when it gives the state just
   after the collision of a particle that arrives along it.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace MeasureTheory Set
 open scoped ENNReal
@@ -230,7 +235,8 @@ lemma hasFDerivAt_capCone (hp : ‖p‖ = 1) {q : E3} (hq : q ∈ cyl p r) :
   · intro v
     simp only [capPt]
     simp [← hD, ← hh, inner_sub_left, real_inner_smul_left]
-    match_scalars <;> (field_simp; try ring)
+    match_scalars <;> field_simp
+    ring
 
 /-- Projection along `p` of the area of the sphere `S(0,r)`: the measure `⟪p,n⟫₊ dA` is the
 Lebesgue measure of the disc of radius `r` in `p^⊥`. -/

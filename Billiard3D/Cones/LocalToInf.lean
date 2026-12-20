@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.InnerProductSpace.Continuous
-import Billiard3D.Cones.LocalCones
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.InnerProductSpace.Continuous
+public import Billiard3D.Cones.LocalCones
 
 /-!
 # From the local cone condition to the infinitesimal cone (Paper, §3.3: `lem:local-to-inf`)
@@ -16,6 +18,8 @@ quotients `u h = (q_h - q)/h → δq`, `v h = (p_h - p)/h → δp` as `h → 0`,
 * `‖p_h‖ = ‖p‖ = 1` gives `⟪v h, p_h + p⟫ = 0`, hence `⟪δp, p⟫ = 0`;
 * `eq:SC` divided by `h²` gives `a ‖u h‖² + b ‖v h‖² ≤ ⟪u h, v h⟫`, hence `eq:cone_def`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Filter Topology
 

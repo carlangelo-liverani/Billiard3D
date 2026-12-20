@@ -1,4 +1,6 @@
-import Billiard3D.Steps.Steps
+module
+
+public import Billiard3D.Steps.Steps
 
 /-!
 # Children, descendants and their history (Paper `sec:steps`, `lem:history`)
@@ -10,6 +12,8 @@ import Billiard3D.Steps.Steps
   up to time `t`, then `x, x'` have the same itinerary up to time `s + t`.
 * `Table.history`: Paper `lem:history`.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace Set
 

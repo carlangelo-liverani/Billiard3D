@@ -1,4 +1,9 @@
-import Billiard3D.FirstEncounter.FirstClose
+module
+
+public import Billiard3D.Coupling.FirstDefs
+public import Billiard3D.Coupling.GrowChain
+public import Billiard3D.FirstEncounter.FirstMass
+public import Mathlib
 
 /-!
 # Pairs whose density is multiplied by a function (proof of Paper `lem:regular`)
@@ -8,6 +13,8 @@ import Billiard3D.FirstEncounter.FirstClose
 * `bdry_rew_le`: `𝔓(ℓ_d) ≤ m_ℓ⁻¹ 𝔓(ℓ)`, for `d ≤ 1`;
 * `Evolution.push`: the image under `𝓕_♭^n` of `∑ p_i d_i μ^♭_{ℓ_i}`, on the descendants.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal

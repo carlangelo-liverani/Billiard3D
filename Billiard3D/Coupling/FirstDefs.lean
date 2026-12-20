@@ -1,9 +1,13 @@
-import Billiard3D.Coupling.Coupling
-import Billiard3D.Setting.BilliardMeasure
+module
+
+public import Billiard3D.Setting.BilliardMeasure
+public import Billiard3D.Coupling.Fronts
 
 /-!
 # Evolution of the families and equidistribution (Paper `lem:counts`, `def:E`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

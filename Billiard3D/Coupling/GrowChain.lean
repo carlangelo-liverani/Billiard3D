@@ -1,4 +1,7 @@
-import Billiard3D.Coupling.GrowOrbit
+module
+
+public import Billiard3D.Coupling.GrowOrbit
+public import Billiard3D.Coupling.CountsCore
 
 /-!
 # Ancestors on `Σ_♭` (auxiliary results for Paper `lem:grow`)
@@ -9,6 +12,8 @@ steps from `ℓ̂` to `ℓ` contain exactly `N` collisions of each point: this i
 definition of `Table.IsAncestor`, and it is proved by showing that the points of a pair are not all
 periodic with the same period.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 

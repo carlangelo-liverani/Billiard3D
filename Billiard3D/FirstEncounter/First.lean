@@ -1,11 +1,16 @@
-import Billiard3D.FirstEncounter.FirstClose
-import Billiard3D.Coupling.InitialCoupling
+module
+
+public import Billiard3D.FirstEncounter.FirstClose
+public import Billiard3D.Coupling.InitialCoupling
+public import Billiard3D.FirstEncounter.FirstTent
 
 /-!
 # First encounter (Paper `def:E`, `prop:first`)
 
 `Table.Evolution` and `Table.Equi` (Paper `def:E`) are in `FirstDefs.lean`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

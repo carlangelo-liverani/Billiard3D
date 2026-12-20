@@ -1,8 +1,10 @@
-import Billiard3D.WStep.ChildrenDomains
-import Billiard3D.WStep.ChildWeight
+module
+
+public import Billiard3D.WStep.ChildrenDomains
+public import Billiard3D.WStep.ChildWeight
 
 /-!
-# The new boundary of the children (Paper `lem:child-weight` (c))
+# The new boundary of the children (Paper `lem:child-weight` (`eq:new-weight`))
 
 * `Table.SideStep.sum_new`: the parts of the boundaries of the children that come from the cuts, each
   computed in the chart of its child, weigh together at most `2 (1 - C_p² δ)^{-1/2} 𝔓(𝒯)`.
@@ -10,6 +12,8 @@ import Billiard3D.WStep.ChildWeight
 All is done on `D_*`: the sets `V_U = Υ(U)` are disjoint, so that `∂V_U ∩ D_*` is contained in
 `Υ(𝒯) = D_* ∖ ⋃ V_U`, each point of which is in at most two of the `∂V_U`, up to null sets.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal
@@ -158,11 +162,11 @@ theorem SideStep.sum_new (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 �
 
 /-- **Paper `lem:child-weight`** (The weight of the children.) Let `V_U = Υ(U) ⊂ D_*` and let `F_U` be the extension
 of `𝓕^u_G`, in the chart of the child `ℓ_U`, to the closure of `V_U`.
-(a) `p_U 𝔓(ℓ_U)` and `p_U 𝔓_u(ℓ_U)` are the integrals on `∂V_U` of `ρ` times the two factors of
+First, `p_U 𝔓(ℓ_U)` and `p_U 𝔓_u(ℓ_U)` are the integrals on `∂V_U` of `ρ` times the two factors of
 `eq:curve-weight`, computed with `F_U`.
-(b) `∂D_*` is covered at most once by the sets `∂V_U`: for each `f ≥ 0`, `∑_U ∫_{∂V_U ∩ ∂D_*} f ≤ ∫_{∂_*} f`, with
+Second, `∂D_*` is covered at most once by the sets `∂V_U`: for each `f ≥ 0`, `∑_U ∫_{∂V_U ∩ ∂D_*} f ≤ ∫_{∂_*} f`, with
 `∂_* = ∂D_* ∩ T.starCl`.
-(c) The new boundary `∂V_U ∩ D_*` of all the children weighs at most `2 (1 - C_p² δ)^{-1/2} 𝔓(𝒯_*)`. -/
+Third, the new boundary `∂V_U ∩ D_*` of all the children weighs at most `2 (1 - C_p² δ)^{-1/2} 𝔓(𝒯_*)`. -/
 theorem SideStep.children_weight (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮)
     {V : components 𝒮 → Set E2} (hV : ∀ U, V U = T.Ups ℓ.toStdGraph t R ξ₀ Ds '' U)
     {F : components 𝒮 → E2 → E2} (hF : ∀ U, T.ChartExt P ℓ t i z Ds

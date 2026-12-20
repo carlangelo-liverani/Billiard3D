@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Lagrangian subspaces (Paper, §3.2)
@@ -10,6 +12,8 @@ The paper works with `𝐔_t(B) = (Id + tB)⁻¹ B` and
 To avoid inverses we parametrise a vector `v` as `v = w + t B w`; then `𝐔_t(B) v = B w`.
 The map `w ↦ w + t B w` is bijective (`bijective_id_add_smul`), so this is no loss.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 

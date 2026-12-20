@@ -1,7 +1,12 @@
-import Billiard3D.CLT.EquiClass
-import Billiard3D.CLT.ConditioningPush
+module
+
+public import Billiard3D.CLT.EquiClass
+public import Billiard3D.CLT.ConditioningPush
+public import Billiard3D.Decay.PairedTracks
 
 /-! # Conditioning on the past (Paper `lem:CLT-cond`) -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -266,7 +271,7 @@ private lemma Setup.cond_key (h : T.Setup P w k₀ C₀ B Nc) {α F : ℝ} {f : 
     simp only [Pi.add_apply, ENNReal.toReal_ofReal (ha2 x), smul_eq_mul]
     ring
 
-/-- **Paper `lem:CLT-cond`** (a) -/
+/-- **Paper `lem:CLT-cond`** (`eq:CLT-cond-a`) -/
 theorem Setup.cond_dyn (h : T.Setup P w k₀ C₀ B Nc) {α F β G : ℝ} {f g : E3 × E3 → ℝ}
     (hα : P.γ ≤ α) (hα1 : α ≤ 1) (hf : T.DynHolder P.sf α F f) (hβ : 0 < β) (hβ1 : β ≤ 1)
     (hg : T.DynHolder P.sf β G g) (hg0 : ∫ x, g x ∂(T.muFlat P.sf) = 0) :
@@ -294,7 +299,7 @@ theorem Setup.cond_dyn (h : T.Setup P w k₀ C₀ B Nc) {α F β G : ℝ} {f g :
   have := mul_le_mul hm b1 (abs_nonneg _) (by norm_num)
   linarith
 
-/-- **Paper `lem:CLT-cond`** (b) -/
+/-- **Paper `lem:CLT-cond`** (`eq:CLT-cond-b`) -/
 theorem Setup.cond_cont (h : T.Setup P w k₀ C₀ B Nc) {α F G : ℝ} {f g : E3 × E3 → ℝ}
     (hα : P.γ ≤ α) (hα1 : α ≤ 1) (hf : T.DynHolder P.sf α F f) {S : Set (E3 × E3)}
     (hg : Measurable g) (hper : ∀ v x, g (tshift v x) = g x) (hG : ∀ x ∈ T.Sigma P.sf, |g x| ≤ G)

@@ -1,5 +1,8 @@
-import Billiard3D.CLT.EquiClass
-import Billiard3D.Equidistribution.DiscStep
+module
+
+public import Billiard3D.Equidistribution.DiscStep
+public import Billiard3D.Decay.SourceClasses
+public import Billiard3D.Equidistribution.CosLast
 
 /-!
 # The first disc: a small disc of a source front (for Paper `lem:CLT-tube`)
@@ -8,6 +11,8 @@ import Billiard3D.Equidistribution.DiscStep
 there is a disc of the source front, of fixed radius, with the density of the measure `μ^♭` on the
 source; it is an initial-standard pair.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

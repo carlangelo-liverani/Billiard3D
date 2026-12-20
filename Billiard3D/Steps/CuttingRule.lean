@@ -1,8 +1,11 @@
-import Billiard3D.Steps.CuttingGrid
-import Billiard3D.Steps.RefChart
-import Billiard3D.Steps.ChildPair
-import Billiard3D.Steps.Layers
-import Billiard3D.Steps.TangencyCut
+module
+
+public import Billiard3D.Steps.CuttingGrid
+public import Billiard3D.Steps.RefChart
+public import Billiard3D.Steps.ChildPair
+public import Billiard3D.Steps.Layers
+public import Billiard3D.Steps.TangencyCut
+public import Billiard3D.StandardPairs.StandardFamily
 
 /-!
 # The cutting rule (Paper `def:cutting-rule`)
@@ -18,6 +21,8 @@ import Billiard3D.Steps.TangencyCut
 * `Table.exists_cutData`, `Table.exists_isPieces`, `Table.exists_charts`: all these data exist.
 * `Table.sideColl_props`, `Table.sideColl_meas`, `Table.cutting_meas_FT`, `Table.cutting_meas_N`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal

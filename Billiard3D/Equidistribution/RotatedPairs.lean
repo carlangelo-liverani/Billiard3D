@@ -1,9 +1,15 @@
-import Billiard3D.Equidistribution.Clearance
-import Billiard3D.Persistence.CouplesCos
+module
+
+public import Billiard3D.Equidistribution.Clearance
+public import Billiard3D.Persistence.CouplesCos
+public import Billiard3D.Equidistribution.BounceLip
+public import Billiard3D.Equidistribution.MovedPair
 
 /-!
 # The rotated pairs (Paper `lem:rotated`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal Quaternion
@@ -16,7 +22,7 @@ namespace Table
 
 variable {T : Table} {P : Params}
 
-/-- (For Paper `lem:rotated` (a).) `ℓt` is the pair of the points of the moved piece after the next
+/-- (For Paper `lem:rotated` (first statement).) `ℓt` is the pair of the points of the moved piece after the next
 collision, with the obstacle `a`; `Y` is the inverse map, in the charts. -/
 structure Rotated (T : Table) (P : Params) (r K c₀ : ℝ) (ℓ : StdPair) (a : Fin T.k × (Fin 3 → ℤ))
     (t : E3 × ℍ) (ℓt : StdPair) (Y : E2 → E2) (m : ℝ) : Prop where
@@ -53,7 +59,7 @@ lemma IsPre.col_data (hT : T.Adm P) {ℓ : StdPair} (h : T.IsPre P ℓ) {ξ : E2
     rw [xf, piFlat]
     exact hitO_flow0 hv _ _ _
 
-/-- **Paper `lem:rotated`** (part 1 of 3: (a), the next collision) The moved pieces are ready, all their
+/-- **Paper `lem:rotated`** (part 1 of 3: first statement, the next collision) The moved pieces are ready, all their
 points collide next with the same obstacle, which does not depend on the motion, with the cosine bounded
 away from zero and no tangent contact before it. -/
 lemma moved_pre (hT : T.Adm P) {σ : ℝ} (hσ : 0 < σ) : ∃ c₀ > 0, ∃ r₁ > 0, ∃ θ > 0, θ ≤ 1 / 2 ∧
@@ -144,7 +150,7 @@ lemma moved_pre (hT : T.Adm P) {σ : ℝ} (hσ : 0 < σ) : ∃ c₀ > 0, ∃ r�
     linarith)
   exact ⟨m2, m1, m3⟩
 
-/-- **Paper `lem:rotated`** (part 2 of 3: (a), the dependence on the point and on the motion, and (b)) The
+/-- **Paper `lem:rotated`** (part 2 of 3: first statement, the dependence on the point and on the motion, and second statement) The
 images of the moved pieces after the next collision are pairs `ℓt`, on a disc of radius `r` in their own
 chart; `Y` is the inverse of the parametrisation, with the Lipschitz bounds in both directions. -/
 theorem rotated_pairs (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.Z P.γ ≤ P.c)

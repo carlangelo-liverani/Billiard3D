@@ -1,6 +1,8 @@
-import Billiard3D.Decay.SourceCollision
-import Billiard3D.Decay.SourceSplit
-import Billiard3D.Decay.Classes
+module
+
+public import Billiard3D.Decay.SourceCollision
+public import Billiard3D.Decay.SourceSplit
+public import Billiard3D.Decay.Reweight
 
 /-!
 # The pieces of a source front (proof of Paper `lem:sources`)
@@ -12,6 +14,8 @@ import Billiard3D.Decay.Classes
   `p ↦ π_♭(z,p)` is `½`-Hölder;
 * `exists_capPieces`: the partition of a cap.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal
@@ -288,7 +292,7 @@ theorem exists_capPieces {η : ℝ} (hη : 0 < η) : ∃ N : ℕ, ∀ (c : ℝ) 
       c < ⟪n, p⟫ ∧ (∀ e ∈ σ, 0 < ⟪e, p⟫) ∧ ∀ e ∈ F, e ∉ σ → ⟪e, p⟫ < 0 := by
     intro σ p
     rw [hH]
-    simp only [hemis, mem_setOf_eq, forall_mem_insert, mem_union, or_imp, forall_and,
+    simp only [hemis, mem_ofPred_eq, forall_mem_insert, mem_union, or_imp, forall_and,
       forall_mem_image, Finset.mem_coe, Finset.mem_sdiff, inner_neg_left, neg_pos, and_imp]
   have hfin : ∀ σ, (H σ).Finite := fun σ => by
     rw [hH]

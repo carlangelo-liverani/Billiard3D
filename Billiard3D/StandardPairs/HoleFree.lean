@@ -1,4 +1,7 @@
-import Billiard3D.StandardPairs.GridLoops
+module
+
+public import Billiard3D.StandardPairs.GridLoops
+public import Billiard3D.StandardPairs.StandardPair
 
 /-!
 # Hole-free sets (Paper, Section "Standard pairs and standard families")
@@ -7,6 +10,8 @@ import Billiard3D.StandardPairs.GridLoops
 * `holeFree_iff_windingNumber`: Paper `eq:hole-free-ind`;
 * `HoleFree.inter`, `HoleFree.image`, `HoleFree.sublevel`, `holeFree_operations`: Paper `lem:hole-free`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology Complex
 
@@ -317,9 +322,9 @@ lemma HoleFree.sublevel (hV : IsOpen V) (h : HoleFree V) {v : E2} (hv : v ≠ 0)
   linarith
 
 /-- **Paper `lem:hole-free`** Let `V, V' ⊂ ℝ²` be open and hole-free.
-(a) `V ∩ V'` is hole-free, and so is the image of `V` under a homeomorphism onto a (open) subset
+Then `V ∩ V'` is hole-free, and so is the image of `V` under a homeomorphism onto a (open) subset
 `V''` of `ℝ²`.
-(b) Let `v` be a unit vector and `g : V → ℝ` a continuous function, strictly increasing along each
+Moreover, let `v` be a unit vector and `g : V → ℝ` a continuous function, strictly increasing along each
 segment contained in `V` and parallel to `v`, oriented by `v`. Then, for each `b`, the sets
 `{g < b}` and `{g > b}` are hole-free. -/
 theorem holeFree_operations {V V' : Set E2} (hV : IsOpen V) (hV' : IsOpen V') (h : HoleFree V)

@@ -1,4 +1,6 @@
-import Billiard3D.Setting.Flow
+module
+
+public import Billiard3D.Setting.Flow
 
 /-!
 # Mild tangency (Paper, §2, Lemma `def:mild-tangency`)
@@ -21,6 +23,8 @@ The orbit is described by the collision map: `𝓕^[j] x`, `j ≥ 1`, is the sta
   had `cos φ < c₀`, the straight line from the state before them would stay `d`-close to `𝒟` for a
   time `T_{M+1} ≥ M τ_min ≥ 2L`, against `exists_deep_horizon`.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace
 open scoped Classical

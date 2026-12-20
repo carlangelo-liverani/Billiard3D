@@ -1,8 +1,12 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Paper `lem:grow`: the recursion for the gaps and the choice of the parameters
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 

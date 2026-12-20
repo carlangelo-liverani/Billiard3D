@@ -1,5 +1,9 @@
-import Billiard3D.StandardPairs.StandardFamily
-import Billiard3D.Steps.GraphInvariance
+module
+
+public import Billiard3D.Steps.ImageGraph
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.Topology.Separation.CompletelyRegular
 
 /-!
 # The child of a pair on an open set `V ⊂ D_*` (Paper `def:cutting-rule`, second part)
@@ -15,6 +19,8 @@ In Paper `def:cutting-rule` a connected piece `U` of the image is written in the
 * `Table.StarStep.meas_decomp`: if the `V_j` are disjoint and cover `D_*` up to a null set, then
   `(Φ_t)_*(μ_ℓ|_{𝔾(D_*)}) = ∑_j p_j μ_{ℓ_j}`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal

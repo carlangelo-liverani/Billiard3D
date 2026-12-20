@@ -1,7 +1,9 @@
-import Billiard3D.Cones.LocalCones
-import Mathlib.Analysis.InnerProductSpace.Symmetric
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.Module
+module
+
+public import Billiard3D.Cones.LocalCones
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.Module
 
 /-!
 # The local cone condition under the flow (Paper, §3.3: `lem:secant-cone`, `lem:cones-matrices`)
@@ -15,6 +17,8 @@ import Mathlib.Tactic.Module
 
 Notation: `n = h.normal`, `cos φ = -⟪p, n⟫`, `P = h.pout = p(t)`, `d = q₋' - q₋`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 

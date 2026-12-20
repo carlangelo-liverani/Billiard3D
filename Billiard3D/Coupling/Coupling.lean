@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Coupling.Beta
+module
+
+public import Billiard3D.Coupling.Beta
+public import Billiard3D.Coupling.Fronts
 
 /-!
 # Couplings, good partners, updates (Paper §9, definitions)
@@ -7,6 +9,8 @@ import Billiard3D.Coupling.Beta
 Everything is written in the charts: a point of `ℓ^♭` is given by `ξ ∈ D`, `μ^♭_ℓ` by the measure `ρ dξ` on
 `D` (`StdPair.chartMeas`), and the partner map by a map `V : D → D'`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

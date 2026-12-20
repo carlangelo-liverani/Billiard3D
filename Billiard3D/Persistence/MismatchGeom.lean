@@ -1,8 +1,12 @@
-import Billiard3D.Persistence.MismatchTube
+module
+
+public import Billiard3D.Coupling.FlatPairsCore
 
 /-!
 # Geometry of two partners near a collision (for Paper `lem:mismatch`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

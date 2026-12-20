@@ -1,6 +1,9 @@
-import Billiard3D.Equidistribution.RotatedCouples
-import Billiard3D.Equidistribution.PushBound
-import Billiard3D.FirstEncounter.First
+module
+
+public import Billiard3D.Equidistribution.RotatedCouples
+public import Billiard3D.Equidistribution.PushBound
+public import Billiard3D.FirstEncounter.First
+public import Billiard3D.Equidistribution.FollowMass
 
 /-!
 # Back to the piece (Paper `lem:back`)
@@ -9,6 +12,8 @@ The couples of the moved piece and of the piece itself (`rotated_couples`) are f
 (`exists_follow`, Paper `prop:persistence`); at the time zero the image of the density of the moved piece is
 compared with the density of the piece (`push_le`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal Quaternion
@@ -24,7 +29,7 @@ variable {T : Table} {P : Params}
 lemma ek_zero (e : ℝ) : P.ek e 0 = e := by rw [Params.ek, pow_zero, one_mul]
 
 /-- The mass on a moved piece, as a measure `wMeas` of the pair after the collision. -/
-lemma Rotated.lintegral_eq (hT : T.Adm P) {r K c₀ : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin 3 → ℤ)}
+lemma Rotated.lintegral_eq (_hT : T.Adm P) {r K c₀ : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin 3 → ℤ)}
     {t : E3 × ℍ} {Y : E2 → E2} {m : ℝ} (hℓ : P.IsInitialPair ℓ) (h : T.Rotated P r K c₀ ℓ a t ℓt Y m)
     {g : E2 → ℝ} (hg : ∀ ξ ∈ ℓ.D, ξ ∉ Y '' ℓt.D → g ξ = 0)
     (f : E3 × E3 → ℝ≥0∞) :
@@ -95,7 +100,7 @@ lemma back_num₂ {γ N H ω r B : ℝ} (hγ : 0 < γ) (hN0 : 0 ≤ N) (hH : 0 �
   linarith
 
 /-- The last comparison, with the numbers already chosen. -/
-lemma back_core (hT : T.Adm P) (hδ : P.c * (2 * P.δ) ^ P.γ ≤ Real.log 2) {r K c₀ κ H N s ε : ℝ}
+lemma back_core (_hT : T.Adm P) (hδ : P.c * (2 * P.δ) ^ P.γ ≤ Real.log 2) {r K c₀ κ H N s ε : ℝ}
     (hr : 0 < r) (hK : 1 ≤ K) (hκ1 : κ * (8 * K) ≤ 1) {ℓ ℓt ℓo : StdPair}
     {a : Fin T.k × (Fin 3 → ℤ)} {t : E3 × ℍ} {Y Yo : E2 → E2} {m mo : ℝ} (hℓ : P.IsInitialPair ℓ)
     (ht : T.Rotated P r K c₀ ℓ a t ℓt Y m) (ho : T.Rotated P r K c₀ ℓ a (0, 1) ℓo Yo mo) {g : E2 → ℝ}

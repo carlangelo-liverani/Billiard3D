@@ -1,4 +1,7 @@
-import Billiard3D.Steps.ImageStep
+module
+
+public import Billiard3D.Steps.ImageStep
+public import Mathlib.MeasureTheory.Function.Jacobian
 
 /-!
 # The image of a standard pair (Paper `sec:graph`)
@@ -15,6 +18,8 @@ step, `Ds = D_*`, and `h : T.StarStep P ℓ t i z Ds` collects the hypotheses of
 * `Table.imPair`: the new graph with the density `ρ_1 = ρ∘Υ |det DΥ|`.
 * `Table.image_sp`: Paper `eq:immage_sp`, `eq:density1`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal

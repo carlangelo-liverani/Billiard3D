@@ -1,7 +1,8 @@
-import Billiard3D.Equidistribution.MovedPair
-import Billiard3D.Equidistribution.DiscCollisionDens
-import Billiard3D.Equidistribution.BounceLip
-import Billiard3D.Persistence.Loss
+module
+
+public import Billiard3D.Equidistribution.MovedPair
+public import Billiard3D.Equidistribution.DiscCollisionDens
+public import Billiard3D.Equidistribution.BounceLip
 
 /-!
 # The regular points and the ready pieces (Paper `app:E`, "Ready pieces", `lem:regular-points`)
@@ -12,6 +13,8 @@ follow a small disc around `c` through `M + 1` collisions (`Table.follow_disc`),
 flight of duration `s_♭` (`Table.free_step`). This gives the margin, and the cone parameter `a₊`
 (`Table.Cols.cone`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -256,7 +259,7 @@ lemma free_step (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.Z P.γ
     rw [hu] at k
     constructor <;> linarith [hw.le]
 
-/-- **Paper `lem:regular-points`** (part 2 of 2: (b)) The ready piece `ℓ₁` around a good centre `c`. The paper
+/-- **Paper `lem:regular-points`** (part 2 of 2: second statement) The ready piece `ℓ₁` around a good centre `c`. The paper
 takes the image of the whole disc `B(c,r)`, parametrised by `B(c,r)`; here the domain of `ℓ₁` is the disc
 `B(0,r)` in its own chart, and `Y` is the inverse of the parametrisation: it maps `B(0,r)` into `B(c,r)`. -/
 theorem ready_piece (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.Z P.γ ≤ P.c)

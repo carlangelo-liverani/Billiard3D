@@ -1,7 +1,10 @@
-import Billiard3D.PeriodicOrbits.PolygonCore
-import Billiard3D.PeriodicOrbits.ClosedPolygon
-import Billiard3D.PeriodicOrbits.GoodPoints
-import Billiard3D.PeriodicOrbits.Recurrence
+module
+
+public import Billiard3D.PeriodicOrbits.PolygonCore
+public import Billiard3D.PeriodicOrbits.ClosedPolygon
+public import Billiard3D.PeriodicOrbits.GoodPoints
+public import Billiard3D.PeriodicOrbits.Recurrence
+public import Billiard3D.CLT.PositiveVariance
 
 /-!
 # Paper, App. `app:periodic`. Periodic orbits, and positivity of the diffusion matrix
@@ -12,6 +15,8 @@ import Billiard3D.PeriodicOrbits.Recurrence
   there is a periodic orbit, without tangencies, with displacement in `ν + 2ℤ³`;
 * `Table.diffusion_posDef_of_mixingTwo`: hence the diffusion matrix is positive definite.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

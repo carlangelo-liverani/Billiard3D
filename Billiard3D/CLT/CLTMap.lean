@@ -1,5 +1,7 @@
-import Billiard3D.CLT.CLTFlat
-import Billiard3D.CLT.Setup
+module
+
+public import Billiard3D.CLT.CLTFlat
+public import Billiard3D.CLT.Setup
 
 /-!
 # The Central Limit Theorem for the billiard map (Paper `thm:CLT`)
@@ -7,10 +9,12 @@ import Billiard3D.CLT.Setup
 * `Table.foldMeasure`: the image of a measure on the lift, when every obstacle is translated to the
   cell `0`. It is `≪ μ` if the measure is `≪ T.liftMeasure` (`Table.foldMeasure_ac`), and the
   integrals of the periodic functions do not change (`Table.integral_foldMeasure`);
-* `Table.DynHolderM.flat`: dynamically Hölder functions on `𝓜` give such functions on `Σ_♭`;
+* `Table.DynHolderM.flat`: adapted Hölder functions on `𝓜` give such functions on `Σ_♭`;
 * `Table.Setup.clt_cls`: the Central Limit Theorem on `Σ_♭`, for the measures of the classes `𝒰_r`;
 * `Table.corr_decay_M`, `Table.clt`, `Table.clt_corr`: the theorems on `𝓜`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -157,7 +161,7 @@ private lemma norm_flow0_sub_le {s : ℝ} (hs : 0 ≤ s) (x y : E3 × E3) :
     exact mul_le_mul_of_nonneg_left a2 hs
   · exact a2.trans (le_mul_of_one_le_left (norm_nonneg _) (by linarith))
 
-/-- A dynamically Hölder function on `𝓜`, carried to `Σ_♭`. -/
+/-- An adapted Hölder function on `𝓜`, carried to `Σ_♭`. -/
 theorem DynHolderM.flat (hT : T.Adm P) {α F : ℝ} {f : E3 × E3 → ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)
     (hf : T.DynHolderM α F f) :
     T.DynHolder P.sf α (F * (1 + P.sf)) fun x => f (flow0 (-P.sf) x) := by

@@ -1,5 +1,7 @@
-import Billiard3D.Decay.Scheme
-import Billiard3D.Decay.Decay
+module
+
+public import Billiard3D.Decay.Scheme
+public import Billiard3D.Decay.Decay
 
 /-!
 # Two families (Paper `lem:close`, `prop:two-families`)
@@ -7,6 +9,8 @@ import Billiard3D.Decay.Decay
 The functions of `HolderOn` are replaced by the functions `Table.lift`, with values in `[0,∞]`,
 measurable and periodic.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -94,7 +98,7 @@ lemma Track.plev_prob {𝒜 : ℕ → Coll} {Q : ∀ k, (𝒜 k).ι → E2 → �
       ∀ᵐ x ∂(T.plev P 𝒜 Q M k), x ∈ T.Sigma P.sf := by
   have hs := rk_pos k
   refine ⟨⟨?_⟩, Measure.ae_smul_measure (h.ae_sigma_lev hT k) _⟩
-  rw [plev, Measure.smul_apply, h.lev_univ hT hH hθ hM, smul_eq_mul,
+  rw [plev, smul_apply, h.lev_univ hT hH hθ hM, smul_eq_mul,
     ← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ (by positivity), ENNReal.ofReal_one]
 
 namespace SchemeHyp
@@ -289,7 +293,7 @@ lemma decomp_le {ν ν' : Measure (E3 × E3)} [IsProbabilityMeasure ν] {c u : �
     have t2 : ∑' r, ENNReal.ofReal (u r) * ∫⁻ y, T.lift P F f y ∂(κ r) ≤
         ENNReal.ofReal (2 * F * a) := by
       calc _ ≤ ∑' r, ENNReal.ofReal (u r) * ENNReal.ofReal (2 * F) := by
-            refine ENNReal.tsum_le_tsum fun r => ?_
+            refine tsum_le_tsum fun r => ?_
             rcases (hu r).eq_or_lt with h | h
             · rw [← h]; simp
             · obtain ⟨g1, g2, -⟩ := m2 r h
@@ -304,8 +308,8 @@ lemma decomp_le {ν ν' : Measure (E3 × E3)} [IsProbabilityMeasure ν] {c u : �
     have t3 : ∑' r, (if r ∈ Finset.range (R + 1) then
         ENNReal.ofReal (2 * F) * ENNReal.ofReal (c r) else 0) ≤
         ENNReal.ofReal (2 * F * (4 * (4 / 3) ^ R * a)) := by
-      rw [tsum_eq_sum (s := Finset.range (R + 1)) fun r hr => if_neg hr,
-        Finset.sum_congr rfl fun r hr => if_pos hr, ← Finset.mul_sum,
+      rw [tsum_eq_sum (s := Finset.range (R + 1)) fun r hr => ite_eq_right hr,
+        Finset.sum_congr rfl fun r hr => ite_eq_left hr, ← Finset.mul_sum,
         ← ENNReal.ofReal_sum_of_nonneg fun r _ => hc r, ← ENNReal.ofReal_mul (by positivity)]
       exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hca (by positivity))
     have t4 : ∑' r, ENNReal.ofReal (2 * F * q ^ (α * R)) * ENNReal.ofReal (c r) ≤
@@ -320,8 +324,8 @@ lemma decomp_le {ν ν' : Measure (E3 × E3)} [IsProbabilityMeasure ν] {c u : �
     calc _ ≤ (∑' r, ENNReal.ofReal (c r) * ∫⁻ y, T.lift P F f y ∂(μ' r) +
           (ENNReal.ofReal (2 * F * (4 * (4 / 3) ^ R * a)) + ENNReal.ofReal (2 * F * q ^ (α * R)))) +
           ENNReal.ofReal (2 * F * a) := by
-          refine add_le_add ((ENNReal.tsum_le_tsum t1).trans ?_) t2
-          rw [ENNReal.tsum_add, ENNReal.tsum_add]
+          refine add_le_add ((tsum_le_tsum t1).trans ?_) t2
+          rw [tsum_add, tsum_add]
           exact add_le_add le_rfl (add_le_add t3 t4)
       _ = ∑' r, ENNReal.ofReal (c r) * ∫⁻ y, T.lift P F f y ∂(μ' r) +
           ENNReal.ofReal (2 * F * (4 * (4 / 3) ^ R * a) + 2 * F * q ^ (α * R) + 2 * F * a) := by
@@ -385,14 +389,14 @@ theorem twoFamilies {p : ℝ} {r₀ : ℕ} (hp : 0 < p) (hp2 : p ≤ 1 / 2)
       · dsimp only at h ⊢
         by_cases h' : r = 0
         · rw [h']; exact ⟨hν, hν'⟩
-        · rw [if_neg h'] at h; exact absurd h (lt_irrefl _)
+        · rw [ite_eq_right h'] at h; exact absurd h (lt_irrefl _)
       · rw [zero_mul, Function.iterate_zero, Measure.map_id,
           tsum_eq_single (f := fun r => ENNReal.ofReal (if r = 0 then 1 else 0) * _) 0
-            fun r hr => by rw [if_neg hr]; simp]
+            fun r hr => by rw [ite_eq_right hr]; simp]
         simp
       · rw [zero_mul, Function.iterate_zero, Measure.map_id,
           tsum_eq_single (f := fun r => ENNReal.ofReal (if r = 0 then 1 else 0) * _) 0
-            fun r hr => by rw [if_neg hr]; simp]
+            fun r hr => by rw [ite_eq_right hr]; simp]
         simp
       · rw [starNorm_start, pow_zero, ENNReal.ofReal_one]
     | succ m ih =>

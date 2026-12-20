@@ -1,7 +1,12 @@
-import Billiard3D.CLT.DiscChainSource
-import Billiard3D.CLT.DiscChainEqui
+module
+
+public import Billiard3D.CLT.DiscChainSource
+public import Billiard3D.CLT.DiscChainEqui
+public import Billiard3D.Decay.Sources
 
 /-! # One disc for each source (Paper `lem:CLT-tube`) -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal

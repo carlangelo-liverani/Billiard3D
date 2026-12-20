@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.CurvatureCore
-import Billiard3D.Setting.Tangency
+module
+
+public import Billiard3D.Coupling.CurvatureCore
+public import Billiard3D.Setting.Tangency
 
 /-!
 # The curvatures of two points across one collision (Paper `lem:curv-points`, `lem:curv-gap`)
@@ -7,6 +9,8 @@ import Billiard3D.Setting.Tangency
 `reg_gap` is Paper `eq:reg-gap`; `curv_points`, `curv_gap` are the two lemmas at the level of two points
 that collide with the same sphere. The estimates of the operators are in `CurvatureCore.lean`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 

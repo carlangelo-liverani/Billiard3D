@@ -1,10 +1,13 @@
-import Billiard3D.FirstEncounter.FirstShift
-import Billiard3D.Setting.SingularMeasure
-import Billiard3D.Setting.NearTangency
+module
+
+public import Billiard3D.FirstEncounter.FirstShift
+public import Billiard3D.Setting.SingularMeasure
 
 /-!
 # Good points and good cells (proof of Paper `prop:first`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

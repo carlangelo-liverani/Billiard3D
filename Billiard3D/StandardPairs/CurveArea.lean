@@ -1,8 +1,14 @@
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.Analysis.BoundedVariation
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.MeasureTheory.Measure.Hausdorff
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+
+public import Mathlib.Algebra.Order.Interval.Set.Group
+public import Mathlib.Analysis.BoundedVariation
+public import Mathlib.Analysis.Calculus.FDeriv.Measurable
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Length and change of variables on Lipschitz curves
@@ -17,6 +23,8 @@ Tools for the normal of `∂D` (file `BoundaryNormal`), not in Mathlib: for a Li
 * `hausdorff_image_eq_lintegral`, `lintegral_image_curve`: `ℋ¹(σ(E)) = ∫_E ‖σ'‖` and
   `∫_{σ(E)} f dℋ¹ = ∫_E f(σ) ‖σ'‖` if `σ` is injective on `E`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal Function

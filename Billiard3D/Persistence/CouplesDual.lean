@@ -1,9 +1,15 @@
-import Billiard3D.Persistence.CouplesPartner
-import Billiard3D.Persistence.CouplesSeq
+module
+
+public import Billiard3D.Persistence.CouplesPartner
+public import Billiard3D.Persistence.CouplesIter
+public import Billiard3D.Persistence.PartnerBack
+public import Billiard3D.Persistence.PartnerJac
 
 /-!
 # The Hölder constant of `𝔮'` (for Paper `prop:persistence`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

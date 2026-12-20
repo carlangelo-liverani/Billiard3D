@@ -1,7 +1,9 @@
-import Billiard3D.StandardPairs.Domains
-import Billiard3D.StandardPairs.BoundaryFunctional
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Analysis.LocallyConvex.Separation
+module
+
+public import Billiard3D.StandardPairs.Domains
+public import Billiard3D.StandardPairs.BoundaryFunctional
+public import Mathlib.Analysis.Convex.Contractible
+public import Mathlib.Analysis.LocallyConvex.Separation
 
 /-!
 # Convex planar domains (proof of Paper `lem:sources`)
@@ -10,6 +12,8 @@ A bounded open convex set of the plane is admissible, simply connected and witho
 boundary has length at most `2πρ` if it is contained in a closed disc of radius `ρ`: the projection
 on the closure is a contraction that maps the circle onto the boundary.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal NNReal

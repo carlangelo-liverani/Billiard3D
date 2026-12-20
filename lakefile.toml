@@ -1,6 +1,6 @@
 name = "Billiard3D"
 version = "0.1.0"
-defaultTargets = ["Billiard3D"]
+defaultTargets = ["Billiard3D", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -13,3 +13,10 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Billiard3D"
+
+# The statements only, with `sorry` as proofs; `Solution` proves them (see comparator.json).
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

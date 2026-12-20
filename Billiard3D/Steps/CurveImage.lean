@@ -1,5 +1,7 @@
-import Billiard3D.StandardPairs.BoundaryNormal
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
+module
+
+public import Billiard3D.StandardPairs.BoundaryNormal
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-!
 # The image of a plane curve under a `𝒞¹` injective map
@@ -12,6 +14,8 @@ tangent `t̂ = n^⊥`, then, for `g ≥ 0`,
 
 This is the change of variables behind Paper `eq:curve-weight`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal Function

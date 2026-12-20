@@ -1,8 +1,13 @@
-import Billiard3D.Coupling.DiscCollisionPartner
+module
+
+public import Billiard3D.Coupling.DiscCollisionPartner
+public import Billiard3D.Coupling.DiscCollisionCore
 
 /-!
 # A disc of a pair through one collision, and Paper `lem:one-collision` for pairs
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

@@ -1,5 +1,8 @@
-import Billiard3D.Equidistribution.Motion
-import Billiard3D.Setting.BilliardMeasure
+module
+
+public import Billiard3D.Equidistribution.Motion
+public import Billiard3D.Setting.BilliardMeasure
+public import Aesop
 
 /-!
 # The average over the small motions (Paper `lem:average`)
@@ -11,6 +14,8 @@ import Billiard3D.Setting.BilliardMeasure
 * `Table.null_bounce`: the map from the states before a collision to `Σ_♭` carries the null sets of
   `dq dω(p)` to null sets of `μ^♭`: the paper has the exact formula, in the coordinates of the lines.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory RealInnerProductSpace
 open scoped ENNReal Quaternion

@@ -1,8 +1,12 @@
-import Billiard3D.CLT.CLTMap
-import Billiard3D.CLT.LorentzFlow
-import Billiard3D.CLT.LorentzProb
+module
+
+public import Billiard3D.CLT.CLTMap
+public import Billiard3D.CLT.LorentzFlow
+public import Billiard3D.CLT.LorentzProb
 
 /-! # The periodic Lorentz gas (Paper `thm:lorentz`) -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory RealInnerProductSpace
 open scoped ENNReal
@@ -22,7 +26,7 @@ def liouville (T : Table) : Measure (E3 × E3) := (volume.restrict T.config).pro
 /-- The matrix `D = Σ_ϰ / μ(τ)`. -/
 def diffusion (T : Table) : Matrix (Fin 3) (Fin 3) ℝ := (∫ x, T.tau1 x ∂T.mu)⁻¹ • T.covM T.disp
 
-/-! ## `τ` and `ϰ` are dynamically Hölder -/
+/-! ## `τ` and `ϰ` are adapted Hölder -/
 
 variable {T : Table}
 
@@ -152,7 +156,7 @@ private lemma integral_disp (hT : T.FiniteHorizon) (i : Fin 3) : ∫ x, T.disp x
 
 variable (T)
 
-/-- `τ` and `ϰ` are dynamically Hölder with exponent `1/2`; `μ(ϰ) = 0`, `μ(τ) > 0`. -/
+/-- `τ` and `ϰ` are adapted Hölder with exponent `1/2`; `μ(ϰ) = 0`, `μ(τ) > 0`. -/
 theorem disp_dyn (T : Table) (hT : T.FiniteHorizon) : ∃ F, T.DynHolderM (1 / 2) F T.tau1 ∧
     (∀ i, T.DynHolderM (1 / 2) F fun x => T.disp x i) ∧ (∀ i, ∫ x, T.disp x i ∂T.mu = 0) ∧
     0 < ∫ x, T.tau1 x ∂T.mu := by

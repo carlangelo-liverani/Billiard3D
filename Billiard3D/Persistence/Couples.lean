@@ -1,5 +1,6 @@
-import Billiard3D.Persistence.UpdateGaps
-import Billiard3D.Decay.Classes
+module
+
+public import Billiard3D.Decay.Reweight
 
 /-!
 # Couples of pieces (for Paper `prop:persistence`)
@@ -9,6 +10,8 @@ collision, with the map `Y` from each descendant to its ancestor. `Table.Couples
 proof of `prop:persistence` by couples: a function `q i j` on each pair `i` of `𝒢`, for each pair
 `j` of `𝒢'`, with the partners in the pair `j`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

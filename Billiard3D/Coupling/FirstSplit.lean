@@ -1,5 +1,6 @@
-import Billiard3D.Coupling.FirstDefs
-import Billiard3D.Coupling.CountsCore
+module
+
+public import Billiard3D.Coupling.CountsCore
 
 /-!
 # The field `split` of `Table.Evolution`
@@ -7,6 +8,8 @@ import Billiard3D.Coupling.CountsCore
 It holds for the families of Paper `lem:counts`, obtained by replacing each pair with the family of
 `Table.one_collision`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

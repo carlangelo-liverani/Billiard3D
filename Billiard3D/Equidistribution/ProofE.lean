@@ -1,6 +1,8 @@
-import Billiard3D.Equidistribution.GoodMass
-import Billiard3D.Equidistribution.PieceEqui
-import Billiard3D.Equidistribution.LinkTools
+module
+
+public import Billiard3D.Equidistribution.GoodMass
+public import Billiard3D.Equidistribution.PieceEqui
+public import Billiard3D.Equidistribution.LinkTools
 
 /-!
 # Paper `thm:E` (`sec:proof-E`): the assembly
@@ -8,6 +10,8 @@ import Billiard3D.Equidistribution.LinkTools
 `equi_of_mixing_aux`: if the billiard map is mixing, `(c_E, ε)`-equidistribution holds for every
 `c_E ∈ (0,1)` and every `ε > 0`.
 -/
+
+@[expose] public section
 
 open Metric Filter Topology MeasureTheory Set
 open scoped ENNReal
@@ -22,7 +26,7 @@ variable {T : Table} {P : Params} {ℓ : StdPair}
 
 /-- One centre: the piece `φ(· - c) μ_ℓ`. -/
 lemma centre_lower (hT : T.Adm P) (hℓ : T.IsPair P ℓ) {r K κ ρ : ℝ} (hr : 0 < r) (hK : 1 ≤ K)
-    (hκ : 0 < κ) (hρ : 0 < ρ) (hKr : K * ρ < r) (hKκ : K * ρ ≤ κ * r) {c : E2} {ℓ₁ : StdPair}
+    (_hκ : 0 < κ) (hρ : 0 < ρ) (hKr : K * ρ < r) (hKκ : K * ρ ≤ κ * r) {c : E2} {ℓ₁ : StdPair}
     {Y : E2 → E2} {m : ℝ} {J : ℕ} (h₁ : P.IsGenStdPair ℓ₁) (hD : ℓ₁.D = ball 0 r) (hL : ℓ.Link ℓ₁ Y m)
     (hY0 : Y 0 = c) (hx : ∀ ζ ∈ ℓ₁.D, T.xf P.sf ℓ₁.toStdGraph ζ =
       (T.Fb P.sf)^[J] (T.xf P.sf ℓ.toStdGraph (Y ζ)))
@@ -264,7 +268,7 @@ theorem equi_of_mixing_aux (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : 
         ENNReal.ofReal ϰ := by
       refine le_trans ?_ (add_le_add_right hGM _)
       rw [← Coll.sum_add, ← hmass]
-      refine ENNReal.tsum_le_tsum fun i => le_mul_of_one_le_right zero_le ?_
+      refine tsum_le_tsum fun i => le_mul_of_one_le_right zero_le ?_
       rw [← ((hE.pairs 0 i).std.isGen.toIsGenStdPair).chartMeas_univ]
       refine (measure_mono fun ξ _ => ?_).trans (measure_union_le _ _)
       exact em _
@@ -273,8 +277,8 @@ theorem equi_of_mixing_aux (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : 
   have hsum : tentZ ρ * (ENNReal.ofReal (1 - ϰ) * T.muFlat P.sf Qm) ≤
       tentZ ρ * (𝒜 0).sum (fun ℓ => T.flatMeas P.sf ℓ ((T.Fbs P.sf)^[N + 1 + (P.M + 1)] ⁻¹' Q)) +
         ENNReal.ofReal ω * volume (ball (0 : E2) P.δ) := by
-    have k := ENNReal.tsum_le_tsum fun i => mul_le_mul_right (hpair i) (ENNReal.ofReal ((𝒜 0).p i))
-    simp_rw [mul_add, ENNReal.tsum_add] at k
+    have k := tsum_le_tsum fun i => mul_le_mul_right (hpair i) (ENNReal.ofReal ((𝒜 0).p i))
+    simp_rw [mul_add, tsum_add] at k
     rw [ENNReal.tsum_mul_right, hmass, one_mul] at k
     refine le_trans ?_ (k.trans (le_of_eq ?_))
     · rw [show (∑' i, ENNReal.ofReal ((𝒜 0).p i) * (tentZ ρ * (((𝒜 0).pair i).chartMeas

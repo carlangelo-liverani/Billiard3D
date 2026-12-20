@@ -1,5 +1,7 @@
-import Billiard3D.Decay.Classes
-import Billiard3D.Decay.DecayCore
+module
+
+public import Billiard3D.Decay.Classes
+public import Billiard3D.Decay.DecayCore
 
 /-!
 # The decay of correlations from two families and sources (Paper `sec:proof-main`)
@@ -12,6 +14,8 @@ A function on `Σ_♭` or on `𝓜` is a `ℤ³`-periodic function on the lift, 
 `Σ_♭`, or `𝓜`, matter. The condition `‖f‖_α ≤ F` is written `|f| ≤ F`, `|f(x) - f(y)| ≤ F ‖x -
 y‖^α`; the two differ by a factor 2. The norm of `E3 × E3` is equivalent to the Euclidean one.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal

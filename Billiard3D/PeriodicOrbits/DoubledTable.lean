@@ -1,4 +1,6 @@
-import Billiard3D.PeriodicOrbits.PeriodicOrbit
+module
+
+public import Billiard3D.PeriodicOrbits.PeriodicOrbit
 
 /-!
 # Paper, App. `app:periodic`. The doubled table
@@ -14,6 +16,8 @@ of `Setting.lean`, with eight times as many obstacles.
 * `Table.diffusion_posDef_of_forall_mixing`: in particular this holds for every table, if all the
   tables with finite horizon are mixing (Paper, Remark `rem:mixing`).
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

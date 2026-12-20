@@ -1,4 +1,7 @@
-import Billiard3D.Steps.CurveCrossing
+module
+
+public import Billiard3D.Steps.CurveCrossing
+public import Billiard3D.StandardPairs.BoundaryFunctional
 
 /-!
 # The tangency cut (Paper `sec:onecut`)
@@ -19,6 +22,8 @@ function `h` is given by a formula which is continuous on the closure of `D`, so
 * `Table.thin_direction`: Paper `eq:thin-direction`.
 * `Table.one_cut`: Paper `prop:one-cut` (`eq:one-cut-W`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

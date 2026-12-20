@@ -1,4 +1,7 @@
-import Billiard3D.Coupling.Fronts
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+public import Billiard3D.Coupling.Fronts
 
 /-!
 # The front of a pair as a field of momenta (used in Paper `lem:partner-exists`, `lem:one-collision`)
@@ -6,6 +9,8 @@ import Billiard3D.Coupling.Fronts
 The tube map `(ξ,u) ↦ 𝐆(ξ) + u 𝐏(ξ)` is invertible near `(ξ₀,u₀)`, if the front does not focus
 between the leaf and the time `u₀`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

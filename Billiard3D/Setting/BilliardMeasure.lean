@@ -1,4 +1,7 @@
-import Billiard3D.Setting.LineMeasure
+module
+
+public import Billiard3D.Setting.LineMeasure
+public import Billiard3D.Setting.FlatSection
 
 /-!
 # The billiard measure (Paper `sec:setting`)
@@ -21,6 +24,8 @@ holds for the states just after a collision with `a`, in terms of the line befor
 not change the line, and for each line (tangencies included) "the next obstacle met" is a bijection of the
 obstacles met by the line (`Table.tsum_next`).
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace MeasureTheory Set
 open scoped ENNReal

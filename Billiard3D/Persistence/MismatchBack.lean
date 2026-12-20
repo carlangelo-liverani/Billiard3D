@@ -1,6 +1,8 @@
-import Billiard3D.Persistence.MismatchPoints
-import Billiard3D.Persistence.MismatchNext
-import Billiard3D.Coupling.DiscCollision
+module
+
+public import Billiard3D.Coupling.DiscCollision
+public import Billiard3D.Coupling.PairGaps
+public import Billiard3D.Persistence.MismatchGeom
 
 /-!
 # The partner of `𝓕_♭x` and its preimage (for Paper `lem:mismatch`)
@@ -9,6 +11,8 @@ For a good partner, with `ε = 𝔢/c`, `exists_back` gives the point `x̂' = π
 image under `𝓕_♭` is the partner of `𝓕_♭x`. The constants `C` of `def:good-partner` are large: `∀ᶠ C
 in atTop`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

@@ -1,4 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Unstable surfaces and local cones (Paper, §3.3)
@@ -11,6 +16,8 @@ The motion near one obstacle (a sphere of centre `c` and radius `r = κ⁻¹`) i
 reflected. `Hit.state h t` is the state at time `t ≥ τ`, assuming no other collision in `[0,t]`.
 Two orbits have the same itinerary with one collision when they hit the same sphere.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 

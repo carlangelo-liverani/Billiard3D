@@ -1,6 +1,8 @@
-import Billiard3D.Setting.Setting
-import Billiard3D.Setting.FlowDerivative
-import Billiard3D.Cones.Distances
+module
+
+public import Billiard3D.Setting.Setting
+public import Billiard3D.Setting.FlowDerivative
+public import Billiard3D.Cones.Distances
 
 /-!
 # The billiard map and the billiard flow (Paper, §2 and beginning of §3)
@@ -38,6 +40,8 @@ The table is the one of `Setting.lean`: finitely many disjoint balls in `𝕋³`
 * `Φ_t` is defined on all of `E3 × E3` and for all real `t`; it is meaningful for `x ∈ Omega` and
   `t ≥ 0` (for `t < 0` it is the backward free flight).
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace
 open scoped Classical
@@ -189,9 +193,9 @@ def colSet (x : E3 × E3) : Set ℝ := {t | ∃ i z, T.IsCol x i z t}
 /-- The orbit of `x` has a collision (in the future). -/
 def HasCol (x : E3 × E3) : Prop := (T.colSet x).Nonempty
 
-/-- **Paper `eq:q-one` (partial)** The first collision time `τ(q,p)`: the first `t > 0` at which the
-orbit meets an obstacle non-tangentially (`0` if there is none). It differs from `Table.tau`
-(the paper's formula) only in ignoring tangencies. -/
+/-- **Paper `eq:tau-def-here`** The first collision time `τ(q,p)`: the first `t > 0` at which the
+orbit meets an obstacle non-tangentially, with `⟪p, n⟫ < 0` (`0` if there is none). It differs from
+`Table.tau`, which counts also the tangencies. -/
 def tau1 (x : E3 × E3) : ℝ := sInf (T.colSet x)
 
 variable {T}
@@ -282,7 +286,7 @@ def hit {x : E3 × E3} {i : Fin T.k} {z : Fin 3 → ℤ} {t : ℝ} (h : T.IsCol 
 @[simp] lemma hit_τ {x : E3 × E3} {i : Fin T.k} {z : Fin 3 → ℤ} {t : ℝ} (h : T.IsCol x i z t) :
     (hit h).τ = t := rfl
 
-/-- **Paper `eq:q-one`** The collision time with the sphere is the explicit root `colTime`. -/
+/-- The collision time with the sphere is the explicit root `colTime` (Paper, proof of `lem:collder-lemma`). -/
 lemma isCol_eq_colTime {x : E3 × E3} {i : Fin T.k} {z : Fin 3 → ℤ} {t : ℝ}
     (h : T.IsCol x i z t) : t = colTime (T.ctr i z) (T.radius i) x := by
   have hp : x.2 ≠ 0 := by
@@ -294,7 +298,7 @@ lemma isCol_eq_colTime {x : E3 × E3} {i : Fin T.k} {z : Fin 3 → ℤ} {t : ℝ
 
 variable (T)
 
-/-- **Paper `eq:coll`**, **Paper `eq:q-one`** The state just after the first collision,
+/-- **Paper `eq:coll`** The state just after the first collision,
 `(q₊, p₊) = (q + τ p, p - 2⟪p,n⟫n)` (`x` itself if the orbit has no collision). -/
 def post (x : E3 × E3) : E3 × E3 :=
   if h : T.HasCol x then (hit (isCol_tau1 h).choose_spec.choose_spec).state (T.tau1 x) else x

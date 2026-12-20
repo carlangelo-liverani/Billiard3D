@@ -1,4 +1,7 @@
-import Billiard3D.CLT.PositiveVariance
+module
+
+public import Billiard3D.CLT.EquiClass
+public import Billiard3D.CLT.PositiveVarianceRev
 
 /-!
 # Paper, App. `app:periodic`. Good points: the orbit approaches the singular set slowly, in the past and in the future
@@ -7,6 +10,8 @@ import Billiard3D.CLT.PositiveVariance
 * `Table.exists_good`: for `β` small this set has positive measure (Borel–Cantelli);
 * `Table.good_margin`: the margins along an orbit that goes from a good point to a good point.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

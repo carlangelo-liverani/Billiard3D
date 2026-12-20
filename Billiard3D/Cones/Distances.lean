@@ -1,4 +1,6 @@
-import Billiard3D.Cones.LocalCones
+module
+
+public import Billiard3D.Cones.LocalCones
 
 /-!
 # Growth of distances and iteration over several collisions (Paper, §3.3)
@@ -14,6 +16,8 @@ import Billiard3D.Cones.LocalCones
 * `ItinChain.monotone_inv`, `ItinChain.distances`: the general cases of Paper `lem:monotone-inv`
   and `lem:distances`, by induction on the chain ("by iterating").
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 

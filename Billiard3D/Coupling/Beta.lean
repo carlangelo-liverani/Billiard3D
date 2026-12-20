@@ -1,8 +1,12 @@
-import Billiard3D.StandardPairs.StandardPair
+module
+
+public import Billiard3D.StandardPairs.StandardPair
 
 /-!
 # The exponent `β` of the paper §9
 -/
+
+@[expose] public section
 
 noncomputable section
 

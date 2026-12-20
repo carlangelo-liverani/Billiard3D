@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Setting.BilliardMeasure
+module
+
+public import Billiard3D.Coupling.FlatPairs
+public import Billiard3D.WStep.WStep
 
 /-!
 # The map `𝓕_♭` is injective, and the children of a pair are disjoint
@@ -7,6 +9,8 @@ import Billiard3D.Setting.BilliardMeasure
 The points of `ℓ^♭` are `Φ_{s_♭}(w)`, with `w` a state just after a collision. On such points `𝓕_♭`
 is injective. The leaves of the pairs of the family `Φ_t ℓ` of Paper `def:cutting-rule` are disjoint.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 
@@ -92,7 +96,7 @@ lemma IsPair.eq_of_iterate₂ (hT : T.Adm P) (h : T.IsPair P ℓ) (h' : T.IsPair
   rw [hT.iterate_Fb_inj hw hw' he]
 
 /-- The chart `ξ ↦ π_♭(𝔾(ξ))` is injective. -/
-lemma IsPair.eq_of_xf_eq (hT : T.Adm P) (h : T.IsPair P ℓ) {ξ ζ : E2} (hξ : ξ ∈ ℓ.D)
+lemma IsPair.eq_of_xf_eq (_hT : T.Adm P) (h : T.IsPair P ℓ) {ξ ζ : E2} (hξ : ξ ∈ ℓ.D)
     (hζ : ζ ∈ ℓ.D) (he : T.xf P.sf ℓ.toStdGraph ξ = T.xf P.sf ℓ.toStdGraph ζ) : ξ = ζ := by
   have k := (h.std.isGen.graph.C2bound P.a_pos hξ hζ).1.1
   have hK := StdGraph.two_le_Cab P.a P.b

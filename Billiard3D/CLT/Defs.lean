@@ -1,17 +1,21 @@
-import Billiard3D.Equidistribution.EquiMix
-import Billiard3D.CLT.RegularBalls
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Billiard3D.Decay.Decay
+public import Billiard3D.Decay.SourceFamily
 
 /-!
 # The Central Limit Theorem: definitions (Paper `sec:CLT`)
 
 * `Table.SameNext`: two states have the same next obstacle, in the lift;
-* `Table.DynHolderOn`: dynamically Hölder functions; `Table.DynHolderM` on `𝓜`, `Table.DynHolder s`
+* `Table.DynHolderOn`: adapted Hölder functions (formerly called dynamically Hölder, hence the name); `Table.DynHolderM` on `𝓜`, `Table.DynHolder s`
   on `Σ_♭`;
 * `Table.Setup`: the conclusions of the previous sections, for one choice of the parameters;
 * `Table.corr`, `Table.sigma2`, `Table.covM`: the correlations and the covariance.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

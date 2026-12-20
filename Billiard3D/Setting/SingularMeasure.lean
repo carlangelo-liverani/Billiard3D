@@ -1,8 +1,10 @@
-import Billiard3D.Setting.BilliardMeasure
-import Billiard3D.Setting.SingularSets
+module
+
+public import Billiard3D.Setting.BilliardMeasure
+public import Billiard3D.Setting.SingularSets
 
 /-!
-# The measure of the singular sets (Paper `lem:sing`(b))
+# The measure of the singular sets (Paper `lem:sing` (second statement))
 
 `μ^♭ = Table.muFlat s`, `𝔖_n = Table.Sing s n`; `0 < s < τmin`, the paper has `s = s_♭ = τmin/4`.
 
@@ -14,13 +16,15 @@ import Billiard3D.Setting.SingularSets
   proportional to `η` (`lineMeasure_tanH_le`). No lower bound on the time of the tangency is needed.
 * `Table.muFlat_sing`: `μ^♭(𝔖_n) = 0` for all `n ∈ ℤ`, by the invariance of `μ` under `𝓕` and `*`, as in the paper.
 * `Table.tendsto_muFlat_sing`: `μ^♭{dist(·,𝔖_n) ≤ r} → 0`.
-* `Table.singular_sets_measure`: the full statement of Paper `lem:sing`, (a) and (b).
+* `Table.singular_sets_measure`: the full statement of Paper `lem:sing` (both statements).
 
 **Distances.** `ℝ³ × ℝ³` has in Mathlib the distance `max(‖q-q'‖, ‖p-p'‖)`, which is at most the one of
 `ℝ⁶` used in the paper; so the sets `{dist ≤ r}` here contain those of the paper, and the estimates here imply those of the paper
 with the same constants. The distance in the lift from the `ℤ³`-invariant set `𝔖_n` is the distance in the
 torus. `Metric.cthickening r 𝔖` is `{dist(·,𝔖) ≤ r}` (empty if `𝔖` is).
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace MeasureTheory Set Filter Topology
 open scoped ENNReal
@@ -283,7 +287,7 @@ lemma exists_tangent_of_sing (hT : T.FiniteHorizon) {τmin s τmax : ℝ} (hg : 
     rw [h1', norm_smul, hp, mul_one, Real.norm_eq_abs, abs_of_pos ht0]
     linarith [(hmax w hwO).2]
 
-/-- The linear bound of Paper `lem:sing`(b): `μ^♭{dist(·,𝔖_{-1}) ≤ r} ≤ C r` for all `r > 0`. The constant depends only on the table. -/
+/-- The linear bound of Paper `lem:sing` (second statement): `μ^♭{dist(·,𝔖_{-1}) ≤ r} ≤ C r` for all `r > 0`. The constant depends only on the table. -/
 theorem muFlat_cthickening_sing (hT : T.FiniteHorizon) :
     ∃ C : ℝ, 0 < C ∧ ∀ τmin s, T.SepBound τmin → 0 < s → s < τmin → ∀ r > 0,
       T.muFlat s (cthickening r (T.Sing s (-1))) ≤ ENNReal.ofReal (C * r) := by
@@ -440,7 +444,7 @@ lemma ae_fwd : ∀ᵐ x ∂T.mu, ∀ m, T.Fwd m x := by
   rw [e, mem_regF_iff hT hg h0 hs] at hreg
   exact (hg.noTang_flow0 h0 hs hy (hasCol_M hT hy)).1 (fwd_succ.1 hreg.2).1
 
-/-- Paper `lem:sing`(b): the singular sets have measure zero. -/
+/-- Paper `lem:sing` (second statement): the singular sets have measure zero. -/
 theorem muFlat_sing (n : ℤ) : T.muFlat s (T.Sing s n) = 0 := by
   rw [muFlat_apply hg hs (sing_closed hT hg h0 hs n).measurableSet,
     measure_eq_zero_iff_ae_notMem]
@@ -456,7 +460,7 @@ theorem muFlat_sing (n : ℤ) : T.muFlat s (T.Sing s n) = 0 := by
     exact (mem_regF_iff hT hg h0 hs).2
       ⟨hg.flow0_mem_sigma hs hM, (fwd_flow0 hT hg h0 hs hM).2 (k1 _)⟩
 
-/-- Paper `lem:sing`(b): `μ^♭{dist(·,𝔖_n) ≤ r} → 0` as `r → 0`. -/
+/-- Paper `lem:sing` (second statement): `μ^♭{dist(·,𝔖_n) ≤ r} → 0` as `r → 0`. -/
 theorem tendsto_muFlat_sing (n : ℤ) :
     Tendsto (fun r => T.muFlat s (cthickening r (T.Sing s n))) (𝓝 0) (𝓝 0) := by
   have := isProbabilityMeasure_muFlat hg hs hT
@@ -468,10 +472,10 @@ end
 
 /-- **Paper `lem:sing`** Let `T` be a table with finite horizon; there is `C`, depending only on `T`, such that,
 if the obstacles are at distance at least `τmin` from each other and `0 < s < τmin` (Paper: `s = s_♭ = τmin/4`):
-* (a) `ℜ_n` is open in `Σ_♭`, `n ∈ ℤ`; on `ℜ_{-m}`, `m ≥ 1`, the maps `𝓕_♭^j`, `j ≤ m`, are continuous and the
+* `ℜ_n` is open in `Σ_♭`, `n ∈ ℤ`; on `ℜ_{-m}`, `m ≥ 1`, the maps `𝓕_♭^j`, `j ≤ m`, are continuous and the
   obstacles of the first `m` collisions are locally constant; on `ℜ_n`, `n ≥ 0`, the maps `𝓕_♭^{-j}`, `j ≤ n`,
   are well defined and continuous, and the obstacles of the last `n + 1` collisions are locally constant;
-* (b) `𝔖_n` is compact (in the torus), `μ^♭(𝔖_n) = 0`, `μ^♭{dist(·,𝔖_n) ≤ r} → 0` as `r → 0`, and
+* `𝔖_n` is compact (in the torus), `μ^♭(𝔖_n) = 0`, `μ^♭{dist(·,𝔖_n) ≤ r} → 0` as `r → 0`, and
   `μ^♭{dist(·,𝔖_{-1}) ≤ r} ≤ C r` for all `r > 0`.
 
 The distance is `max(‖q-q'‖, ‖p-p'‖)`, at most the one of `ℝ⁶`: see the beginning of the file. -/

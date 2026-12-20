@@ -1,5 +1,6 @@
-import Billiard3D.WStep.DirectionsRef
-import Billiard3D.Steps.ChildrenStandard
+module
+
+public import Billiard3D.Steps.ChildrenStandard
 
 /-!
 # The children of one side of a step: common definitions (Paper `sec:pieces`)
@@ -9,6 +10,8 @@ import Billiard3D.Steps.ChildrenStandard
 * `Table.cutW`: the weight `𝔓(𝒯)` of the cuts, in the reference chart.
 * `Params.SameBut`: two sets of parameters that differ at most in `δ`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

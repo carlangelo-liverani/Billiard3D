@@ -1,4 +1,6 @@
-import Billiard3D.WStep.DirectionsAligned
+module
+
+public import Billiard3D.WStep.DirectionsAligned
 
 /-!
 # The inverse of `D𝓕^u_G` is almost constant (Paper `lem:free-directions`)
@@ -13,6 +15,8 @@ The proof of Paper `eq:inverse-const` in the case of a collision uses
 `(Id + sΘ)⁻¹ = Id - s 𝐔_s(Θ)` and the estimate of `𝐔_s(Θ) - 𝐔_{s'}(Θ')` in the proof of the paper
 `lem:graph_regularity` (`ColPt.norm_curv_sub_le`), in place of the explicit formula for the inverse.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

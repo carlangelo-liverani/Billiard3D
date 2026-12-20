@@ -1,4 +1,6 @@
-import Billiard3D.Steps.GraphInvariance
+module
+
+public import Billiard3D.Steps.GraphInvariance
 
 /-!
 # Extension to the boundary (Paper `lem:E-images`, `lem:extension`)
@@ -18,6 +20,8 @@ definition of `𝒞²(closure D_1)`.
 * `Table.StarStep.exists_diffeo`: the extensions of `𝓕^u_G` and of `G_1`;
 * `Table.extension` (Paper `lem:extension`), `Table.E_images` (Paper `lem:E-images`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology
 open scoped NNReal

@@ -1,9 +1,13 @@
-import Billiard3D.Persistence.CouplesNext
-import Billiard3D.Persistence.BackGradient
+module
+
+public import Billiard3D.Persistence.BackGradient
+public import Billiard3D.Persistence.CouplesStep
 
 /-!
 # The angle at the last collision, for the couples of the next level (for Paper `prop:persistence`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 
@@ -55,7 +59,7 @@ lemma lastCos_of_next (hT : T.Adm P) {ℓ : StdPair} {w : E2} {x : E3 × E3} (hx
   rw [cosN, ← hy, real_inner_smul_right, ← mul_neg, inv_mul_eq_div, le_div_iff₀ hr] at hcos
   exact hcos
 
-lemma hat_col (hT : T.Adm P) (he : 0 < e) (hC : 0 ≤ C) (K : T.Couples P 𝒢 𝒢' e h H Hp M M')
+lemma hat_col (_hT : T.Adm P) (he : 0 < e) (hC : 0 ≤ C) (K : T.Couples P 𝒢 𝒢' e h H Hp M M')
     (i : 𝒢.ι) (j : 𝒢'.ι) {ξ : E2} (hξ : ξ ∈ (𝒢.pair i).D) (h0 : 0 < K.hat C i j ξ) :
     ∃ a v, T.IsCol (T.xf P.sf (𝒢.pair i).toStdGraph ξ) a v
       (T.tau1 (T.xf P.sf (𝒢.pair i).toStdGraph ξ)) ∧

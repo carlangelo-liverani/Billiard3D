@@ -1,5 +1,7 @@
-import Billiard3D.Decay.Tracks
-import Billiard3D.Decay.Contraction
+module
+
+public import Billiard3D.Decay.Tracks
+public import Billiard3D.Decay.Contraction
 
 /-!
 # The scheme (Paper `def:coupled-mass`, `def:decomposition`, `lem:scheme`)
@@ -13,6 +15,8 @@ import Billiard3D.Decay.Contraction
 
 The equalities between measures on the torus are tested on periodic functions.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -271,7 +275,7 @@ lemma coupled_step {s : ℕ} (hr : CR * (1 + Real.log (A * (2 * H * (θ ^ (s * N
 
 /-- One side of the recursion: the terms are collected class by class. -/
 lemma side {c u c' u' ε : ℕ → ℝ} {p : ℝ} {r₀ β₁ β₂ : ℕ} (hβ : 1 ≤ β₁) (hc : ∀ r, 0 ≤ c r)
-    (hu : ∀ r, 0 ≤ u r) (hε : ∀ r, 0 ≤ ε r ∧ ε r ≤ 1) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (hu : ∀ r, 0 ≤ u r) (hε : ∀ r, 0 ≤ ε r ∧ ε r ≤ 1) (_hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hc0 : c' 0 = p * u 0) (hcs : ∀ r, c' (r + 1) = (1 - ε r) * c r)
     (hu' : ∀ r, u' r = u (r + 1) + (if r = r₀ then (1 - p) * u 0 else 0) +
       ∑ s ∈ (Finset.range (r + 1)).filter (fun s => β₁ * s + β₂ = r), ε s * c s)
@@ -306,27 +310,27 @@ lemma side {c u c' u' ε : ℕ → ℝ} {p : ℝ} {r₀ β₁ β₂ : ℕ} (hβ 
       have e : ∑ s ∈ (Finset.range (r + 1)).filter (fun s => β₁ * s + β₂ = r), ε s * c s =
           ∑ s ∈ (Finset.range (r + 1)).filter (fun s => β₁ * s + β₂ = r),
             if β₁ * s + β₂ = r then ε s * c s else 0 :=
-        Finset.sum_congr rfl fun s hs => by rw [if_pos (Finset.mem_filter.1 hs).2]
+        Finset.sum_congr rfl fun s hs => by rw [ite_eq_left (Finset.mem_filter.1 hs).2]
       rw [e]
-      refine hasSum_sum_of_ne_finset_zero fun s hs => if_neg fun h => hs ?_
+      refine hasSum_sum_of_ne_finset_zero fun s hs => ite_eq_right fun h => hs ?_
       refine Finset.mem_filter.2 ⟨Finset.mem_range.2 ?_, h⟩
       nlinarith
     obtain ⟨ω₁, a1, a2⟩ := S.cone (r := r) (ν := ωc) n1 hsum fun s hs => by
       by_cases h : β₁ * s + β₂ = r
-      · rw [if_pos h] at hs
+      · rw [ite_eq_left h] at hs
         have hcs' : 0 < c s := (hc s).lt_of_ne fun h' => by rw [← h', mul_zero] at hs; exact hs.ne rfl
         have := (h1 s hcs').2.2
         rwa [h] at this
-      · rw [if_neg h] at hs; exact absurd hs (lt_irrefl _)
+      · rw [ite_eq_right h] at hs; exact absurd hs (lt_irrefl _)
     obtain ⟨ω₂, b1, b2⟩ := S.cone₂ (r := r)
       (ω₁ := Measure.map (T.Fb P.sf)^[Nc] (ω (r + 1))) (ω₂ := ω₀) (hu (r + 1)) n2
       (fun h => S.map_cls r _ (h2 _ h)) fun h => by
         by_cases h' : r = r₀
-        · rw [if_pos h'] at h
+        · rw [ite_eq_left h'] at h
           rw [h']
           refine (h0 ((hu 0).lt_of_ne fun h'' => ?_)).1
           rw [← h'', mul_zero] at h; exact h.ne rfl
-        · rw [if_neg h'] at h; exact absurd h (lt_irrefl _)
+        · rw [ite_eq_right h'] at h; exact absurd h (lt_irrefl _)
     obtain ⟨ω₃, d1, d2⟩ := S.cone₂ (r := r) (add_nonneg (hu (r + 1)) n2) (hsum.nonneg n1) b1 a1
     refine ⟨ω₃, fun h => d1 (by rwa [hu'] at h), fun f => ?_⟩
     rw [hu', d2, b2, a2]
@@ -363,16 +367,16 @@ lemma side {c u c' u' ε : ℕ → ℝ} {p : ℝ} {r₀ β₁ β₂ : ℕ} (hβ 
     · rw [lintegral_map_Fb hT (h2 _ h).2.1 hf]
   have t4 : ∑' r, ENNReal.ofReal (if r = r₀ then (1 - p) * u 0 else 0) * ∫⁻ x, f x ∂ω₀ =
       ENNReal.ofReal ((1 - p) * u 0) * ∫⁻ x, f x ∂ω₀ := by
-    rw [tsum_eq_single r₀ fun r hr => by rw [if_neg hr]; simp, if_pos rfl]
+    rw [tsum_eq_single r₀ fun r hr => by rw [ite_eq_right hr]; simp, ite_eq_left rfl]
   have t5 : ∑' r, ∑' s, ENNReal.ofReal (if β₁ * s + β₂ = r then ε s * c s else 0) *
       ∫⁻ x, f x ∂(ωc s) = ∑' s, ENNReal.ofReal (ε s * c s) * ∫⁻ x, f x ∂(ωc s) := by
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     refine tsum_congr fun s => ?_
-    rw [tsum_eq_single (β₁ * s + β₂) fun r hr => by rw [if_neg (Ne.symm hr)]; simp, if_pos rfl]
-  rw [tsum_congr t1, ENNReal.tsum_add, tsum_eq_zero_add' (f := fun r => ENNReal.ofReal (u r) *
-      ∫⁻ x, f ((T.Fbs P.sf)^[Nc] x) ∂(ω r)) ENNReal.summable, t2, tsum_congr t3,
-    tsum_eq_zero_add' (f := fun r => ENNReal.ofReal (c' r) * ∫⁻ x, f x ∂(πn r)) ENNReal.summable,
-    tsum_congr fun r => k2 r f, ENNReal.tsum_add, ENNReal.tsum_add, t4, t5]
+    rw [tsum_eq_single (β₁ * s + β₂) fun r hr => by rw [ite_eq_right (Ne.symm hr)]; simp, ite_eq_left rfl]
+  rw [tsum_congr t1, tsum_add, tsum_eq_zero_add' (f := fun r => ENNReal.ofReal (u r) *
+      ∫⁻ x, f ((T.Fbs P.sf)^[Nc] x) ∂(ω r)) CompleteLattice.summable, t2, tsum_congr t3,
+    tsum_eq_zero_add' (f := fun r => ENNReal.ofReal (c' r) * ∫⁻ x, f x ∂(πn r)) CompleteLattice.summable,
+    tsum_congr fun r => k2 r f, tsum_add, tsum_add, t4, t5]
   ring
 
 /-- **Paper `lem:scheme` (part 1 of 2: from the mass that enters the coupling, `Table.Enters`)** The numbers

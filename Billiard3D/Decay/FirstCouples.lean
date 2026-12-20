@@ -1,5 +1,8 @@
-import Billiard3D.Decay.PairedTracks
-import Billiard3D.FirstEncounter.First
+module
+
+public import Billiard3D.Decay.WeightedFamily
+public import Billiard3D.Persistence.CouplesIter
+public import Billiard3D.Persistence.CouplesNumbers
 
 /-!
 # The starting couples of Paper `prop:persistence`, from Paper `prop:first`
@@ -9,6 +12,8 @@ with functions `𝔮_j` of mass `m_j` and weights `p_j`. The two families with w
 `S = ∑ p_j m_j`, and pairs `ℓ_{i_j}`, `ℓ'_{i'_j}`, the first ones translated by `v_j`, are in couples
 `j = j` with the functions `𝔮_j / (K₀ m_j) ≤ 1`, whose mass is `1/K₀`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -28,7 +33,7 @@ def mix (𝒢 : Coll) (i : J → 𝒢.ι) (v : J → Fin 3 → ℤ) (c : J → �
 /-- The family `mix` with the weights `a_j / S`, and the multiples `κ_i` of the pairs of `𝒢` that have
 on the torus the measure of `S` times this family. -/
 lemma exists_mix (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i)) (w : WParams) (i : J → 𝒢.ι)
-    (v : J → Fin 3 → ℤ) {a : J → ℝ} (ha : ∀ j, 0 < a j) {S : ℝ} (hS : HasSum a S) (hS0 : 0 < S)
+    (v : J → Fin 3 → ℤ) {a : J → ℝ} (_ha : ∀ j, 0 < a j) {S : ℝ} (hS : HasSum a S) (hS0 : 0 < S)
     (hle : ∀ i₀, ∑' j : {j // i j = i₀}, ENNReal.ofReal (a j) ≤ ENNReal.ofReal (1 / 2 * 𝒢.p i₀))
     {b : ℝ} (hb : ∀ j, (𝒢.pair (i j)).bdry ≤ b) (hc : ∀ j, 0 < S⁻¹ * a j) :
     P.IsGenFamily (mix 𝒢 i v _ hc) ∧ (∀ j, T.IsPair P ((mix 𝒢 i v _ hc).pair j)) ∧
@@ -46,7 +51,7 @@ lemma exists_mix (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i)) (w : WPar
     fun f hf hfp => ?_⟩
   · calc (mix 𝒢 i v _ hc).W w
         ≤ ∑' j, ENNReal.ofReal ((mix 𝒢 i v _ hc).p j) * ENNReal.ofReal ((1 + w.Λ) * b) := by
-          refine ENNReal.tsum_le_tsum fun j => mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _
+          refine tsum_le_tsum fun j => mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _
           have h1 := hpm j
           exact (w.pairW_le h1.std.isGen.toIsGenStdPair).trans
             (mul_le_mul_of_nonneg_left (hb j) w.one_add_Λ_pos.le)
@@ -75,7 +80,7 @@ lemma exists_mix (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i)) (w : WPar
       exact (congrArg f (xf_shift P.sf (𝒢.pair (i j)).toStdGraph ξ)).trans (hfp _ _)
     have e3 : ∑' j : J, ENNReal.ofReal (a j) * I (i j) =
         ∑' i₀, (∑' j : {j // i j = i₀}, ENNReal.ofReal (a j)) * I i₀ := by
-      rw [← (Equiv.sigmaFiberEquiv i).tsum_eq, ENNReal.tsum_sigma']
+      rw [← (Equiv.sigmaFiberEquiv i).tsum_eq, tsum_sigma']
       refine tsum_congr fun i₀ => ?_
       rw [← ENNReal.tsum_mul_right]
       refine tsum_congr fun j => ?_
@@ -158,7 +163,7 @@ lemma massOf_start {η : ℝ} (K : Coupling T P η (1 / 2) 𝒢 𝒢') {J : Type
 
 /-- **The starting couples**, on the diagonal of the two families `mix`. -/
 theorem exists_start (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i))
-    (hp' : ∀ i, T.IsPair P (𝒢'.pair i)) {η : ℝ} (hη : 0 ≤ η)
+    (hp' : ∀ i, T.IsPair P (𝒢'.pair i)) {η : ℝ} (_hη : 0 ≤ η)
     (K : Coupling T P η (1 / 2) 𝒢 𝒢') {J : Type} [Countable J] (s : J → K.J)
     {K₀ e C D : ℝ} (hK₀ : 1 ≤ K₀) (he : 0 < e) (hC : 0 ≤ C) (hD : 1 ≤ D)
     (hF : ∀ j, FirstProps P K K₀ e (s j))
@@ -198,8 +203,8 @@ theorem exists_start (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i))
   have hKm : ∀ j, 0 < K₀ * m j := fun j => mul_pos hK0 (hm j)
   obtain ⟨q, hq⟩ : ∃ q : J → J → E2 → ℝ, ∀ a b ξ, q a b ξ =
       if a = b then (K₀ * m a)⁻¹ * K.q (s a) ξ else 0 := ⟨_, fun _ _ _ => rfl⟩
-  have qd : ∀ a ξ, q a a ξ = (K₀ * m a)⁻¹ * K.q (s a) ξ := fun a ξ => by rw [hq, if_pos rfl]
-  have qo : ∀ a b, a ≠ b → ∀ ξ, q a b ξ = 0 := fun a b h ξ => by rw [hq, if_neg h]
+  have qd : ∀ a ξ, q a a ξ = (K₀ * m a)⁻¹ * K.q (s a) ξ := fun a ξ => by rw [hq, ite_eq_left rfl]
+  have qo : ∀ a b, a ≠ b → ∀ ξ, q a b ξ = 0 := fun a b h ξ => by rw [hq, ite_eq_right h]
   have qpos : ∀ a b ξ, 0 < q a b ξ → a = b ∧ 0 < K.q (s a) ξ := fun a b ξ h => by
     by_cases hab : a = b
     · subst hab
@@ -277,25 +282,25 @@ theorem exists_start (hT : T.Adm P) (hp : ∀ i, T.IsPair P (𝒢.pair i))
     fun a b A hA => by
       by_cases hab : a = b
       · subst hab
-        rw [if_pos rfl, mul_comm K₀, ENNReal.ofReal_mul (hc a).le, mul_assoc]
+        rw [ite_eq_left rfl, mul_comm K₀, ENNReal.ofReal_mul (hc a).le, mul_assoc]
         refine mul_le_mul_right ((measure_mono fun ξ hξ => ?_).trans ((hF a).dens A hA)) _
         exact ⟨(qpos _ _ _ hξ.2.1).2, hξ.2.2⟩
-      · rw [if_neg hab]
+      · rw [ite_eq_right hab]
         have : {ξ ∈ (𝒢.pair (K.i (s a))).D | 0 < q a b ξ ∧ K.V (s a) ξ ∈ A} = ∅ :=
           eq_empty_of_forall_notMem fun ξ hξ => hab (qpos _ _ _ hξ.2.1).1
         rw [this, measure_empty, mul_zero]
   have hdens' : ∀ b, ∀ A : Set E2, MeasurableSet A → ∑' a, ENNReal.ofReal (c a) *
       (𝒢.pair (K.i (s a))).chartMeas {ξ ∈ (𝒢.pair (K.i (s a))).D | 0 < q a b ξ ∧ K.V (s a) ξ ∈ A} ≤
         ENNReal.ofReal (K₀ * c b) * (𝒢'.pair (K.i' (s b))).chartMeas A := fun b A hA => by
-    refine (ENNReal.tsum_le_tsum fun a => hdens a b A hA).trans_eq ?_
-    rw [tsum_eq_single b fun a ha => if_neg ha, if_pos rfl]
+    refine (tsum_le_tsum fun a => hdens a b A hA).trans_eq ?_
+    rw [tsum_eq_single b fun a ha => ite_eq_right ha, ite_eq_left rfl]
   have hae : ∀ a, ∀ᵐ ξ ∂(𝒢.pair (K.i (s a))).chartMeas, ξ ∈ (𝒢.pair (K.i (s a))).D := fun a =>
     (hp _).std.isGen.ae_chartMeas
   have hpush : ∀ b, ∀ A : Set E2, MeasurableSet A → ∑' a, ENNReal.ofReal (c a) *
       ∫⁻ ξ in {ξ ∈ (𝒢.pair (K.i (s a))).D | K.V (s a) ξ ∈ A}, ENNReal.ofReal (q a b ξ)
         ∂(𝒢.pair (K.i (s a))).chartMeas ≤
         ENNReal.ofReal (K₀ * c b) * (𝒢'.pair (K.i' (s b))).chartMeas A := fun b A hA => by
-    refine le_trans (ENNReal.tsum_le_tsum fun a => mul_le_mul_right ?_ _) (hdens' b A hA)
+    refine le_trans (tsum_le_tsum fun a => mul_le_mul_right ?_ _) (hdens' b A hA)
     have hms : MeasurableSet {ξ | 0 < q a b ξ} := measurableSet_lt measurable_const (qmeas a b)
     calc _ ≤ ∫⁻ ξ in {ξ ∈ (𝒢.pair (K.i (s a))).D | K.V (s a) ξ ∈ A},
           {ξ | 0 < q a b ξ}.indicator 1 ξ ∂(𝒢.pair (K.i (s a))).chartMeas := by

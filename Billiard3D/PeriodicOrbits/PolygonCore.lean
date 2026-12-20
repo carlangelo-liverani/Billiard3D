@@ -1,8 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Normed.Module.Convex
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic
 
 /-!
 # Paper, App. `app:periodic`. Periodic orbits by convexity: the elementary inequalities
@@ -11,6 +12,8 @@ A closed polygon of minimal length, with vertices in given balls, is compared wi
 billiard that visits the same balls. No stable manifold is used: everything follows from the
 first variation of the length (`ncone_of_min`) and from the convexity of the balls.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Metric
 

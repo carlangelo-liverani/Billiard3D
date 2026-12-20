@@ -1,10 +1,15 @@
-import Billiard3D.Coupling.Coupling
-import Billiard3D.FirstEncounter.TangencyMass
-import Billiard3D.Setting.NearTangency
+module
+
+public import Billiard3D.Coupling.Coupling
+public import Billiard3D.Setting.NearTangency
+public import Billiard3D.Coupling.FlatPairs
+public import Billiard3D.FirstEncounter.TangencyMassCore
 
 /-!
 # The mass lost in one collision: the steps of the proof (Paper `lem:loss`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -97,7 +102,7 @@ lemma epsStar_nonneg {C e H : ℝ} (hC : 0 ≤ C) (he : 0 < e) (hH : 0 ≤ H) :
   have := Real.rpow_pos_of_pos he (1 - P.bet)
   unfold epsStar; positivity
 
-/-- Paper `lem:loss` (a), for numbers: `t` is the cutoff, `x = 𝔮(ξ)`, `d = 𝔡̄`, `ε = ε_*`. -/
+/-- Paper `lem:loss` (the bounds on `𝔮₋`), for numbers: `t` is the cutoff, `x = 𝔮(ξ)`, `d = 𝔡̄`, `ε = ε_*`. -/
 lemma loss_a_aux {d t x ε : ℝ} (hd : 0 ≤ d) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hx : 0 ≤ x) (hε : 0 ≤ ε) :
     0 ≤ Real.exp (-d) * t * max (x - ε) 0 ∧ Real.exp (-d) * t * max (x - ε) 0 ≤ x ∧
       (t = 1 → x - Real.exp (-d) * t * max (x - ε) 0 ≤ d * x + ε) := by
@@ -116,7 +121,7 @@ lemma loss_a_aux {d t x ε : ℝ} (hd : 0 ≤ d) (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
   rw [mul_one]
   linarith
 
-/-- Paper `lem:loss` (b), for numbers. -/
+/-- Paper `lem:loss` (the Hölder constants), for numbers. -/
 lemma loss_b_aux {E s t m n M A B : ℝ} (hE0 : 0 ≤ E) (hE1 : E ≤ 1) (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     (hn0 : 0 ≤ n) (hn : n ≤ M) (h1 : |s - t| ≤ A) (h2 : |m - n| ≤ B) :
     |E * s * m - E * t * n| ≤ B + A * M := by
@@ -184,7 +189,7 @@ def nearK (Ch Cf C : ℝ) : ℝ := (Ch + 2) * (2 + Cf * C)
 lemma nearK_pos {Ch Cf C : ℝ} (h1 : 0 < Ch) (h2 : 0 < Cf) (h3 : 0 < C) : 0 < nearK Ch Cf C := by
   unfold nearK; positivity
 
-/-- The cases (i)-(iii) in the proof of Paper `lem:loss` (c): a point without a good partner is near
+/-- The cases (i)-(iii) in the proof of Paper `lem:loss` (the set where the loss is large): a point without a good partner is near
 the boundary of `ℓ`, or its partner is near the boundary of `ℓ'`, or the point is near `𝔖_{-1}`. -/
 lemma not_good_near (hT : T.Adm P) (h : T.IsPair P ℓ) (h' : T.IsPair P ℓ') {Ch Cf C c e u : ℝ}
     (hCh : 0 < Ch) (hnear : ∀ a c : ℝ, 0 < a → 0 < c → ∀ z ∈ T.Sigma P.sf,
@@ -314,7 +319,7 @@ lemma integrable_chartMeas (h : P.IsGenStdPair ℓ) {f : E2 → ℝ} (hf : Conti
     (withDensity_absolutelyContinuous _ _)) K ?_
   filter_upwards [ae_chartMeas_mem h] with ξ hξ using hK ξ hξ
 
-/-- The estimate of the mass in Paper `lem:loss` (c): `f = 𝔮₋ ≤ d 𝔮 + ε` outside `N₁ ∪ N₂`. The sets do
+/-- The estimate of the mass in Paper `lem:loss` (the set where the loss is large): `f = 𝔮₋ ≤ d 𝔮 + ε` outside `N₁ ∪ N₂`. The sets do
 not need to be measurable. -/
 lemma integral_loss_le (h : P.IsGenStdPair ℓ) {f q : E2 → ℝ} (hf : ContinuousOn f ℓ.D)
     (hq : ContinuousOn q ℓ.D) (hq0 : ∀ ξ ∈ ℓ.D, 0 ≤ q ξ) (hq1 : ∀ ξ ∈ ℓ.D, q ξ ≤ 1)

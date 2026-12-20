@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.Coupling
-import Billiard3D.Coupling.PartnerMap
+module
+
+public import Billiard3D.Coupling.Coupling
+public import Billiard3D.Coupling.PartnerMap
 
 /-!
 # Initial couplings (Paper `def:initial`)
@@ -7,6 +9,8 @@ import Billiard3D.Coupling.PartnerMap
 * `Table.etaV`: the constant `η_v` of Paper `lem:partner-map`.
 * `Table.IsInitialCoupling`: the couples of pairs from which the couplings that we follow in time start.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

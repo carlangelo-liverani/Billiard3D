@@ -1,8 +1,11 @@
-import Mathlib.Analysis.InnerProductSpace.NormDet
-import Mathlib.LinearAlgebra.Transvection.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Billiard3D.StandardPairs.StandardPair
-import Billiard3D.Coupling.CurvatureGap
+module
+
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.LinearAlgebra.Transvection.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Billiard3D.Coupling.CurvatureCore
+public import Billiard3D.StandardPairs.StandardGraph
+public import Mathlib.CategoryTheory.Category.Init
 
 /-!
 # Linear algebra for Paper `lem:jacobian`
@@ -15,6 +18,8 @@ import Billiard3D.Coupling.CurvatureGap
 The determinants of the paper are those of maps between planes of `ℝ³`; here the maps are extended to `ℝ³`
 (they fix the normal of the plane, or map it to the normal of the image), with the same determinant.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set
 

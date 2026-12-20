@@ -1,6 +1,7 @@
-import Mathlib.Topology.Subpath
-import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
-import Billiard3D.StandardPairs.BoundaryConnected
+module
+
+public import Billiard3D.StandardPairs.BoundaryConnected
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 
 /-!
 # Increments of the logarithm, walks on a grid (for Paper `eq:hole-free-ind`)
@@ -16,6 +17,8 @@ winding numbers nor the theorem "no holes implies simply connected".
 * `square_subset`: if `ZeroInc V`, at a corner of a closed walk in which `x₀ + x₁` is maximal, and
   which is visited only once, the square inside the corner is contained in `V`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology Complex
 

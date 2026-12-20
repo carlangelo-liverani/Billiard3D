@@ -1,4 +1,7 @@
-import Billiard3D.WStep.Directions
+module
+
+public import Billiard3D.WStep.Directions
+public import Billiard3D.Steps.CurveWeightBoundary
 
 /-!
 # Directional weights and alignment (Paper `sec:aligned`)
@@ -9,8 +12,10 @@ Setting: `Table.ChartStep` (`Directions.lean`), a chart based at any `ξ₀` wit
 
 * `Table.ChartExt`, `Table.ChartStep.exists_ext`: the extension `F` of `𝓕^u_G` to `S`.
 * `Table.curve_weight_dir`, `Table.curve_weight_dir_star`: Paper `eq:curve-weight`.
-* `Table.aligned_point`: `|⟪n̂, T⁻¹ u_⋄⟫| ≤ C (cos φ + δ)`, proof of Paper `lem:old-boundary` (a).
+* `Table.aligned_point`: `|⟪n̂, T⁻¹ u_⋄⟫| ≤ C (cos φ + δ)`, proof of Paper `lem:old-boundary` (first bound).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal
@@ -266,7 +271,7 @@ lemma ChartStep.norm_preimage_etaHat_le (h : T.ChartStep P ℓ t i z Ds ξ₀ R 
   rw [← hy, norm_reflOp c1.norm_n] at k3
   linarith [ℓ.norm_le_norm_dpos ξ x]
 
-/-- The bound for `T_U⁻¹ v_U` in the proof of Paper `lem:old-boundary` (a), by `eq:crushing` and
+/-- The bound for `T_U⁻¹ v_U` in the proof of Paper `lem:old-boundary` (first bound), by `eq:crushing` and
 `eq:u-const`, written with Paper `eq:dual`. In a step of type N, let `u_⋄ = û(ξ_⋄)`,
 `ξ_⋄ ∈ D_c`, and `v_⋄ = u_⋄^⊥`. For `δ` small, all `ξ ∈ D_c` and all unit vectors `t̂`,
 `|⟪D𝓕^u_G(ξ) t̂, v_⋄⟫| / |det D𝓕^u_G(ξ)| ≤ C (cos φ(ξ) + δ)`, with `C = T.Cal c b K`. -/

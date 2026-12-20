@@ -1,6 +1,8 @@
-import Billiard3D.Steps.Crushing
-import Billiard3D.Steps.ImageExtension
-import Billiard3D.Steps.TangencyCut
+module
+
+public import Billiard3D.Steps.Crushing
+public import Billiard3D.Steps.ImageExtension
+public import Billiard3D.Steps.TangencyCut
 
 /-!
 # The weight of the curves in the boundary (Paper `sec:pieces`, "Extension to the boundary")
@@ -17,6 +19,8 @@ points of `D_*` collide:
 Proof, as in the paper: `S` is the increasing union of the compact sets `K_n = {h ≤ -1/(n+1)}` (`K_n = S` if
 there are no collisions); near `K_n` the map `𝓕^u_G` extends to a `𝒞¹` diffeomorphism.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

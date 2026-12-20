@@ -1,4 +1,9 @@
-import Billiard3D.CLT.Defs
+module
+
+public import Billiard3D.CLT.Defs
+public import Billiard3D.Equidistribution.EquiMix
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal

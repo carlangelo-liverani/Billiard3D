@@ -1,4 +1,6 @@
-import Billiard3D.Coupling.Fronts
+module
+
+public import Billiard3D.Coupling.Fronts
 
 /-!
 # One collision of two partners: the expansions (Paper `lem:one-collision`)
@@ -7,6 +9,8 @@ import Billiard3D.Coupling.Fronts
   order in the difference of the momenta, with an error `O(𝔢²/c³)`.
 * `IsFront.taylor`: the momenta of a front, to first order in the positions.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

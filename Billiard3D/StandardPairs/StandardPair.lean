@@ -1,10 +1,12 @@
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-import Mathlib.MeasureTheory.Measure.Hausdorff
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Topology.ExtendFrom
-import Billiard3D.StandardPairs.StandardGraph
+module
+
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Topology.ExtendFrom
+public import Billiard3D.StandardPairs.StandardGraph
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
 /-!
 # Standard pairs (Paper, Section "Standard pairs and standard families", first two subsections)
@@ -24,6 +26,8 @@ API for `h : P.IsGraph α W`: `h.smallLeaf` (so all the bounds of `lem:C2bound`)
 `h.contDiffAt_of_mem`, `h.hasFDerivAt_pos`, `h.hasFDerivAt_vel`, `h.norm_B_le`, `h.holder_B_le`,
 `h.lipschitzOn_pos`, …
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

@@ -1,5 +1,7 @@
-import Billiard3D.Equidistribution.CosLast
-import Billiard3D.FirstEncounter.FirstCells
+module
+
+public import Billiard3D.Equidistribution.CosLast
+public import Billiard3D.FirstEncounter.FirstCells
 
 /-!
 # Regular balls (Paper `lem:reg-balls`)
@@ -13,6 +15,8 @@ are `c_-` and `c_+ = c_- ∘ 𝓕_♭`, and `Table.SingS` is `𝔖_s = 𝔖_{-1}
 `ℝ³ × ℝ³` carries the distance `max(‖q-q'‖, ‖p-p'‖)` of Mathlib, which is equivalent to the Euclidean
 distance used in the paper; so the statement is that of the paper, with another constant.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace Filter Topology MeasureTheory
 open scoped Classical

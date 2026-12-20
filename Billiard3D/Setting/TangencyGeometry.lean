@@ -1,4 +1,7 @@
-import Billiard3D.Steps.ImageStep
+module
+
+public import Billiard3D.Steps.ImageStep
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 
 /-!
 # Geometry near tangency (Paper `lem:singularity`)
@@ -15,8 +18,10 @@ import Billiard3D.Steps.ImageStep
 * `Table.singularity`: Paper `lem:singularity`.
 
 Constants, depending only on the table and on `b`: the threshold `T.δtg c b` for `δ`, `c.Cς b`
-(the constant of `eq:varsigma-hoelder`) and `T.Cn c b` (the constant of part (b)).
+(the constant of `eq:varsigma-hoelder`) and `T.Cn c b` (the constant of the bound on the normals).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology
 
@@ -31,7 +36,7 @@ def TableConst.Cς (c : TableConst) (b : ℝ) : ℝ :=
   2 * (2 * lipS b⁻¹ c.R₀ + lipS b⁻¹ c.R₀ * c.R₀ + c.R₀ ^ 2 + c.R₀ * (2 * lipS b⁻¹ c.R₀)) +
     2 * b⁻¹ * (c.R₀ + c.R₀ ^ 2)
 
-/-- The constant of Paper `lem:singularity` (b), for the factor `1 + Z`. -/
+/-- The constant of Paper `lem:singularity` (the bound on the normals), for the factor `1 + Z`. -/
 def Table.Cn (T : Table) (c : TableConst) (b : ℝ) : ℝ := 8 * T.rmin⁻¹ * c.Cς b
 
 /-- The threshold for `δ` in Paper `lem:singularity`: `C_g δ ≤ ¾ κ⁻²`. -/
@@ -471,11 +476,11 @@ include hP hℓ hN in
 with the obstacle `(i,z)` of curvature `κ = (radius i)⁻¹`, and let `δ ≤ T.δtg c b`, a positive
 threshold depending only on the table and on `b` (through `C_g`). Then:
 
-(a) on `D` the function `h` is `𝒞¹` and `‖∇h‖ ≥ (2κ)⁻¹`; the tangency set `𝒮₀` and all the level
+on `D` the function `h` is `𝒞¹` and `‖∇h‖ ≥ (2κ)⁻¹`; the tangency set `𝒮₀` and all the level
 sets `𝒮_b` (in particular those with `b < 0`) are `𝒞¹` curves, i.e. one dimensional embedded `𝒞¹`
 submanifolds of the plane (`IsC1Curve`), possibly empty or not connected;
 
-(b) the unit normals `ς̂_G = ∇h/‖∇h‖` satisfy, for all `ξ, ξ' ∈ D`,
+moreover, the unit normals `ς̂_G = ∇h/‖∇h‖` satisfy, for all `ξ, ξ' ∈ D`,
 `‖ς̂_G(ξ) - ς̂_G(ξ')‖ ≤ C (1+Z) ‖q(ξ)-q(ξ')‖^γ ≤ 2 C (1+Z) δ^γ`, with `C = T.Cn c b` depending only
 on the table and on `b`. -/
 theorem singularity (hδ : P.δ ≤ T.δtg P.toTableConst P.b) :

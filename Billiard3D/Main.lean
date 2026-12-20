@@ -1,5 +1,7 @@
-import Billiard3D.CLT.PositiveVariance
-import Billiard3D.PeriodicOrbits.DoubledTable
+module
+
+public import Billiard3D.CLT.PositiveVariance
+public import Billiard3D.PeriodicOrbits.DoubledTable
 
 /-!
 # Billiard3D: the main definitions and theorems
@@ -11,24 +13,27 @@ definitions on which the main results depend and the main theorems of the paper
 
 A reader who wants to check what has been proved only needs to read this file: every result
 below is proved in the rest of the library, and Lean checks that the statements here are the ones
-proved there. The command `#print axioms` at the end shows that the proofs use only the three
+proved there. The statements of the main results from Mathlib only, with the billiard on the torus, are in
+`Challenge.lean`; they are proved in `Solution.lean`. The commands `#print axioms` at the end check that the proofs use only the three
 standard axioms of Lean and Mathlib (`propext`, `Classical.choice`, `Quot.sound`).
 
-Each definition is displayed through an `example` that states it explicitly and is proved by
+Each definition is displayed through an `example` that states it explicitly. Nearly all are proved by
 `rfl` (or `Iff.rfl`): this checks that the displayed formula is exactly the definition used in the
-library.
+library. The others, such as the one of the billiard map, are proved equivalences or identities.
 
 ## Conventions
 
 * `E3` is `ℝ³` with the Euclidean norm. A *state* is a pair `x = (q, p) ∈ ℝ³ × ℝ³`, position and
   velocity. On `ℝ³ × ℝ³` the norm is the maximum of the two Euclidean norms (the default norm of a
   product in Mathlib); this changes only the constants.
-* The torus `𝕋³ = ℝ³/ℤ³` is not introduced: everything lives on the lift `ℝ³`, and a set or a
+* The torus `𝕋³ = ℝ³/ℤ³` is not introduced here (it is in `Challenge.lean`): everything lives on the lift `ℝ³`, and a set or a
   function on the torus is a set or function on the lift that is invariant under the translations
   `tshift v`, `v ∈ ℤ³` (`IsPeriodic`, `HolderOn.periodic`).
 * Labels such as `thm:main` are the LaTeX labels of the paper. In the docstrings of the library,
   `**Paper `label`**` marks the declaration that formalises the statement with that label.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace Matrix
 open scoped ENNReal
@@ -60,10 +65,24 @@ it (states just after a collision, and grazing states). -/
 example (T : Table) : T.M =
     {x | ‖x.2‖ = 1 ∧ ∃ i z, ‖x.1 - T.ctr i z‖ = T.radius i ∧ 0 ≤ ⟪x.2, x.1 - T.ctr i z⟫} := rfl
 
+/-- **Collisions**: the straight line from `x = (q, p)` enters the obstacle `(i, z)` at the time `t > 0`, not
+tangentially. -/
+example (T : Table) (x : E3 × E3) (i : Fin T.k) (z : Fin 3 → ℤ) (t : ℝ) : T.IsCol x i z t ↔
+    0 < t ∧ ‖x.1 + t • x.2 - T.ctr i z‖ = T.radius i ∧ ⟪x.2, x.1 + t • x.2 - T.ctr i z⟫ < 0 := Iff.rfl
+
+/-- The **free flight time** `τ`: the time of the next collision (`0` if there is none). -/
+example (T : Table) (x : E3 × E3) : T.tau1 x = sInf {t | ∃ i z, T.IsCol x i z t} := rfl
+
 /-- The **billiard map** `𝓕`: the state just after the next collision, that is
-`(q₊, p₊) = (q + τ p, p - 2⟪p, n⟫ n)`, where `τ` is the free flight time and `n` the outer normal
-of the obstacle at `q + τ p` (see `Table.post` in `Setting/Flow.lean`). -/
-example (T : Table) : T.F = T.post := rfl
+`(q₊, p₊) = (q + τ p, p - 2⟪p, n⟫ n)`, where `n` is the outer normal of the obstacle at `q₊`. If there is no
+collision, which finite horizon excludes, `𝓕 x = x`. -/
+example (T : Table) (x : E3 × E3) (i : Fin T.k) (z : Fin 3 → ℤ) (h : T.IsCol x i z (T.tau1 x))
+    (q n : E3) (hq : q = x.1 + T.tau1 x • x.2) (hn : n = (T.radius i)⁻¹ • (q - T.ctr i z)) :
+    T.F x = (q, x.2 - (2 * ⟪x.2, n⟫) • n) := by
+  subst hn hq
+  simp [Table.F, Table.post_eq h, Hit.state, Hit.pout, Hit.normal, Hit.point]
+
+example (T : Table) (x : E3 × E3) (h : ¬ ∃ t i z, T.IsCol x i z t) : T.F x = x := T.post_of_not h
 
 /-- The **invariant measure** `μ = c ⟪p, n(q)⟫ dA(q) dω(p)` on `𝓜`, normalised to a probability:
 `outMeasure c r` is `⟪p, n(q)⟫₊ dA(q) dω(p)` on the sphere of centre `c` and radius `r`, and
@@ -158,7 +177,7 @@ theorem equidistribution_of_mixing (T : Table) (P₀ : Params) : ∃ δ₀ > 0, 
 
 /-! ## 4. The Central Limit Theorem and the Lorentz gas (`sec:setting`, `sec:CLT`)
 
-The observables are *dynamically Hölder*: the Hölder condition is required only for couples of
+The observables are *adapted Hölder*: the Hölder condition is required only for couples of
 states just after a (not tangent) collision that have the same next obstacle, in the lift. Borel
 Hölder functions are such, and so are the free flight `τ` and the displacement `ϰ = τ p`, with
 `α = 1/2`, if the horizon is finite (`Table.disp_dyn`).
@@ -205,7 +224,7 @@ example (T : Table) {d : ℕ} (f : E3 × E3 → EuclideanSpace ℝ (Fin d)) : T.
       ∑' k : ℕ, (∫ x, f x i * f (T.F^[k + 1] x) j ∂T.mu +
         ∫ x, f (T.F^[k + 1] x) i * f x j ∂T.mu) := rfl
 
-/-- **Theorem D** (paper, `thm:CLT`): the Central Limit Theorem. Let `f` be dynamically Hölder, with
+/-- **Theorem D** (paper, `thm:CLT`): the Central Limit Theorem. Let `f` be adapted Hölder, with
 zero average. The series of `Σ_f` converges exponentially fast, `Σ_f ≥ 0`, and
 `n^{-1/2} ∑_{k<n} f∘𝓕^k` converges in law to `𝒩(0,Σ_f)`, for every initial law absolutely continuous
 with respect to the invariant measure on the lift; `T.mu` is such. -/
@@ -311,17 +330,39 @@ theorem diffusion_posDef_of_mixing (hmix : ∀ T : Table, T.FiniteHorizon → T.
     (hT : T.FiniteHorizon) : T.diffusion.PosDef :=
   T.diffusion_posDef_of_forall_mixing hmix hT
 
-/-! ## 6. Axioms -/
+/-! ## 6. Axioms
 
-#print axioms main_theorem
-#print axioms decay_of_equidistribution
-#print axioms equidistribution_of_mixing
-#print axioms central_limit_theorem
-#print axioms lorentz_gas
-#print axioms positive_variance
-#print axioms diffusion_positive
-#print axioms periodic_orbits
-#print axioms diffusion_posDef
-#print axioms diffusion_posDef_of_mixing
+`#guard_msgs` checks the output of `#print axioms`: the build fails if a proof uses `sorry` or any axiom
+other than the three standard ones. -/
+
+/-- info: 'Billiard3D.main_theorem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms main_theorem
+
+/-- info: 'Billiard3D.decay_of_equidistribution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms decay_of_equidistribution
+
+/-- info: 'Billiard3D.equidistribution_of_mixing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms equidistribution_of_mixing
+
+/-- info: 'Billiard3D.central_limit_theorem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms central_limit_theorem
+
+/-- info: 'Billiard3D.lorentz_gas' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms lorentz_gas
+
+/-- info: 'Billiard3D.positive_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms positive_variance
+
+/-- info: 'Billiard3D.diffusion_positive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms diffusion_positive
+
+/-- info: 'Billiard3D.periodic_orbits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms periodic_orbits
+
+/-- info: 'Billiard3D.diffusion_posDef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms diffusion_posDef
+
+/-- info: 'Billiard3D.diffusion_posDef_of_mixing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms diffusion_posDef_of_mixing
 
 end Billiard3D

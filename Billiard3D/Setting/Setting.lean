@@ -1,4 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Setting (Paper, §2)
@@ -6,6 +9,8 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 The torus `𝕋³ = ℝ³/ℤ³` is modelled through its `ℤ³`-periodic lift to `ℝ³`: an obstacle `B_j`
 of the paper corresponds to the family of balls `B_j + z`, `z ∈ ℤ³`.
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace
 

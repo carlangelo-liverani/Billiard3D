@@ -1,5 +1,7 @@
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Coupling.JacGap
+module
+
+public import Billiard3D.Coupling.JacGap
+public import Billiard3D.Coupling.FlatPairsCore
 
 /-!
 # The Jacobians of the collisions at two nearby points (for Paper `lem:mismatch`)
@@ -8,6 +10,8 @@ import Billiard3D.Coupling.JacGap
 bound `g` of the gaps of `τ`, `cos φ`, `n`, `p`, `p₊`, and for different flight times after the
 collision.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 
@@ -32,7 +36,7 @@ lemma norm_etaOut_sub_le {n p n' p' : E3} {g : ℝ} (hn : ‖n‖ = 1) (hp : ‖
   have h3 := mul_le_mul h1 g4 (norm_nonneg _) zero_le_one
   linarith
 
-/-- The bound of Paper `lem:two-fronts` (c) for the whole Jacobian `J = J₀ / cos φ`, with `cos φ ≥ c`, which
+/-- The bound of Paper `lem:two-fronts` (the bound on `J₀`) for the whole Jacobian `J = J₀ / cos φ`, with `cos φ ≥ c`, which
 gives the term `g / c`. For `J₀` see `Table.two_fronts`; see also the docstring of the file. -/
 theorem colJac_gap {κ s S Tm m : ℝ} (hκ : 0 < κ) (hs : 0 < s) (hsS : s ≤ S) (hT : 0 ≤ Tm)
     (hm : 0 ≤ m) : ∃ C, 1 ≤ C ∧

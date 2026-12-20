@@ -1,12 +1,17 @@
-import Billiard3D.CLT.PositiveVarianceRev
+module
+
+public import Billiard3D.CLT.PositiveVarianceRev
+public import Billiard3D.CLT.RegularBalls
 
 /-!
 # The test function for the positive variance (proof of Paper `thm:CLT-var`)
 
 * `Table.PosVar.orbit_lip`: `𝓕_♭` is Lipschitz near a nonsingular periodic orbit;
 * `Table.PosVar.tent`: the periodic Lipschitz cut-off around the translates of a point;
-* `Table.PosVar.testFn`: the function `h = ∏_{i≤L} ψ_i ∘ 𝓕_♭^i`, which is dynamically Hölder.
+* `Table.PosVar.testFn`: the function `h = ∏_{i≤L} ψ_i ∘ 𝓕_♭^i`, which is adapted Hölder.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal
@@ -314,7 +319,7 @@ lemma testFn_lip {z : E3 × E3} {c Λ : ℝ} (hΛ : 1 ≤ Λ) (hlip : ∀ i v, �
     · rw [abs_sub_comm, norm_sub_rev]; exact key y hy x hx hy0
   · exact key x hx y hy hx0
 
-/-- `h` is dynamically Hölder. -/
+/-- `h` is adapted Hölder. -/
 theorem testFn_dyn {z : E3 × E3} {q : ℕ} (hz : T.IsPer s q z) : ∃ c > 0, ∀ ε > 0, ε ≤ c →
     ∀ L : ℕ, ∀ α : ℝ, 0 < α → α ≤ 1 → ∃ H, T.DynHolder s α H (testFn T s z ε L) := by
   obtain ⟨c, hc, Λ, hΛ, h⟩ := orbit_lip hT hg h0 hs hz

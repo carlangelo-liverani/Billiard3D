@@ -1,8 +1,10 @@
-import Billiard3D.Steps.CurveCrossing
-import Billiard3D.StandardPairs.Domains
-import Billiard3D.StandardPairs.HoleFree
-import Billiard3D.Steps.ImageExtension
-import Mathlib.Analysis.Convex.Contractible
+module
+
+public import Billiard3D.Steps.CurveCrossing
+public import Billiard3D.StandardPairs.Domains
+public import Billiard3D.StandardPairs.HoleFree
+public import Billiard3D.Steps.ImageExtension
+public import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # The domains of the children (domain side of Paper `cor:children-graphs`)
@@ -21,6 +23,8 @@ and `e = ς̂_G(0)` for a step of type N).
   `K ‖y - x‖ ≤ ‖F(y) - F(x)‖`, `K > 0`, and bounded image.
 * `good_image`: these properties pass to the image under a map as in Paper `lem:domains` (e).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

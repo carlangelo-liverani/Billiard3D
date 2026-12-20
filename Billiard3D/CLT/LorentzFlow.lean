@@ -1,4 +1,7 @@
-import Billiard3D.CLT.Defs
+module
+
+public import Billiard3D.Setting.BilliardMeasure
+public import Mathlib
 
 /-!
 # From the flow to the billiard map (proof of Paper `thm:lorentz`)
@@ -8,6 +11,8 @@ import Billiard3D.CLT.Defs
 * `Table.iterate_fst`, `Table.exists_position`: the position of the particle in terms of the orbit
   of `𝓕`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

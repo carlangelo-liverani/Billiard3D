@@ -1,4 +1,8 @@
-import Billiard3D.StandardPairs.GridWalks
+module
+
+public import Billiard3D.StandardPairs.GridWalks
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
+public import Mathlib.Topology.Subpath
 
 /-!
 # No holes implies simply connected (for Paper `eq:hole-free-ind`)
@@ -12,6 +16,8 @@ on its length and on the sum of the coordinates of its vertices: take a vertex `
 back on the same edge, or it turns and, by `square_subset`, it can be pushed across a square.
 (ii) A closed path is homotopic to a closed walk on a fine grid (`exists_walk_of_path`).
 -/
+
+@[expose] public section
 
 open Set Filter Topology Complex
 

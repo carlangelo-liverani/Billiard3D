@@ -1,5 +1,6 @@
-import Billiard3D.Decay.CapGraph
-import Billiard3D.Decay.ConvexDomain
+module
+
+public import Billiard3D.Decay.CapGraph
 
 /-!
 # Small convex pieces of a sphere (proof of Paper `lem:sources`)
@@ -9,6 +10,8 @@ import Billiard3D.Decay.ConvexDomain
 * `capDom`: the domain of the chart for the directions in a set `Q`; it is open, convex and small if
   `Q` is an intersection of hemispheres `{⟪e,p⟫ > k}`, `k ≥ 0`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

@@ -1,8 +1,12 @@
-import Billiard3D.Coupling.Fronts
+module
+
+public import Billiard3D.Coupling.Fronts
 
 /-!
 # Children whose domain is a disc (used in Paper `lem:one-collision`, `lem:grow`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

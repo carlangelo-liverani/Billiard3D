@@ -1,8 +1,12 @@
-import Billiard3D.Coupling.FlatPairsCore
+module
+
+public import Billiard3D.Coupling.FlatPairsCore
 
 /-!
 # The points of a pair on the section `Σ_♭` (Paper `eq:B-section`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

@@ -1,11 +1,15 @@
-import Billiard3D.FirstEncounter.FirstCells
-import Billiard3D.Coupling.FirstDefs
-import Billiard3D.Coupling.CountsCore
-import Billiard3D.FirstEncounter.TangencyMassCore
+module
+
+public import Billiard3D.FirstEncounter.FirstCells
+public import Billiard3D.Coupling.CountsCore
+public import Billiard3D.FirstEncounter.TangencyMassCore
+public import Billiard3D.Coupling.Coupling
 
 /-!
 # Regular points (proof of Paper `prop:first`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal

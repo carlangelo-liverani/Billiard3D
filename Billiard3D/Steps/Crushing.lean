@@ -1,8 +1,10 @@
-import Billiard3D.Steps.CollisionPoint
-import Billiard3D.Steps.CrushingCore
-import Billiard3D.Steps.CurveImage
-import Billiard3D.Steps.ImageGraph
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
+module
+
+public import Billiard3D.Steps.CollisionPoint
+public import Billiard3D.Steps.CrushingCore
+public import Billiard3D.Steps.CurveImage
+public import Billiard3D.Steps.ImageGraph
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 
 /-!
 # The image of a curve: the crushing law (Paper `sec:crushing`)
@@ -25,6 +27,8 @@ shows `|⟪n̂,v⟫| ≤ (ν |⟪t̂,ς̂⟫| + C cos φ) ‖DF v‖` for all `v
 `δq(t)` along `b̂` gives `|β| (1 + s⟪b̂,Θ₀b̂⟫) ≤ ‖δq(t)‖ + C|α|`. The inverse of `Id + sΘ` is
 not needed.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

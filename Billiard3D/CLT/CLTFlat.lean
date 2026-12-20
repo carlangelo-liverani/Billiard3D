@@ -1,8 +1,12 @@
-import Billiard3D.CLT.Conditioning
-import Billiard3D.CLT.Telescoping
-import Billiard3D.CLT.CLTFlatDensity
+module
+
+public import Billiard3D.CLT.Conditioning
+public import Billiard3D.CLT.Telescoping
+public import Billiard3D.CLT.CLTFlatDensity
 
 /-! # The Central Limit Theorem on `Σ_♭`, for real functions (Paper `thm:CLT`) -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -168,7 +172,7 @@ private lemma DynHolder.nonneg (hT : T.Adm P) {α G : ℝ} {g : E3 × E3 → ℝ
   let ⟨x, hx⟩ := sigma_nonempty hT
   (abs_nonneg _).trans (hg.bdd x hx)
 
-/-- A dynamically Hölder function has a version that is bounded everywhere, not only on `Σ_♭`. -/
+/-- An adapted Hölder function has a version that is bounded everywhere, not only on `Σ_♭`. -/
 private lemma DynHolder.trunc (hT : T.Adm P) {α G : ℝ} {g : E3 × E3 → ℝ}
     (hg : T.DynHolder P.sf α G g) : ∃ g' : E3 × E3 → ℝ, T.DynHolder P.sf α G g' ∧
       (∀ x, |g' x| ≤ G) ∧ ∀ x ∈ T.Sigma P.sf, g' x = g x := by
@@ -282,7 +286,7 @@ private lemma Setup.cov_decay_aux (h : T.Setup P w k₀ C₀ B Nc) {α F β G : 
       _ = (1 + F) * C * θ⁻¹ * θ ^ (n + 1) := by rw [pow_succ]; field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) (by positivity)
 
-/-- Decay of correlations for dynamically Hölder functions. -/
+/-- Decay of correlations for adapted Hölder functions. -/
 theorem Setup.cov_decay (h : T.Setup P w k₀ C₀ B Nc) {α F β G : ℝ} {f g : E3 × E3 → ℝ}
     (hα : P.γ ≤ α) (hα1 : α ≤ 1) (hf : T.DynHolder P.sf α F f) (hβ : 0 < β) (hβ1 : β ≤ 1)
     (hg : T.DynHolder P.sf β G g) (hg0 : ∫ x, g x ∂(T.muFlat P.sf) = 0) :
@@ -299,7 +303,7 @@ theorem Setup.cov_decay (h : T.Setup P w k₀ C₀ B Nc) {α F β G : ℝ} {f g 
 
 /-! ## Continuity of `g · g∘𝓕_♭^l` -/
 
-/-- A dynamically Hölder function is continuous outside of `𝔖_s`. -/
+/-- An adapted Hölder function is continuous outside of `𝔖_s`. -/
 private lemma DynHolder.contAt (hT : T.Adm P) {α G : ℝ} {g : E3 × E3 → ℝ} (hα : 0 < α)
     (hg : T.DynHolder P.sf α G g) {z : E3 × E3} (hz : z ∈ T.Sigma P.sf)
     (hzS : z ∉ T.SingS P.sf) : ContinuousWithinAt g (T.Sigma P.sf) z := by

@@ -1,4 +1,6 @@
-import Billiard3D.Decay.WeightedFamily
+module
+
+public import Billiard3D.Decay.WeightedFamily
 
 /-!
 # One side of the coupled mass (for Paper `lem:scheme`)
@@ -13,6 +15,8 @@ the measure of Paper `def:coupled-mass` is, up to a factor, `Table.lev`, with de
 * `Track.start`: the mass that enters the coupling, if constant multiples of the pairs of a standard
   family have the measure of `𝒜 0`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -71,7 +75,7 @@ def lev (T : Table) (P : Params) (𝒜 : ℕ → Coll) (Q : ∀ k, (𝒜 k).ι �
 def PosLe (T : Table) (P : Params) (K : ℝ) : Prop := ∀ ℓ, T.IsPair P ℓ → ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D,
   ‖ℓ.pos ξ - ℓ.pos ζ‖ ≤ K * ‖T.xf P.sf ℓ.toStdGraph ξ - T.xf P.sf ℓ.toStdGraph ζ‖
 
-lemma wMeas_const_univ (hT : T.Adm P) {𝒢 : Coll} (h𝒢 : P.IsGenFamily 𝒢)
+lemma wMeas_const_univ (hT : T.Adm P) {𝒢 : Coll} (_h𝒢 : P.IsGenFamily 𝒢)
     (hp : ∀ i, T.IsPair P (𝒢.pair i)) (κ : 𝒢.ι → ℝ) : T.wMeas P 𝒢 (fun i _ => κ i) univ =
       ∑' i, ENNReal.ofReal (𝒢.p i) * ENNReal.ofReal (κ i) := by
   rw [wMeas_univ hT hp fun i => continuousOn_const]
@@ -94,12 +98,12 @@ lemma lev_univ (hT : T.Adm P) (hH : 0 ≤ H) (hθ : 0 < θ) {k : ℕ} (hM : 0 �
     T.lev P 𝒜 Q k univ = ENNReal.ofReal (M k + rk k) := by
   have hs := rk_pos k
   rw [lev, wMeas_add hT (h.pairs k) (h.continuousOn hH hθ k) (fun _ => continuousOn_const)
-    (fun i ξ hξ => (h.mem k i ξ hξ).1) fun _ _ _ => hs.le, Measure.add_apply, h.mass k,
+    (fun i ξ hξ => (h.mem k i ξ hξ).1) fun _ _ _ => hs.le, add_apply, h.mass k,
     wMeas_const_univ hT (h.family k) (h.pairs k) fun _ => rk k, ENNReal.tsum_mul_right,
     Coll.sum_p_eq (h.family k), one_mul, ENNReal.ofReal_add hM hs.le]
 
 /-- The image of the measure of the level `k` after `n` collisions. -/
-lemma exists_push (hT : T.Adm P) (hC : 0 ≤ C) (hH : 0 ≤ H) (hθ : 0 < θ) (k n : ℕ) :
+lemma exists_push (hT : T.Adm P) (_hC : 0 ≤ C) (hH : 0 ≤ H) (hθ : 0 < θ) (k n : ℕ) :
     ∃ G : (𝒜 (k + n)).ι → E2 → ℝ,
       Measure.map (T.Fb P.sf)^[n] (T.lev P 𝒜 Q k) = T.wMeas P (𝒜 (k + n)) G ∧
       (∀ i, ∀ ξ ∈ ((𝒜 (k + n)).pair i).D, Q (k + n) i ξ + rk k ≤ G i ξ ∧ G i ξ ≤ C + rk k) ∧
@@ -182,7 +186,7 @@ theorem push {B CR K ε₁ : ℝ} (hT : T.Adm P) (hreg : T.RegularB P w B CR) (h
       rw [← g1, Measure.map_apply_of_aemeasurable
         (hT.iterate_Fb_ae (h.ae_sigma_lev hT k) n).1 MeasurableSet.univ, preimage_univ]
       exact h.lev_univ hT hH0 hθ (hM0 k)
-    rw [hsplit, Measure.add_apply, h.lev_univ hT hH0 hθ (hM0 (k + n)),
+    rw [hsplit, add_apply, h.lev_univ hT hH0 hθ (hM0 (k + n)),
       show M k + rk k = (M (k + n) + rk (k + n)) + m by rw [hm]; ring,
       ENNReal.ofReal_add (by linarith [hM0 (k + n)]) hm0.le] at k1
     exact (ENNReal.add_right_inj ENNReal.ofReal_ne_top).1 k1
@@ -261,7 +265,7 @@ theorem start {B CR K ε₁ : ℝ} (hT : T.Adm P) (hreg : T.RegularB P w B CR) (
   have hS2 : S ≤ 1 / 2 := by
     refine (ENNReal.ofReal_le_ofReal_iff (by norm_num)).1 ?_
     rw [← hκu, wMeas_const_univ hT h𝒟 hp]
-    refine (ENNReal.tsum_le_tsum fun i => mul_le_mul_right (ENNReal.ofReal_le_ofReal (hκ1 i)) _).trans
+    refine (tsum_le_tsum fun i => mul_le_mul_right (ENNReal.ofReal_le_ofReal (hκ1 i)) _).trans
       (le_of_eq ?_)
     rw [ENNReal.tsum_mul_right, Coll.sum_p_eq h𝒟, one_mul]
   obtain ⟨b, hb⟩ : ∃ b, b = p / (S * c * a) := ⟨_, rfl⟩
@@ -317,13 +321,13 @@ theorem start {B CR K ε₁ : ℝ} (hT : T.Adm P) (hreg : T.RegularB P w B CR) (
   have hm₂0 : 0 < m₂ := by linarith
   have u1 : T.wMeas P 𝒟 E₁ univ = ENNReal.ofReal m₁ := by
     have k1 := huniv h𝒟 hp
-    rw [d1, Measure.add_apply, Measure.smul_apply, hκu, smul_eq_mul, ← ENNReal.ofReal_mul hb0.le,
+    rw [d1, add_apply, smul_apply, hκu, smul_eq_mul, ← ENNReal.ofReal_mul hb0.le,
       ← ENNReal.ofReal_one, show (1 : ℝ) = m₁ + b * S by rw [hm₁]; ring,
       ENNReal.ofReal_add hm₁0.le hbS0.le] at k1
     exact (ENNReal.add_left_inj ENNReal.ofReal_ne_top).1 k1
   have u2 : T.wMeas P (𝒜 0) E₂ univ = ENNReal.ofReal m₂ := by
     have k1 := huniv (h.family 0) hp'
-    rw [d2, Measure.add_apply, Measure.smul_apply, h.lev_univ hT hH0 hθ (by linarith [hM.ge 0]),
+    rw [d2, add_apply, smul_apply, h.lev_univ hT hH0 hθ (by linarith [hM.ge 0]),
       ← ha, smul_eq_mul, ← ENNReal.ofReal_mul hc0.le, ← ENNReal.ofReal_one,
       show (1 : ℝ) = m₂ + c * a by rw [hm₂]; ring,
       ENNReal.ofReal_add hm₂0.le (by positivity)] at k1
@@ -359,17 +363,17 @@ theorem start {B CR K ε₁ : ℝ} (hT : T.Adm P) (hreg : T.RegularB P w B CR) (
       t = fun j => cond j (m₁ / (1 - p)) (b * S * m₂ / (1 - p)) := ⟨_, rfl⟩
   obtain ⟨ν, hν⟩ : ∃ ν : Bool → Measure (E3 × E3), ν = fun j => cond j ω₁ ω₂ := ⟨_, rfl⟩
   refine ⟨_, hconv t ν (fun j => ?_) ?_ (fun j _ => ?_), fun f hf hfp => ?_⟩
-  · rw [ht]; cases j <;> dsimp only [cond_true, cond_false] <;> positivity
+  · rw [ht]; cases j <;> dsimp only [Bool.cond_true, Bool.cond_false] <;> positivity
   · have k1 := hasSum_fintype t
     rw [Fintype.sum_bool, ht] at k1
-    dsimp only [cond_true, cond_false] at k1
+    dsimp only [Bool.cond_true, Bool.cond_false] at k1
     rw [← add_div, hsum, div_self h1p.ne'] at k1
     rw [ht]; exact k1
   · rw [hν]; cases j
     · exact w2
     · exact w1
   · rw [lintegral_sum_measure, tsum_fintype, Fintype.sum_bool, ht, hν]
-    dsimp only [cond_true, cond_false]
+    dsimp only [Bool.cond_true, Bool.cond_false]
     obtain ⟨I₁, hI₁⟩ : ∃ I₁, I₁ = ∫⁻ x, f x ∂(T.wMeas P 𝒟 E₁) := ⟨_, rfl⟩
     obtain ⟨I₂, hI₂⟩ : ∃ I₂, I₂ = ∫⁻ x, f x ∂(T.wMeas P (𝒜 0) E₂) := ⟨_, rfl⟩
     obtain ⟨L, hL⟩ : ∃ L, L = ∫⁻ x, f x ∂(T.lev P 𝒜 Q 0) := ⟨_, rfl⟩

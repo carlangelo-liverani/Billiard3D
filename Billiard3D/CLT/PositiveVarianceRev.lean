@@ -1,13 +1,18 @@
-import Billiard3D.CLT.Defs
+module
+
+public import Billiard3D.CLT.Defs
+public import Billiard3D.Equidistribution.CosLast
 
 /-!
 # Time reversal for the positive variance (Paper `eq:CLT-rev`)
 
 * `Table.PosVar.starb_lip`: `z ↦ z^*` is Lipschitz on `Σ_♭`;
 * `Table.PosVar.neg_corr`: the correlations at negative times as correlations at positive times;
-* `Table.PosVar.tilde_dyn`: `f^* ∘ 𝓕_♭` is dynamically Hölder, with half the exponent;
+* `Table.PosVar.tilde_dyn`: `f^* ∘ 𝓕_♭` is adapted Hölder, with half the exponent;
 * `Table.PosVar.isPer_star`, `muFlat_tube_star`: the periodic orbit of `z^*` and its tubes.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal
@@ -281,7 +286,7 @@ lemma sameNext_star {x y : E3 × E3} (hx : x ∈ T.MPos) (hy : y ∈ T.MPos)
   exact ⟨i, v, a2, b2⟩
 
 include hT hg h0 hs in
-/-- `f^* ∘ 𝓕_♭` is dynamically Hölder, with half the exponent of `f`. -/
+/-- `f^* ∘ 𝓕_♭` is adapted Hölder, with half the exponent of `f`. -/
 theorem tilde_dyn {Fτ : ℝ} (hτ : T.DynHolderM (1 / 2) Fτ T.tau1) {α F : ℝ} {f : E3 × E3 → ℝ}
     (hα : 0 < α) (hα1 : α ≤ 1) (hf : T.DynHolder s α F f) :
     ∃ G, T.DynHolder s (α / 2) G fun x => f (T.starb s (T.Fbs s x)) := by

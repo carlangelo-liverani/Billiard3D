@@ -1,4 +1,7 @@
-import Billiard3D.CLT.EquiClass
+module
+
+public import Billiard3D.CLT.Defs
+public import Billiard3D.CLT.RegularBalls
 
 /-!
 # Neighbourhoods of a nonsingular periodic orbit (for Paper `lem:CLT-tube`)
@@ -8,6 +11,8 @@ import Billiard3D.CLT.EquiClass
 * `Table.IsPer.exists_track`: the orbit of a nonsingular periodic point `z`, started one collision
   before `z`, is a track; near `z` the inverse of `𝓕_♭` is continuous.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory Metric RealInnerProductSpace
 open scoped ENNReal

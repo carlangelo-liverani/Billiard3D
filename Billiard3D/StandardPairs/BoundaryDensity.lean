@@ -1,4 +1,6 @@
-import Billiard3D.StandardPairs.FlatBoundary
+module
+
+public import Billiard3D.StandardPairs.FlatBoundary
 
 /-!
 # Density at the boundary of a plane set (Paper `app:density`)
@@ -9,6 +11,8 @@ proved (`ae_hasDensity`) from `ae_flatAt`, without sets of finite perimeter. The
 Paper `app:density` (`ae_not_hasDensity_zero`): if `D` is connected, almost no point of `∂D` is a point
 of density zero, since otherwise four segments that do not meet `D` form a frame that separates it.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal NNReal

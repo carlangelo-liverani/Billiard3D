@@ -1,9 +1,14 @@
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Coupling.GraphFront
+module
+
+public import Billiard3D.Coupling.FlatPairs
+public import Billiard3D.Coupling.GraphFront
+public import Billiard3D.WStep.SideDefs
 
 /-!
 # Existence and uniqueness of the partners (Paper `lem:partner-exists`, `def:partners`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

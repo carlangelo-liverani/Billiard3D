@@ -1,8 +1,13 @@
-import Billiard3D.Persistence.LossCore
+module
+
+public import Billiard3D.Persistence.LossCore
+public import Billiard3D.FirstEncounter.TangencyMass
 
 /-!
 # The mass lost in one collision (Paper `lem:loss`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -32,7 +37,7 @@ section
 variable {T : Table} {P : Params} {ℓ ℓ' : StdPair} {q : E2 → ℝ} {V : E2 → E2} {u : E2 → ℝ}
   {C e h H M : ℝ}
 
-/-- Paper `lem:loss` (a). -/
+/-- Paper `lem:loss` (the bounds on `𝔮₋`). -/
 lemma loss_a (hC : 0 ≤ C) (he : 0 < e) (hh : 0 ≤ h) (hp : T.Part P ℓ ℓ' q V u e h H) :
     ∀ ξ ∈ ℓ.D, 0 ≤ q ξ - T.update P C e h H ℓ ℓ' q V u ξ ∧
       q ξ - T.update P C e h H ℓ ℓ' q V u ξ ≤ q ξ ∧
@@ -48,7 +53,7 @@ lemma loss_a (hC : 0 ≤ C) (he : 0 < e) (hh : 0 ≤ h) (hp : T.Part P ℓ ℓ' 
   unfold Table.update
   exact ⟨by linarith, by linarith, fun hX => k3 (Table.cutoff_eq_one hr hX)⟩
 
-/-- Paper `lem:loss` (b). -/
+/-- Paper `lem:loss` (the Hölder constants). -/
 lemma loss_b (hC : 0 ≤ C) (he : 0 < e) (hh : 0 ≤ h) (hp : T.Part P ℓ ℓ' q V u e h H)
     (hM : ∀ ξ ∈ ℓ.D, q ξ ≤ M) : ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D,
       |T.update P C e h H ℓ ℓ' q V u ξ - T.update P C e h H ℓ ℓ' q V u ζ| ≤
@@ -82,7 +87,7 @@ lemma loss_b (hC : 0 ≤ C) (he : 0 < e) (hh : 0 ≤ h) (hp : T.Part P ℓ ℓ' 
   refine (abs_sub _ _).trans ?_
   linarith
 
-/-- The geometric part of Paper `lem:loss` (c): where the loss is large, `ξ` is in a set that depends
+/-- The geometric part of Paper `lem:loss` (the set where the loss is large): where the loss is large, `ξ` is in a set that depends
 only on `ℓ` and `e`, or its partner is in a set that depends only on `ℓ'` and `e`. In this form the
 estimate can be summed over many couples of pairs. -/
 lemma loss_near (hT : T.Adm P) (hℓ : T.IsPair P ℓ) (hℓ' : T.IsPair P ℓ') {Ch Cf : ℝ}
@@ -186,7 +191,7 @@ lemma loss_near (hT : T.Adm P) (hℓ : T.IsPair P ℓ) (hℓ' : T.IsPair P ℓ')
     rw [hcr] at hdw
     rw [dist_eq_norm (T.xf P.sf ℓ.toStdGraph ξ)]; linarith
 
-/-- Paper `lem:loss` (c). `Cf` is the constant of `flat_chart`, `Ch` that of `near_tangency` and `CT`
+/-- Paper `lem:loss` (the set where the loss is large). `Cf` is the constant of `flat_chart`, `Ch` that of `near_tangency` and `CT`
 that of `tangency_mass`. -/
 lemma loss_c (hT : T.Adm P) (hℓ : T.IsPair P ℓ) (hℓ' : T.IsPair P ℓ') {Ch Cf CT b : ℝ}
     (hCh : 0 < Ch)
@@ -354,8 +359,8 @@ lemma loss_c (hT : T.Adm P) (hℓ : T.IsPair P ℓ) (hℓ' : T.IsPair P ℓ') {C
 end
 
 /-- **Paper `lem:loss`** In the setting of `def:update`, the mass that `ℓ` loses is `q₋ μ^♭_ℓ`, with
-`q₋ = q - q₁∘𝓕_♭`: (a) `0 ≤ q₋ ≤ q`, and `q₋ ≤ 𝔡̄ q + ε_*` at distance at least
-`e^{2β}` from `𝓧`; (b) the Hölder constants of `q₁∘𝓕_♭` and `q₋`; (c) the bound of the lost mass. -/
+`q₋ = q - q₁∘𝓕_♭`: first, `0 ≤ q₋ ≤ q`, and `q₋ ≤ 𝔡̄ q + ε_*` at distance at least
+`e^{2β}` from `𝓧`; then the Hölder constants of `q₁∘𝓕_♭` and `q₋`; finally the bound of the lost mass. -/
 theorem loss (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ C₀, ∃ CL ≥ 1, ∃ δ₀ > 0, ∀ P : Params,
     P.SameBut P₀ → P.δ ≤ δ₀ → T.Adm P → ∀ (ℓ ℓ' : StdPair), T.IsPair P ℓ → T.IsPair P ℓ' →
     ∀ (q : E2 → ℝ) (V : E2 → E2) (u : E2 → ℝ) (e h H M : ℝ), 0 < e → e ≤ 1 → 0 ≤ h →
@@ -405,7 +410,7 @@ theorem loss (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ C₀, ∃ C
     (hsmall P hP (hδ.trans (min_le_right _ _))).distE_le hC he hh hCe hpart hqM hM0 hA
     (fun ξ hξ ζ hζ => (hB ξ hξ ζ hζ).2) hb hclose hpush
 
-/-- The summable form of Paper `lem:loss` (c): the points where the loss is large are in a set `N₁ ℓ`,
+/-- The summable form of Paper `lem:loss` (the set where the loss is large): the points where the loss is large are in a set `N₁ ℓ`,
 or their partners are in a set `N₂ ℓ'`; the two sets depend only on the pair and on `e`, and their
 measures are at most `C_L e^{2β}` times the boundary. -/
 theorem loss_sets (T : Table) (P₀ : Params) {C : ℝ} (hC : 1 ≤ C) : ∃ CL ≥ 1, ∃ δ₀ > 0, ∀ P : Params,

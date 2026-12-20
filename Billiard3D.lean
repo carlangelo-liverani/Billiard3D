@@ -1,234 +1,241 @@
-import Billiard3D.Setting.Setting
-import Billiard3D.Cones.Lagrangian
-import Billiard3D.Cones.LocalCones
-import Billiard3D.Cones.Distances
-import Billiard3D.Cones.SecantCone
-import Billiard3D.Setting.FlowDerivative
-import Billiard3D.Setting.Flow
-import Billiard3D.Cones.LocalToInf
-import Billiard3D.Setting.MildTangency
-import Billiard3D.Cones.SecantBlock
-import Billiard3D.Cones.SecantBlockFlow
-import Billiard3D.StandardPairs.StandardGraph
-import Billiard3D.StandardPairs.StandardPair
-import Billiard3D.Steps.Layers
-import Billiard3D.Setting.Tangency
-import Billiard3D.Coupling.NormalMap
-import Billiard3D.Decay.Contraction
-import Billiard3D.Setting.FlatSection
-import Billiard3D.Setting.Contact
-import Billiard3D.Setting.SingularSets
-import Billiard3D.StandardPairs.TableParams
-import Billiard3D.StandardPairs.TableFamily
-import Billiard3D.Steps.Steps
-import Billiard3D.Steps.History
-import Billiard3D.StandardPairs.CurveArea
-import Billiard3D.StandardPairs.BoundaryConnected
-import Billiard3D.StandardPairs.BoundaryNormal
-import Billiard3D.StandardPairs.BoundaryFunctional
-import Billiard3D.StandardPairs.StandardFamily
-import Billiard3D.Setting.NearTangency
-import Billiard3D.Coupling.CurvatureCore
-import Billiard3D.Coupling.CurvatureGap
-import Billiard3D.Steps.ImageStep
-import Billiard3D.Steps.ImageGraph
-import Billiard3D.Setting.TangencyGeometry
-import Billiard3D.Setting.LineMeasure
-import Billiard3D.Setting.BilliardMeasure
-import Billiard3D.Setting.SingularMeasure
-import Billiard3D.StandardPairs.GridWalks
-import Billiard3D.StandardPairs.GridLoops
-import Billiard3D.StandardPairs.HoleFree
-import Billiard3D.StandardPairs.Tangents
-import Billiard3D.StandardPairs.FlatBoundary
-import Billiard3D.StandardPairs.BoundaryDensity
-import Billiard3D.StandardPairs.Domains
-import Billiard3D.Steps.CollisionPoint
-import Billiard3D.Steps.GraphInvariance
-import Billiard3D.Steps.JacobianCore
-import Billiard3D.Steps.TwoFronts
-import Billiard3D.Steps.DensityInvariance
-import Billiard3D.Steps.CurveCrossing
-import Billiard3D.Steps.TangencyCut
-import Billiard3D.Steps.CrushingCore
-import Billiard3D.Steps.CurveImage
-import Billiard3D.Steps.Crushing
-import Billiard3D.Steps.ImageExtension
-import Billiard3D.Steps.ChildDomains
-import Billiard3D.Steps.ChildrenGraphs
-import Billiard3D.Steps.CurveWeightBoundary
-import Billiard3D.Steps.RefChart
-import Billiard3D.Steps.ChildPair
-import Billiard3D.Steps.CuttingGrid
-import Billiard3D.Steps.CuttingRule
-import Billiard3D.Steps.ChildrenStandardCore
-import Billiard3D.Steps.ChildrenStandard
-import Billiard3D.WStep.DirectionsCore
-import Billiard3D.WStep.Directions
-import Billiard3D.WStep.DirectionsAligned
-import Billiard3D.WStep.DirectionsInverse
-import Billiard3D.WStep.LevelCurves
-import Billiard3D.WStep.GridCuts
-import Billiard3D.WStep.DirectionsRef
-import Billiard3D.WStep.SideDefs
-import Billiard3D.WStep.ChildrenDomains
-import Billiard3D.WStep.ChildWeight
-import Billiard3D.WStep.ChildCuts
-import Billiard3D.WStep.LayerCuts
-import Billiard3D.WStep.CollidingSide
-import Billiard3D.WStep.FreeSide
-import Billiard3D.WStep.WStep
-import Billiard3D.Coupling.Fronts
-import Billiard3D.Coupling.BallChild
-import Billiard3D.Coupling.Beta
-import Billiard3D.Coupling.FlatPairsCore
-import Billiard3D.Coupling.FlatPairs
-import Billiard3D.Coupling.CountsCore
-import Billiard3D.Coupling.Coupling
-import Billiard3D.Coupling.FirstDefs
-import Billiard3D.Coupling.FirstSplit
-import Billiard3D.Coupling.Counts
-import Billiard3D.Coupling.DiscCollisionCore
-import Billiard3D.Coupling.GraphFront
-import Billiard3D.Coupling.OneCollisionCore
-import Billiard3D.Coupling.OneCollision
-import Billiard3D.Coupling.DiscCollisionPartner
-import Billiard3D.Coupling.DiscCollision
-import Billiard3D.FirstEncounter.FirstShift
-import Billiard3D.FirstEncounter.FirstCells
-import Billiard3D.FirstEncounter.TangencyMassCore
-import Billiard3D.FirstEncounter.FirstMass
-import Billiard3D.FirstEncounter.FirstTent
-import Billiard3D.Coupling.Partners
-import Billiard3D.Coupling.GrowOrbit
-import Billiard3D.Coupling.GrowChain
-import Billiard3D.Coupling.GrowNum
-import Billiard3D.Coupling.GrowStep
-import Billiard3D.Coupling.GrowLoop
-import Billiard3D.Coupling.GrowMeet
-import Billiard3D.Coupling.Grow
-import Billiard3D.Coupling.PartnerMap
-import Billiard3D.Coupling.InitialCoupling
-import Billiard3D.FirstEncounter.FirstClose
-import Billiard3D.FirstEncounter.First
-import Billiard3D.Coupling.JacGap
-import Billiard3D.FirstEncounter.TangencyMass
-import Billiard3D.Persistence.LossCore
-import Billiard3D.Persistence.Loss
-import Billiard3D.Persistence.MismatchDet
-import Billiard3D.Persistence.MismatchLocal
-import Billiard3D.Persistence.MismatchTube
-import Billiard3D.Persistence.MismatchGeom
-import Billiard3D.Persistence.MismatchPoints
-import Billiard3D.Persistence.MismatchDensity
-import Billiard3D.Coupling.PairGaps
-import Billiard3D.Persistence.MismatchNext
-import Billiard3D.Persistence.MismatchBack
-import Billiard3D.Persistence.MismatchHat
-import Billiard3D.Persistence.MismatchJac
-import Billiard3D.Persistence.MismatchBounds
-import Billiard3D.Persistence.Mismatch
-import Billiard3D.Persistence.UpdateMeasure
-import Billiard3D.Persistence.UpdateCore
-import Billiard3D.Persistence.UpdatePairs
-import Billiard3D.Persistence.Update
-import Billiard3D.Persistence.UpdateGaps
-import Billiard3D.Decay.DecayCore
-import Billiard3D.Decay.ConvexDomain
-import Billiard3D.Decay.SourceMeasure
-import Billiard3D.Decay.Reweight
-import Billiard3D.Decay.Classes
-import Billiard3D.Decay.Decay
-import Billiard3D.Decay.CapGraph
-import Billiard3D.Decay.SourceCollision
-import Billiard3D.Decay.SourceSplit
-import Billiard3D.Decay.SourcePieces
-import Billiard3D.Decay.SourceFamily
-import Billiard3D.Decay.SourceClasses
-import Billiard3D.Decay.Sources
-import Billiard3D.Coupling.ChildrenDisjoint
-import Billiard3D.Persistence.Couples
-import Billiard3D.Persistence.CouplesStep
-import Billiard3D.Persistence.CouplesHolder
-import Billiard3D.Persistence.CouplesPush
-import Billiard3D.Persistence.CouplesLoss
-import Billiard3D.Persistence.CouplesNext
-import Billiard3D.Persistence.CouplesIter
-import Billiard3D.Persistence.CouplesNumbers
-import Billiard3D.Persistence.CouplesSeq
-import Billiard3D.Persistence.CouplesCos
-import Billiard3D.Persistence.CouplesPartner
-import Billiard3D.Persistence.CouplesDual
-import Billiard3D.Persistence.BackGradient
-import Billiard3D.Persistence.PartnerJac
-import Billiard3D.Persistence.PartnerBack
-import Billiard3D.Persistence.Persistence
-import Billiard3D.Persistence.InitialPersistence
-import Billiard3D.Decay.WeightedFamily
-import Billiard3D.Decay.Tracks
-import Billiard3D.Decay.Scheme
-import Billiard3D.Decay.TwoFamilies
-import Billiard3D.Decay.PairedSeq
-import Billiard3D.Decay.PairedTracks
-import Billiard3D.Decay.FirstCouples
-import Billiard3D.Decay.Enters
-import Billiard3D.Decay.DecayEqui
-import Billiard3D.Equidistribution.AppEPartition
-import Billiard3D.Equidistribution.Average
-import Billiard3D.Equidistribution.BackToPair
-import Billiard3D.Equidistribution.BounceLip
-import Billiard3D.Equidistribution.Clearance
-import Billiard3D.Equidistribution.CosLast
-import Billiard3D.Equidistribution.DiscCollisionDens
-import Billiard3D.Equidistribution.DiscStep
-import Billiard3D.Equidistribution.EquiMix
-import Billiard3D.Equidistribution.FamilyTools
-import Billiard3D.Equidistribution.FollowMass
-import Billiard3D.Equidistribution.GapClose
-import Billiard3D.Equidistribution.GoodMass
-import Billiard3D.Equidistribution.LinkTools
-import Billiard3D.Equidistribution.Mixing
-import Billiard3D.Equidistribution.Motion
-import Billiard3D.Equidistribution.MovedPair
-import Billiard3D.Equidistribution.PeriodicTools
-import Billiard3D.Equidistribution.PieceEqui
-import Billiard3D.Equidistribution.ProofE
-import Billiard3D.Equidistribution.PushBound
-import Billiard3D.Equidistribution.ReadyPieces
-import Billiard3D.Equidistribution.RegularFollow
-import Billiard3D.Equidistribution.RotatedCouples
-import Billiard3D.Equidistribution.RotatedPairs
-import Billiard3D.Equidistribution.SingleCouples
-import Billiard3D.Equidistribution.Smoothing
-import Billiard3D.Equidistribution.Tent
-import Billiard3D.CLT.CLTFlat
-import Billiard3D.CLT.CLTFlatDensity
-import Billiard3D.CLT.CLTMap
-import Billiard3D.CLT.Conditioning
-import Billiard3D.CLT.ConditioningPush
-import Billiard3D.CLT.Defs
-import Billiard3D.CLT.DiscChain
-import Billiard3D.CLT.DiscChainEqui
-import Billiard3D.CLT.DiscChainFirst
-import Billiard3D.CLT.DiscChainLoop
-import Billiard3D.CLT.DiscChainOrbit
-import Billiard3D.CLT.DiscChainSource
-import Billiard3D.CLT.EquiClass
-import Billiard3D.CLT.Lorentz
-import Billiard3D.CLT.LorentzFlow
-import Billiard3D.CLT.LorentzProb
-import Billiard3D.CLT.PositiveVariance
-import Billiard3D.CLT.PositiveVarianceRev
-import Billiard3D.CLT.PositiveVarianceTest
-import Billiard3D.CLT.RegularBalls
-import Billiard3D.CLT.Setup
-import Billiard3D.CLT.SourceStates
-import Billiard3D.CLT.Telescoping
-import Billiard3D.CLT.ThinTube
-import Billiard3D.PeriodicOrbits.PolygonCore
-import Billiard3D.PeriodicOrbits.ClosedPolygon
-import Billiard3D.PeriodicOrbits.GoodPoints
-import Billiard3D.PeriodicOrbits.Recurrence
-import Billiard3D.PeriodicOrbits.PeriodicOrbit
-import Billiard3D.PeriodicOrbits.DoubledTable
-import Billiard3D.Main
+module
+
+public import Billiard3D.Setting.Setting
+public import Billiard3D.Cones.Lagrangian
+public import Billiard3D.Cones.LocalCones
+public import Billiard3D.Cones.Distances
+public import Billiard3D.Cones.SecantCone
+public import Billiard3D.Setting.FlowDerivative
+public import Billiard3D.Setting.Flow
+public import Billiard3D.Cones.LocalToInf
+public import Billiard3D.Setting.MildTangency
+public import Billiard3D.Cones.SecantBlock
+public import Billiard3D.Cones.SecantBlockFlow
+public import Billiard3D.StandardPairs.StandardGraph
+public import Billiard3D.StandardPairs.StandardPair
+public import Billiard3D.Steps.Layers
+public import Billiard3D.Setting.Tangency
+public import Billiard3D.Coupling.NormalMap
+public import Billiard3D.Decay.Contraction
+public import Billiard3D.Setting.FlatSection
+public import Billiard3D.Setting.Contact
+public import Billiard3D.Setting.SingularSets
+public import Billiard3D.StandardPairs.TableParams
+public import Billiard3D.StandardPairs.TableFamily
+public import Billiard3D.Steps.Steps
+public import Billiard3D.Steps.History
+public import Billiard3D.StandardPairs.CurveArea
+public import Billiard3D.StandardPairs.BoundaryConnected
+public import Billiard3D.StandardPairs.BoundaryNormal
+public import Billiard3D.StandardPairs.BoundaryFunctional
+public import Billiard3D.StandardPairs.StandardFamily
+public import Billiard3D.Setting.NearTangency
+public import Billiard3D.Coupling.CurvatureCore
+public import Billiard3D.Coupling.CurvatureGap
+public import Billiard3D.Steps.ImageStep
+public import Billiard3D.Steps.ImageGraph
+public import Billiard3D.Setting.TangencyGeometry
+public import Billiard3D.Setting.LineMeasure
+public import Billiard3D.Setting.BilliardMeasure
+public import Billiard3D.Setting.SingularMeasure
+public import Billiard3D.StandardPairs.GridWalks
+public import Billiard3D.StandardPairs.GridLoops
+public import Billiard3D.StandardPairs.HoleFree
+public import Billiard3D.StandardPairs.Tangents
+public import Billiard3D.StandardPairs.FlatBoundary
+public import Billiard3D.StandardPairs.BoundaryDensity
+public import Billiard3D.StandardPairs.Domains
+public import Billiard3D.Steps.CollisionPoint
+public import Billiard3D.Steps.GraphInvariance
+public import Billiard3D.Steps.JacobianCore
+public import Billiard3D.Steps.TwoFronts
+public import Billiard3D.Steps.DensityInvariance
+public import Billiard3D.Steps.CurveCrossing
+public import Billiard3D.Steps.TangencyCut
+public import Billiard3D.Steps.CrushingCore
+public import Billiard3D.Steps.CurveImage
+public import Billiard3D.Steps.Crushing
+public import Billiard3D.Steps.ImageExtension
+public import Billiard3D.Steps.ChildDomains
+public import Billiard3D.Steps.ChildrenGraphs
+public import Billiard3D.Steps.CurveWeightBoundary
+public import Billiard3D.Steps.RefChart
+public import Billiard3D.Steps.ChildPair
+public import Billiard3D.Steps.CuttingGrid
+public import Billiard3D.Steps.CuttingRule
+public import Billiard3D.Steps.ChildrenStandardCore
+public import Billiard3D.Steps.ChildrenStandard
+public import Billiard3D.WStep.DirectionsCore
+public import Billiard3D.WStep.Directions
+public import Billiard3D.WStep.DirectionsAligned
+public import Billiard3D.WStep.DirectionsInverse
+public import Billiard3D.WStep.LevelCurves
+public import Billiard3D.WStep.GridCuts
+public import Billiard3D.WStep.DirectionsRef
+public import Billiard3D.WStep.SideDefs
+public import Billiard3D.WStep.ChildrenDomains
+public import Billiard3D.WStep.ChildWeight
+public import Billiard3D.WStep.ChildCuts
+public import Billiard3D.WStep.LayerCuts
+public import Billiard3D.WStep.CollidingSide
+public import Billiard3D.WStep.FreeSide
+public import Billiard3D.WStep.WStep
+public import Billiard3D.Coupling.Fronts
+public import Billiard3D.Coupling.BallChild
+public import Billiard3D.Coupling.Beta
+public import Billiard3D.Coupling.FlatPairsCore
+public import Billiard3D.Coupling.FlatPairs
+public import Billiard3D.Coupling.CountsCore
+public import Billiard3D.Coupling.Coupling
+public import Billiard3D.Coupling.FirstDefs
+public import Billiard3D.Coupling.FirstSplit
+public import Billiard3D.Coupling.Counts
+public import Billiard3D.Coupling.DiscCollisionCore
+public import Billiard3D.Coupling.GraphFront
+public import Billiard3D.Coupling.OneCollisionCore
+public import Billiard3D.Coupling.OneCollision
+public import Billiard3D.Coupling.DiscCollisionPartner
+public import Billiard3D.Coupling.DiscCollision
+public import Billiard3D.FirstEncounter.FirstShift
+public import Billiard3D.FirstEncounter.FirstCells
+public import Billiard3D.FirstEncounter.TangencyMassCore
+public import Billiard3D.FirstEncounter.FirstMass
+public import Billiard3D.FirstEncounter.FirstTent
+public import Billiard3D.Coupling.Partners
+public import Billiard3D.Coupling.GrowOrbit
+public import Billiard3D.Coupling.GrowChain
+public import Billiard3D.Coupling.GrowNum
+public import Billiard3D.Coupling.GrowStep
+public import Billiard3D.Coupling.GrowLoop
+public import Billiard3D.Coupling.GrowMeet
+public import Billiard3D.Coupling.Grow
+public import Billiard3D.Coupling.PartnerMap
+public import Billiard3D.Coupling.InitialCoupling
+public import Billiard3D.FirstEncounter.FirstClose
+public import Billiard3D.FirstEncounter.First
+public import Billiard3D.Coupling.JacGap
+public import Billiard3D.FirstEncounter.TangencyMass
+public import Billiard3D.Persistence.LossCore
+public import Billiard3D.Persistence.Loss
+public import Billiard3D.Persistence.MismatchDet
+public import Billiard3D.Persistence.MismatchLocal
+public import Billiard3D.Persistence.MismatchTube
+public import Billiard3D.Persistence.MismatchGeom
+public import Billiard3D.Persistence.MismatchPoints
+public import Billiard3D.Persistence.MismatchDensity
+public import Billiard3D.Coupling.PairGaps
+public import Billiard3D.Persistence.MismatchNext
+public import Billiard3D.Persistence.MismatchBack
+public import Billiard3D.Persistence.MismatchHat
+public import Billiard3D.Persistence.MismatchJac
+public import Billiard3D.Persistence.MismatchBounds
+public import Billiard3D.Persistence.Mismatch
+public import Billiard3D.Persistence.UpdateMeasure
+public import Billiard3D.Persistence.UpdateCore
+public import Billiard3D.Persistence.UpdatePairs
+public import Billiard3D.Persistence.Update
+public import Billiard3D.Persistence.UpdateGaps
+public import Billiard3D.Decay.DecayCore
+public import Billiard3D.Decay.ConvexDomain
+public import Billiard3D.Decay.SourceMeasure
+public import Billiard3D.Decay.Reweight
+public import Billiard3D.Decay.Classes
+public import Billiard3D.Decay.Decay
+public import Billiard3D.Decay.CapGraph
+public import Billiard3D.Decay.SourceCollision
+public import Billiard3D.Decay.SourceSplit
+public import Billiard3D.Decay.SourcePieces
+public import Billiard3D.Decay.SourceFamily
+public import Billiard3D.Decay.SourceClasses
+public import Billiard3D.Decay.Sources
+public import Billiard3D.Coupling.ChildrenDisjoint
+public import Billiard3D.Persistence.Couples
+public import Billiard3D.Persistence.CouplesStep
+public import Billiard3D.Persistence.CouplesHolder
+public import Billiard3D.Persistence.CouplesPush
+public import Billiard3D.Persistence.CouplesLoss
+public import Billiard3D.Persistence.CouplesNext
+public import Billiard3D.Persistence.CouplesIter
+public import Billiard3D.Persistence.CouplesNumbers
+public import Billiard3D.Persistence.CouplesSeq
+public import Billiard3D.Persistence.CouplesCos
+public import Billiard3D.Persistence.CouplesPartner
+public import Billiard3D.Persistence.CouplesDual
+public import Billiard3D.Persistence.BackGradient
+public import Billiard3D.Persistence.PartnerJac
+public import Billiard3D.Persistence.PartnerBack
+public import Billiard3D.Persistence.Persistence
+public import Billiard3D.Persistence.InitialPersistence
+public import Billiard3D.Decay.WeightedFamily
+public import Billiard3D.Decay.Tracks
+public import Billiard3D.Decay.Scheme
+public import Billiard3D.Decay.TwoFamilies
+public import Billiard3D.Decay.PairedSeq
+public import Billiard3D.Decay.PairedTracks
+public import Billiard3D.Decay.FirstCouples
+public import Billiard3D.Decay.Enters
+public import Billiard3D.Decay.DecayEqui
+public import Billiard3D.Equidistribution.AppEPartition
+public import Billiard3D.Equidistribution.Average
+public import Billiard3D.Equidistribution.BackToPair
+public import Billiard3D.Equidistribution.BounceLip
+public import Billiard3D.Equidistribution.Clearance
+public import Billiard3D.Equidistribution.CosLast
+public import Billiard3D.Equidistribution.DiscCollisionDens
+public import Billiard3D.Equidistribution.DiscStep
+public import Billiard3D.Equidistribution.EquiMix
+public import Billiard3D.Equidistribution.FamilyTools
+public import Billiard3D.Equidistribution.FollowMass
+public import Billiard3D.Equidistribution.GapClose
+public import Billiard3D.Equidistribution.GoodMass
+public import Billiard3D.Equidistribution.LinkTools
+public import Billiard3D.Equidistribution.Mixing
+public import Billiard3D.Equidistribution.Motion
+public import Billiard3D.Equidistribution.MovedPair
+public import Billiard3D.Equidistribution.PeriodicTools
+public import Billiard3D.Equidistribution.PieceEqui
+public import Billiard3D.Equidistribution.ProofE
+public import Billiard3D.Equidistribution.PushBound
+public import Billiard3D.Equidistribution.ReadyPieces
+public import Billiard3D.Equidistribution.RegularFollow
+public import Billiard3D.Equidistribution.RotatedCouples
+public import Billiard3D.Equidistribution.RotatedPairs
+public import Billiard3D.Equidistribution.SingleCouples
+public import Billiard3D.Equidistribution.Smoothing
+public import Billiard3D.Equidistribution.Tent
+public import Billiard3D.CLT.CLTFlat
+public import Billiard3D.CLT.CLTFlatDensity
+public import Billiard3D.CLT.CLTMap
+public import Billiard3D.CLT.Conditioning
+public import Billiard3D.CLT.ConditioningPush
+public import Billiard3D.CLT.Defs
+public import Billiard3D.CLT.DiscChain
+public import Billiard3D.CLT.DiscChainEqui
+public import Billiard3D.CLT.DiscChainFirst
+public import Billiard3D.CLT.DiscChainLoop
+public import Billiard3D.CLT.DiscChainOrbit
+public import Billiard3D.CLT.DiscChainSource
+public import Billiard3D.CLT.EquiClass
+public import Billiard3D.CLT.Lorentz
+public import Billiard3D.CLT.LorentzFlow
+public import Billiard3D.CLT.LorentzProb
+public import Billiard3D.CLT.PositiveVariance
+public import Billiard3D.CLT.PositiveVarianceRev
+public import Billiard3D.CLT.PositiveVarianceTest
+public import Billiard3D.CLT.RegularBalls
+public import Billiard3D.CLT.Setup
+public import Billiard3D.CLT.SourceStates
+public import Billiard3D.CLT.Telescoping
+public import Billiard3D.CLT.ThinTube
+public import Billiard3D.PeriodicOrbits.PolygonCore
+public import Billiard3D.PeriodicOrbits.ClosedPolygon
+public import Billiard3D.PeriodicOrbits.GoodPoints
+public import Billiard3D.PeriodicOrbits.Recurrence
+public import Billiard3D.PeriodicOrbits.PeriodicOrbit
+public import Billiard3D.PeriodicOrbits.DoubledTable
+public import Billiard3D.Main
+public import Billiard3D.Statement.Defs
+public import Billiard3D.Statement.Lift
+public import Billiard3D.Statement.Measure
+public import Billiard3D.Statement.Observables
+public import Billiard3D.Statement.Trajectory

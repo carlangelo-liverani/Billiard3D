@@ -1,4 +1,6 @@
-import Billiard3D.Setting.FlatSection
+module
+
+public import Billiard3D.Setting.FlatSection
 
 /-!
 # The contact form along the billiard flow (Paper `eq:contact`)
@@ -20,6 +22,8 @@ maps `V(x) = {⟪δq,p⟫ = 0, ⟪δp,p⟫ = 0}` into `V(Φ_t x)` (`Table.flow_c
 * `Table.flow_contact_aux`: induction on the number of collisions, cutting the orbit at a time
   between the first and the second collision (`Table.flow_add`).
 -/
+
+@[expose] public section
 
 open Metric RealInnerProductSpace Filter Topology
 open scoped Classical

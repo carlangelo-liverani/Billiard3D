@@ -1,7 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Tactic.Module
-import Billiard3D.Cones.LocalCones
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Tactic.Module
+public import Billiard3D.Cones.LocalCones
 
 /-!
 # The differential of the billiard flow (Paper, §3.1–3.2)
@@ -13,6 +15,8 @@ Conventions (as in `LocalCones.lean`): `n` is the unit normal pointing out of th
 `p` the incoming velocity, `⟪p, n⟫ < 0`, `cos φ = -⟪p, n⟫ = ⟪p₊, n⟫`, `p₊ = 𝓡 p`.
 Rank-one operators: `(a ⊗ b) v = ⟪b, v⟫ a`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 
@@ -139,7 +143,7 @@ section GcK
 
 variable {n p : E}
 
-/-- **Paper `eq:GcK`** (identity used for the second equality):
+/-- **Paper `lem:phit_differential` (part 3 of 6)**, used for the second equality of `eq:GcK`:
 `Π(q₊,p) 𝓡 = 𝓡 Π(q₊,p₊)` with `p₊ = 𝓡 p`. -/
 theorem projOp_comp_reflOp (hn : ‖n‖ = 1) :
     projOp n p ∘ₗ reflOp n = reflOp n ∘ₗ projOp n (reflOp n p) := by
@@ -148,21 +152,22 @@ theorem projOp_comp_reflOp (hn : ‖n‖ = 1) :
   rw [projOp_apply, projOp_apply, inner_reflOp_normal hn, inner_reflOp_normal hn, map_sub,
     map_smul, reflOp_reflOp hn, div_neg, neg_div]
 
-/-- **Paper `eq:GcK`** (identity used for the second equality): `(Id - n⊗n) 𝓡 = Id - n⊗n`. -/
+/-- **Paper `lem:phit_differential` (part 4 of 6)**, used for the second equality of `eq:GcK`:
+`(Id - n⊗n) 𝓡 = Id - n⊗n`. -/
 theorem perpOp_comp_reflOp (hn : ‖n‖ = 1) : perpOp n ∘ₗ reflOp n = perpOp n := by
   ext v
   simp only [LinearMap.comp_apply, perpOp_apply, reflOp_apply, inner_sub_right,
     real_inner_smul_right, inner_self_one hn, real_inner_comm n v]
   module
 
-/-- **Paper `eq:GcK`** (identity used for the second equality):
+/-- **Paper `lem:phit_differential` (part 5 of 6)**, used for the second equality of `eq:GcK`:
 `(Id - n⊗n) Π(q₊,p₊) = Π(q₊,p₊)`. -/
 theorem perpOp_comp_projOp {u : E} (hun : ⟪u, n⟫ ≠ 0) : perpOp n ∘ₗ projOp n u = projOp n u := by
   ext v
   simp only [LinearMap.comp_apply, perpOp_apply]
   rw [real_inner_comm, inner_projOp_normal hun, zero_smul, sub_zero]
 
-/-- **Paper `eq:PiPi`** (first form; also in `eq:GcK`), for a unit vector `u = p₊`:
+/-- First form of the last identity of Paper `lem:phit_differential`, for a unit vector `u = p₊`:
 `Π* Π = Id - (u⊗n + n⊗u)/c + n⊗n/c²`, `c = ⟪u, n⟫`. -/
 theorem projAdjOp_projOp_apply {u : E} (hu : ‖u‖ = 1) (v : E) :
     projAdjOp n u (projOp n u v) =
@@ -171,7 +176,7 @@ theorem projAdjOp_projOp_apply {u : E} (hu : ‖u‖ = 1) (v : E) :
     inner_self_one hu, real_inner_comm n v, real_inner_comm u v]
   match_scalars <;> ring
 
-/-- **Paper `eq:PiPi`** (= third line of `eq:GcK`). If `n = -s η̂₊ + c u` with `c = ⟪u, n⟫`,
+/-- **Paper `lem:phit_differential` (part 6 of 6)**, used for the third line of `eq:GcK`. If `n = -s η̂₊ + c u` with `c = ⟪u, n⟫`,
 `‖u‖ = 1` (`u = p₊`, `c = cos φ`, `s = sin φ`), then
 `Π* Π = Id - u⊗u + (s/c)² η̂₊⊗η̂₊`. -/
 theorem projAdjOp_projOp_eq {u e : E} {s c : ℝ} (hu : ‖u‖ = 1) (hc : c ≠ 0) (huc : ⟪u, n⟫ = c)
@@ -205,7 +210,7 @@ theorem Kop_eq (hn : ‖n‖ = 1) (hpn : ⟪p, n⟫ ≠ 0) (κ : ℝ) (B : E →
       perpOp_comp_projOp hpn']
   rw [Kop, h]
 
-/-- **Paper `eq:GcK`** (third equality), with `n = -sin φ η̂₊ + cos φ p₊` (`eq:n-coord`):
+/-- **Paper `eq:GcK`** (third equality), with `n = -sin φ η̂₊ + cos φ p₊` (`n_coord`):
 `𝐊(B̃) = 𝓡 B̃ 𝓡 + 2κ cos φ [Id - p₊⊗p₊ + tan²φ η̂₊⊗η̂₊]`. -/
 theorem Kop_eq' (hn : ‖n‖ = 1) (hp : ‖p‖ = 1) (hpn : ⟪p, n⟫ ≠ 0) {e : E} {s : ℝ}
     (hne : n = -(s • e) + (-⟪p, n⟫) • reflOp n p) (κ : ℝ) (B : E →ₗ[ℝ] E) (v : E) :
@@ -299,7 +304,7 @@ theorem dPhiOne_contact (hn : ‖n‖ = 1) (hpn : ⟪p, n⟫ ≠ 0) (κ τ t : �
     inner_add_left, real_inner_smul_left, h1, h2]
   ring
 
-/-- **Paper `eq:n-coord`** `n = -sin φ η̂₊ + cos φ p₊`, where `η̂₊ = 𝓡 η̂` and
+/-- **Paper `lem:phit_differential` (part 2 of 6)** `n = -sin φ η̂₊ + cos φ p₊`, where `η̂₊ = 𝓡 η̂` and
 `n = sin φ η̂ - cos φ p` (i.e. `η = n - ⟪n,p⟫p = sin φ η̂`, see `eq:eta-piu`). -/
 lemma n_coord (hn : ‖n‖ = 1) {e : E} {s c : ℝ} (hne : n = s • e - c • p) :
     n = -(s • reflOp n e) + c • reflOp n p := by
@@ -309,7 +314,7 @@ lemma n_coord (hn : ‖n‖ = 1) {e : E} {s c : ℝ} (hne : n = s • e - c • 
     _ = -(s • reflOp n e - c • reflOp n p) := by rw [h]
     _ = _ := by abel
 
-/-- **Paper `eq:eta-piu`** In the setting of `n_coord`, `η₊ = n - ⟪n,p₊⟫p₊ = -sin φ η̂₊`, and
+/-- **Paper `eq:eta-piu`**, **Paper `lem:phit_differential` (part 1 of 6)** In the setting of `n_coord`, `η₊ = n - ⟪n,p₊⟫p₊ = -sin φ η̂₊`, and
 `η̂₊ = 𝓡 η̂` is a unit vector orthogonal to `p₊`; moreover `sin²φ + cos²φ = 1`. -/
 lemma eta_plus (hn : ‖n‖ = 1) (hp : ‖p‖ = 1) {e : E} {s : ℝ} (he : ‖e‖ = 1)
     (hep : ⟪e, p⟫ = 0) (hne : n = s • e - (-⟪p, n⟫) • p) :
@@ -340,7 +345,8 @@ lemma exists_etaHat (hp : ‖p‖ = 1) (h0 : n + (-⟪p, n⟫) • p ≠ 0) :
     ring
   · rw [smul_smul, mul_inv_cancel₀ hs.ne', one_smul]; abel
 
-/-- **Paper `lem:phit_differential`** (adapted coordinates). Let `n = sin φ η̂ - cos φ p` with
+/-- The differential in the adapted coordinates: the anisotropy described after Paper
+`lem:phit_differential`, as a consequence of `lem:aa`. Let `n = sin φ η̂ - cos φ p` with
 `η̂` a unit vector orthogonal to `p` (if `φ = 0`, `η̂` is any such vector), `cos φ = -⟪p,n⟫ > 0`,
 `η̂₊ = 𝓡 η̂`, `p₊ = 𝓡 p`. If `δq = a η̂ + b`, `δp = α η̂ + β` with `b, β ⊥ n, p`, then the
 differential `dPhiOne` of `lem:aa` gives `δq(t) = a₊ η̂₊ + b₊`, `δp(t) = α₊ η̂₊ + β₊` with the
@@ -363,7 +369,7 @@ theorem phit_differential (hn : ‖n‖ = 1) (hp : ‖p‖ = 1) (hpn : ⟪p, n�
   have hnc : n = -(s • e') + c • p' := n_coord hn hne
   have hp' : ‖p'‖ = 1 := by rw [norm_reflOp hn, hp]
   have hp'n : ⟪p', n⟫ = c := by rw [inner_reflOp_normal hn]
-  -- `Π₊* Π₊ (x η̂₊ + y) = x / cos²φ η̂₊ + y` for `y ⊥ n, p₊` (from `eq:PiPi`)
+  -- `Π₊* Π₊ (x η̂₊ + y) = x / cos²φ η̂₊ + y` for `y ⊥ n, p₊` (from `projAdjOp_projOp_eq`)
   have hA : ∀ (x : ℝ) (y : E), ⟪y, n⟫ = 0 → ⟪y, p'⟫ = 0 →
       projAdjOp n p' (projOp n p' (x • e' + y)) = (x / c ^ 2) • e' + y := by
     intro x y hyn hyp
@@ -497,11 +503,12 @@ allowed. -/
 def colDisc (c : E) (r : ℝ) (y : E × E) : ℝ :=
   ⟪y.1 - c, y.2⟫ ^ 2 - ‖y.2‖ ^ 2 * (‖y.1 - c‖ ^ 2 - r ^ 2)
 
-/-- **Paper `eq:q-one`** The collision time `τ(q,p)` with the sphere `S(c,r)`. -/
+/-- The collision time `τ(q,p)` with the sphere `S(c,r)`, as the smaller root of the equation in the proof
+of Paper `lem:collder-lemma`. -/
 def colTime (c : E) (r : ℝ) (y : E × E) : ℝ :=
   (-⟪y.1 - c, y.2⟫ - √(colDisc c r y)) / ‖y.2‖ ^ 2
 
-/-- **Paper `eq:q-one`** The collision point `q₋ = q₊ = q + τ(q,p) p`. -/
+/-- The collision point `q₋ = q₊ = q + τ(q,p) p`. -/
 def colPoint (c : E) (r : ℝ) (y : E × E) : E := y.1 + colTime c r y • y.2
 
 /-- The outer normal `n(q₋) = (q₋ - c)/r` at the collision point. -/
@@ -615,7 +622,7 @@ lemma colDisc_pos (hr : 0 < r) (hin : ⟪x.2, h.normal⟫ < 0) :
   rw [h0, inner_zero_left] at hin
   exact lt_irrefl _ hin
 
-/-- **Paper `eq:q-one`** The collision time of a `Hit` is the explicit `colTime` (the incoming
+/-- The collision time of a `Hit` is the explicit `colTime` (the incoming
 condition selects the smaller root). -/
 lemma τ_eq_colTime (hr : 0 < r) (hp : x.2 ≠ 0) : h.τ = colTime c r x := by
   have hP : 0 < ‖x.2‖ ^ 2 := by positivity
@@ -671,7 +678,7 @@ private lemma hasFDerivAt_colPoint (hr : 0 < r) (hin : ⟪x.2, h.normal⟫ < 0) 
   rw [h.fderiv_colTime_apply hr hin, ← h.τ_eq_colTime hr hp, neg_div, neg_smul, sub_eq_add_neg,
     add_assoc]
 
-/-- **Paper `eq:collder`** (first line) `δq₊ = δq₋ = Π(q₊,p)(δq + τ δp)`, as the derivative of the
+/-- **Paper `lem:collder-lemma` (part 1 of 2)**, first line of **Paper `eq:collder`**: `δq₊ = δq₋ = Π(q₊,p)(δq + τ δp)`, as the derivative of the
 collision point `q₋(q,p) = q + τ(q,p) p` (non-tangent collision with a sphere). -/
 theorem fderiv_colPoint (hr : 0 < r) (hin : ⟪x.2, h.normal⟫ < 0) :
     DifferentiableAt ℝ (colPoint c r) x ∧ ∀ δ : E × E,
@@ -716,7 +723,7 @@ private lemma hasFDerivAt_colVel (hr : 0 < r) (hin : ⟪x.2, h.normal⟫ < 0) :
     field_simp
     linear_combination (-2 * ⟪x.2, d⟫ - 2 * r * ⟪δ.2, h.normal⟫) * hrr
 
-/-- **Paper `eq:collder`** (second line) `δp₊ = δp - 2⟪δp,n⟫n - 2⟪p,n⟫ Π(q₊,p₊)* 𝓚(q₊) δq₋`,
+/-- **Paper `lem:collder-lemma` (part 2 of 2)**, second line of **Paper `eq:collder`**: `δp₊ = δp - 2⟪δp,n⟫n - 2⟪p,n⟫ Π(q₊,p₊)* 𝓚(q₊) δq₋`,
 with `𝓚 = r⁻¹(Id - n⊗n)`, as the derivative of the outgoing velocity `p₊(q,p)`. -/
 theorem fderiv_colVel (hr : 0 < r) (hin : ⟪x.2, h.normal⟫ < 0) :
     DifferentiableAt ℝ (colVel c r) x ∧ ∀ δ : E × E,

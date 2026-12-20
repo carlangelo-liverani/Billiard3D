@@ -1,5 +1,8 @@
-import Billiard3D.Steps.GraphInvariance
-import Billiard3D.Setting.TangencyGeometry
+module
+
+public import Billiard3D.Setting.TangencyGeometry
+public import Billiard3D.Steps.CollisionPoint
+public import Billiard3D.Steps.ImageGraph
 
 /-!
 # The reference chart (Paper `sec:tang_boundary`, first paragraph)
@@ -17,6 +20,8 @@ to `D_c`, to `D_f` or to `{h = 0}`, whatever `D_*` is. Here the base point `Î¾â‚
 
 The proofs are those of `ImageGraph.lean`: the base point enters only through `RefStep.near`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal

@@ -1,9 +1,12 @@
-import Billiard3D.Persistence.CouplesPush
-import Billiard3D.Persistence.Loss
+module
+
+public import Billiard3D.Persistence.CouplesPush
 
 /-!
 # The couples after one collision: the mass that is lost (for Paper `prop:persistence`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -141,8 +144,8 @@ theorem mass_le_hat (h𝒢 : P.IsGenFamily 𝒢) (hM' : 0 ≤ M') {N₁ N₂ : S
           ENNReal.ofReal (S.K.q i j ξ) ∂(𝒢.pair i).chartMeas) := fun i => by
     have hp := S.gen.pairs i
     have hprob := hp.std.isGen.chartMeas_univ
-    refine (ENNReal.tsum_le_tsum fun j => S.lintegral_q_le i j (hN i j)).trans ?_
-    rw [ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_add,
+    refine (tsum_le_tsum fun j => S.lintegral_q_le i j (hN i j)).trans ?_
+    rw [tsum_add, tsum_add, tsum_add, tsum_add,
       ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
     refine add_le_add (add_le_add le_rfl ?_) (add_le_add ?_ le_rfl)
     · refine mul_le_of_le_one_right' ?_
@@ -167,12 +170,12 @@ theorem mass_le_hat (h𝒢 : P.IsGenFamily 𝒢) (hM' : 0 ≤ M') {N₁ N₂ : S
       ∑' j, ∫⁻ ξ in {ξ ∈ (𝒢.pair i).D | S.K.V i j ξ ∈ N₂ (𝒢'.pair j)},
         ENNReal.ofReal (S.K.q i j ξ) ∂(𝒢.pair i).chartMeas ≤ ENNReal.ofReal M' * massIn 𝒢' N₂ := by
     simp_rw [← ENNReal.tsum_mul_left]
-    rw [ENNReal.tsum_comm, massIn, ← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun j => (S.K.push j _ (hN₂ j)).trans (le_of_eq ?_)
+    rw [tsum_comm, massIn, ← ENNReal.tsum_mul_left]
+    refine tsum_le_tsum fun j => (S.K.push j _ (hN₂ j)).trans (le_of_eq ?_)
     rw [ENNReal.ofReal_mul hM', mul_assoc]
-  refine (ENNReal.tsum_le_tsum fun i => mul_le_mul_right (key i) _).trans ?_
+  refine (tsum_le_tsum fun i => mul_le_mul_right (key i) _).trans ?_
   simp_rw [mul_add]
-  rw [ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_add]
+  rw [tsum_add, tsum_add, tsum_add, tsum_add]
   refine add_le_add (add_le_add (add_le_add le_rfl (le_of_eq ?_)) (le_of_eq ?_))
     (add_le_add (le_of_eq ?_) hpsh)
   · rw [massOf, ← ENNReal.tsum_mul_left]
@@ -196,7 +199,7 @@ lemma chartMeas_compl_cover (j : 𝒢'.ι) : (𝒢'.pair j).chartMeas (S.cover j
   rw [lintegral_indicator_one (S.measurableSet_cover j).compl] at k
   have h0 : ∑' U' : {U' // S.π' U' = j}, ENNReal.ofReal (𝒢₁'.p U') *
       ∫⁻ ζ, (S.cover j)ᶜ.indicator 1 (S.Y' U' ζ) ∂(𝒢₁'.pair U').chartMeas = 0 := by
-    refine ENNReal.tsum_eq_zero.2 fun U' => ?_
+    refine tsum_eq_zero_iff.2 fun U' => ?_
     have : ∫⁻ ζ, (S.cover j)ᶜ.indicator 1 (S.Y' U' ζ) ∂(𝒢₁'.pair U').chartMeas = 0 := by
       rw [← lintegral_zero (μ := (𝒢₁'.pair U').chartMeas)]
       refine lintegral_congr_ae ?_
@@ -255,23 +258,23 @@ lemma massOf_hat_le : massOf 𝒢 𝒢' (S.K.hat C) ≤
           ∫⁻ ξ, ENNReal.ofReal (S.K.hat C i j ξ) ∂(𝒢.pair i).chartMeas := by
         unfold massOf
         simp_rw [← ENNReal.tsum_mul_left]
-        exact ENNReal.tsum_comm
+        exact tsum_comm
     _ ≤ ∑' j, ∑' i, ENNReal.ofReal (𝒢.p i) *
           ∫⁻ ξ, S.toFun i j (S.cover j) ξ ∂(𝒢.pair i).chartMeas := by
-        refine ENNReal.tsum_le_tsum fun j => ?_
-        refine (ENNReal.tsum_le_tsum fun i => mul_le_mul_right (h1 i j) _).trans ?_
+        refine tsum_le_tsum fun j => ?_
+        refine (tsum_le_tsum fun i => mul_le_mul_right (h1 i j) _).trans ?_
         simp_rw [mul_add]
-        rw [ENNReal.tsum_add, h2 j, add_zero]
+        rw [tsum_add, h2 j, add_zero]
     _ = ∑' U, ENNReal.ofReal (𝒢₁.p U) * ∑' j,
           ∫⁻ w, S.toFun (S.π U) j (S.cover j) (S.Y U w) ∂(𝒢₁.pair U).chartMeas := by
         simp_rw [← ENNReal.tsum_mul_left]
-        refine Eq.trans ?_ ENNReal.tsum_comm
+        refine Eq.trans ?_ tsum_comm
         exact tsum_congr fun j => (S.gen.tsum_lintegral S.adm fun i =>
           S.measurable_toFun i j (S.measurableSet_cover j)).symm
     _ ≤ _ := by
-        refine ENNReal.tsum_le_tsum fun U => mul_le_mul_right ?_ _
-        rw [← (Equiv.sigmaFiberEquiv S.π').tsum_eq, ENNReal.tsum_sigma']
-        refine ENNReal.tsum_le_tsum fun j => ?_
+        refine tsum_le_tsum fun U => mul_le_mul_right ?_ _
+        rw [← (Equiv.sigmaFiberEquiv S.π').tsum_eq, tsum_sigma']
+        refine tsum_le_tsum fun j => ?_
         rw [← lintegral_tsum fun U' => (S.measurable_F U _).aemeasurable]
         refine lintegral_mono_ae ?_
         filter_upwards [(S.gen.pairs₁ U).std.isGen.ae_chartMeas] with w hw
@@ -279,7 +282,7 @@ lemma massOf_hat_le : massOf 𝒢 𝒢' (S.K.hat C) ≤
         · have hm' := hm
           obtain ⟨⟨-, h0⟩, hc⟩ := hm'
           obtain ⟨⟨U', rfl⟩, w', hw', he⟩ := mem_iUnion.1 hc
-          refine le_trans (le_of_eq ?_) (ENNReal.le_tsum ⟨U', rfl⟩)
+          refine le_trans (le_of_eq ?_) (le_tsum _ ⟨U', rfl⟩)
           have hin : w ∈ S.Into U U' (𝒢₁'.pair U').D := ⟨hw, h0, w', hw', hw', he⟩
           unfold toFun
           rw [indicator_of_mem hm]
@@ -336,24 +339,24 @@ theorem hat_le_mass {r : ℝ} (hr : 0 < r) (hM' : 0 ≤ M') : massOf 𝒢 𝒢' 
       exact le_add_self.trans le_add_self
     · have : S.q r U U' w = S.f U U' w := by
         have e1 : S.q r U U' w = (𝒢₁.pair U).edge r w *
-          (𝒢₁'.pair U').edge r (S.V U U' w) * S.f U U' w := if_pos hg
+          (𝒢₁'.pair U').edge r (S.V U U' w) * S.f U U' w := ite_eq_left hg
         rw [e1, StdPair.edge_eq_one hr hw c1, StdPair.edge_eq_one hr hg.rel.1 c2, one_mul, one_mul]
       rw [this, hF]
       exact le_self_add
-  refine (ENNReal.tsum_le_tsum fun U => mul_le_mul_right (ENNReal.tsum_le_tsum (h1 U)) _).trans ?_
-  simp_rw [ENNReal.tsum_add, mul_add]
-  rw [ENNReal.tsum_add, ENNReal.tsum_add]
+  refine (tsum_le_tsum fun U => mul_le_mul_right (tsum_le_tsum (h1 U)) _).trans ?_
+  simp_rw [tsum_add, mul_add]
+  rw [tsum_add, tsum_add]
   refine add_le_add le_rfl (add_le_add ?_ ?_)
   · rw [massIn, ← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun U => ?_
+    refine tsum_le_tsum fun U => ?_
     rw [mul_left_comm]
     refine mul_le_mul_right ?_ _
     rw [← lintegral_tsum fun U' => (S.measurable_F U U').aemeasurable, ← setLIntegral_const]
     refine lintegral_mono_ae (ae_restrict_of_ae ?_)
     filter_upwards [(S.gen.pairs₁ U).std.isGen.ae_chartMeas] with w hw using hFM U w hw
   · simp_rw [← ENNReal.tsum_mul_left]
-    rw [ENNReal.tsum_comm, massIn, ← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun U' =>
+    rw [tsum_comm, massIn, ← ENNReal.tsum_mul_left]
+    refine tsum_le_tsum fun U' =>
       (S.tsum_into_le hM' U' (hLD U') (hL U')).trans (le_of_eq ?_)
     rw [ENNReal.ofReal_mul hM', mul_assoc]
 

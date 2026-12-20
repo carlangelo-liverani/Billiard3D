@@ -1,7 +1,10 @@
-import Billiard3D.WStep.SideDefs
+module
+
+public import Billiard3D.WStep.SideDefs
+public import Billiard3D.Steps.CurveWeightBoundary
 
 /-!
-# The domains of the children in `D_*` (Paper `sec:pieces`, `lem:child-weight` (b))
+# The domains of the children in `D_*` (Paper `sec:pieces`, `lem:child-weight` (the disjoint pieces))
 
 The children of one side `D_*` of a step correspond to the sets `V_U = Υ(U) ⊂ D_*`, `U` a connected
 component of a piece of the cutting rule.
@@ -12,6 +15,8 @@ component of a piece of the cutting rule.
   `ℋ¹`-null sets (Paper `lem:domains` (c)).
 * `Table.SideStep.image_cuts`: the image of `D_* ∖ ⋃ V_U` is the union `J_* ∖ ⋃ 𝒮` of the cuts.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

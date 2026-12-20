@@ -1,5 +1,7 @@
-import Billiard3D.StandardPairs.BoundaryDensity
-import Mathlib.Topology.Connected.LocallyConnected
+module
+
+public import Billiard3D.StandardPairs.BoundaryDensity
+public import Mathlib.Topology.Connected.LocallyConnected
 
 /-!
 # The grids of Paper `sec:tang_boundary`: planar part
@@ -12,6 +14,8 @@ import Mathlib.Topology.Connected.LocallyConnected
   to a Lebesgue null set. `isCutting_straight`, `isCutting_tang`.
 * `components 𝒮`: the connected components of the sets of `𝒮`; `IsCutting.components`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 

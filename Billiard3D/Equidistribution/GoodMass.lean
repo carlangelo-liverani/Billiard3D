@@ -1,11 +1,15 @@
-import Billiard3D.Equidistribution.FamilyTools
-import Billiard3D.Equidistribution.ReadyPieces
-import Billiard3D.Persistence.CouplesSeq
-import Billiard3D.FirstEncounter.TangencyMass
+module
+
+public import Billiard3D.Equidistribution.FamilyTools
+public import Billiard3D.Equidistribution.ReadyPieces
+public import Billiard3D.Persistence.CouplesSeq
+public import Billiard3D.FirstEncounter.TangencyMass
 
 /-!
 # The mass of the regular points (Paper `sec:proof-E`, "The pieces", `eq:good-mass`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -250,7 +254,7 @@ theorem good_mass (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params, P
       refine h𝒢.W_le.trans (ENNReal.ofReal_le_ofReal ?_)
       rw [hW]
       have : 0 ≤ C₀ * P.δ⁻¹ := by positivity
-      first | linarith | nlinarith
+      linarith
     refine (mul_le_mul_right kW _).trans ?_
     rw [← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_

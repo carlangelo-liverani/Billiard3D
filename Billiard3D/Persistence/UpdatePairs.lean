@@ -1,9 +1,14 @@
-import Billiard3D.Coupling.Coupling
-import Billiard3D.Persistence.UpdateCore
+module
+
+public import Billiard3D.Coupling.Coupling
+public import Billiard3D.Persistence.UpdateCore
+public import Billiard3D.Coupling.PartnerMap
 
 /-!
 # Uniqueness of the partner after a collision, and injectivity of the partner map (Paper `lem:update`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 

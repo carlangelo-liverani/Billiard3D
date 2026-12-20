@@ -1,11 +1,15 @@
-import Billiard3D.Equidistribution.ReadyPieces
+module
+
+public import Billiard3D.Equidistribution.ReadyPieces
 
 /-!
-# A small disc around a good centre (Paper `lem:regular-points`, (a))
+# A small disc around a good centre (Paper `lem:regular-points` (first statement))
 
 `Table.regular_near` is Paper `eq:near-regular`. `Table.regular_follow`: the points of a small disc around a
 good centre have the same obstacles for `M + 2` collisions, and the iterates of `𝓕_♭` are Lipschitz there.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 
@@ -50,7 +54,7 @@ lemma regular_near (hT : T.Adm P) {σ : ℝ} (hσ : 0 < σ) : ∃ c₀ > 0, ∃ 
   · rw [cp_eq_hit hF hg h0 hs hy k1]
     exact k2
 
-/-- **Paper `lem:regular-points`** (part 1 of 2: (a)) Let `c` be a good centre: the disc `B(c,r)` is in the
+/-- **Paper `lem:regular-points`** (part 1 of 2: first statement) Let `c` be a good centre: the disc `B(c,r)` is in the
 domain and the points `𝓕_♭^j x_c`, `j ≤ M + 1`, are `σ`-regular. If `r` is small, depending on `σ`, the maps
 `ξ ↦ 𝓕_♭^j x_ξ`, `j ≤ M + 2`, are Lipschitz on the disc and, for `j ≤ M + 1`, the points `𝓕_♭^j x_ξ` have their
 next collision with the same obstacle, with the cosine bounded away from zero and no tangent contact

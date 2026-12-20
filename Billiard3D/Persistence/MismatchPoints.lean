@@ -1,4 +1,6 @@
-import Billiard3D.Persistence.MismatchGeom
+module
+
+public import Billiard3D.Persistence.MismatchLocal
 
 /-!
 # The points near two partners (for Paper `lem:mismatch`)
@@ -9,6 +11,8 @@ import Billiard3D.Persistence.MismatchGeom
   disc of `ℓ'` about its partner have none;
 * `curv_shift`: the curvature of the front of a pair near `Σ_♭` is Hölder.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology
 

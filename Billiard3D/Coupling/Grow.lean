@@ -1,10 +1,14 @@
-import Billiard3D.Coupling.Beta
-import Billiard3D.Coupling.GrowLoop
-import Billiard3D.Coupling.GrowMeet
+module
+
+public import Billiard3D.Coupling.Beta
+public import Billiard3D.Coupling.GrowLoop
+public import Billiard3D.Coupling.GrowMeet
 
 /-!
 # Coupling of two pairs that stay close (Paper `def:close`, `lem:grow`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

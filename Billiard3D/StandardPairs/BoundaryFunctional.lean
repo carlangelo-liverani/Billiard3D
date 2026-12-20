@@ -1,9 +1,11 @@
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
-import Billiard3D.StandardPairs.BoundaryNormal
-import Billiard3D.StandardPairs.BoundaryConnected
+module
+
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+public import Billiard3D.StandardPairs.BoundaryNormal
+public import Billiard3D.StandardPairs.BoundaryConnected
 
 /-!
 # Boundary functionals of a pair (Paper, `sec:dir-families`, first part)
@@ -22,6 +24,8 @@ for `∂D` (`isCurve_frontier`) and passes to Borel subsets.
 
 The functionals of the families are in the file `StandardFamily`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

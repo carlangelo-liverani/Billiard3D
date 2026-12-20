@@ -1,5 +1,7 @@
-import Billiard3D.Decay.Reweight
-import Billiard3D.Coupling.Counts
+module
+
+public import Billiard3D.Decay.Reweight
+public import Billiard3D.FirstEncounter.FirstClose
 
 /-!
 # The classes `𝒰_r` and the regularization lemma (Paper `def:classes`, `lem:regular`)
@@ -7,6 +9,8 @@ import Billiard3D.Coupling.Counts
 The measures are on the lift `E3 × E3`, as everywhere: an equality between the image of a measure
 under `𝓕_♭` and a measure on the torus is tested on periodic functions.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory
 open scoped ENNReal
@@ -115,7 +119,7 @@ theorem cls_convex (hT : T.Adm P) {J : Type} [Countable J] {c : J → ℝ}
     rw [smul_apply, measure_univ, smul_eq_mul, mul_one]
   · rw [Coll.W_bind]
     calc _ ≤ ∑' j : {j // 0 < c j}, ENNReal.ofReal (c j) * ENNReal.ofReal (P.δ⁻¹ * B) :=
-          ENNReal.tsum_le_tsum fun j => mul_le_mul_right (a3 j).W_le _
+          tsum_le_tsum fun j => mul_le_mul_right (a3 j).W_le _
       _ = _ := by rw [ENNReal.tsum_mul_right, hmass, one_mul]
   · rw [Measure.map_sum (hT.iterate_Fb_ae hae _).1, flatMeasColl_bind]
     refine congrArg _ (funext fun j => ?_)
@@ -160,7 +164,7 @@ lemma exists_rewFamily (hT : T.Adm P) {𝒢 : Coll} (hp : ∀ j, T.IsPair P (�
     rw [tsum_congr this, ENNReal.tsum_mul_left, hsum, ← ENNReal.ofReal_mul hm'.le,
       inv_mul_cancel₀ hm.ne', ENNReal.ofReal_one]
   · rw [Coll.W, Coll.W, Coll.sum, Coll.sum, ← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun j => ?_
+    refine tsum_le_tsum fun j => ?_
     have hγ := w.one_add_Λ_pos
     have b0 := (hg j).bdry_nonneg
     have b1 := (hd j).bdry_rew_le (hg j)
@@ -192,8 +196,8 @@ lemma exists_rewFamily (hT : T.Adm P) {𝒢 : Coll} (hp : ∀ j, T.IsPair P (�
     field_simp
 
 set_option maxHeartbeats 2000000 in
-/-- **Paper `lem:regular`** (a) `𝒰_r ⊂ 𝒰_{r+1}`, `(𝓕_♭^{N_c})_* 𝒰_{r+1} ⊂ 𝒰_r` and `𝒰_r` is convex,
-if `N_c ≥ k₀` and `B ≥ 2C₀`. (b) Let `𝒢 = {(p_i, ℓ_i)}` be a family of pairs with `W(𝒢) ≤ A δ⁻¹`,
+/-- **Paper `lem:regular`** `𝒰_r ⊂ 𝒰_{r+1}`, `(𝓕_♭^{N_c})_* 𝒰_{r+1} ⊂ 𝒰_r` and `𝒰_r` is convex,
+if `N_c ≥ k₀` and `B ≥ 2C₀`. Moreover, let `𝒢 = {(p_i, ℓ_i)}` be a family of pairs with `W(𝒢) ≤ A δ⁻¹`,
 and `d_i : ℓ_i^♭ → [ε,1]` functions, written in the charts, with `Hol(d_i) ≤ H`; let `m = ∑ p_i ∫
 d_i dμ^♭_{ℓ_i}` (`StdPair.wt`). Then `m⁻¹ ∑ p_i d_i μ^♭_{ℓ_i}` (`Table.flatW`) is in `𝒰_r` if `r
 N_c ≥ C_R (1 + ln(AH/(εm)))`. The constant `C_R` does not depend on `δ`. The hypothesis

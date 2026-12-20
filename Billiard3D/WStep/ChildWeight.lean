@@ -1,7 +1,10 @@
-import Billiard3D.WStep.SideDefs
+module
+
+public import Billiard3D.WStep.SideDefs
+public import Billiard3D.WStep.DirectionsRef
 
 /-!
-# The weight of the boundary of one child (Paper `lem:child-weight` (a))
+# The weight of the boundary of one child (Paper `lem:child-weight` (`eq:child-weight`))
 
 Let `V = Υ(U) ⊂ D_*` be the preimage of a child `ℓ_U`, and let `F` be the extension of `𝓕^u_G` to the
 closure, in the chart of `U`.
@@ -11,6 +14,8 @@ closure, in the chart of `U`.
 * `Table.RefStep.chart_compare`: at a point of `D_*` the factor `‖D𝓕^u_G t̂‖ / |det D𝓕^u_G|` in a chart based
   at a point of `D_*` is at most `(1 - C_p² δ)^{-1/2}` times the factor in any other chart.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Gradient Set Filter Topology MeasureTheory
 open scoped ENNReal NNReal

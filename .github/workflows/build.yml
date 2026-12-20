@@ -1,4 +1,5 @@
-# Builds the project on every push and checks that no proof is missing.
+# Builds the project on every push. The build fails if a main theorem depends on `sorry` or on a
+# non-standard axiom: see `#guard_msgs in #print axioms` at the end of Billiard3D/Main.lean.
 name: Build
 
 on:
@@ -21,7 +22,3 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           use-github-cache: false
-      - name: No sorry, admit or extra axiom
-        run: |
-          ! grep -rnwE --include='*.lean' 'sorry|admit|native_decide' Billiard3D || exit 1
-          ! grep -rnE --include='*.lean' '^\s*axiom ' Billiard3D

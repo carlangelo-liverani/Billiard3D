@@ -1,7 +1,9 @@
-import Billiard3D.WStep.DirectionsInverse
-import Billiard3D.WStep.LevelCurves
-import Billiard3D.WStep.GridCuts
-import Billiard3D.Steps.RefChart
+module
+
+public import Billiard3D.WStep.DirectionsInverse
+public import Billiard3D.WStep.LevelCurves
+public import Billiard3D.WStep.GridCuts
+public import Billiard3D.Steps.RefChart
 
 /-!
 # The estimates of Paper `sec:cuts`, `sec:aligned` in the reference chart
@@ -12,6 +14,8 @@ any point of `D`, has this property with `K = T.Cref c b` (`RefStep.near`). So h
 reference chart, with constants that depend only on the table and the cone. `Table.crushing_law` is the paper
 `lem:crushing`, in the same generality.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Measure Filter Topology
 open scoped ENNReal NNReal RealInnerProductSpace

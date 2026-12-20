@@ -1,6 +1,7 @@
-import Billiard3D.Coupling.DiscCollision
-import Billiard3D.Coupling.Partners
-import Billiard3D.Coupling.CountsCore
+module
+
+public import Billiard3D.Coupling.ChildrenDisjoint
+public import Billiard3D.Coupling.DiscCollisionCore
 
 /-!
 # Orbits on `Σ_♭` (auxiliary results for Paper `lem:grow`)
@@ -9,6 +10,8 @@ The points of `ℓ^♭` are `Φ_{s_♭}(w)`, with `w` a state just after a colli
 is injective, the collision times and the previous momentum are Lipschitz functions of the orbit on
 `Σ_♭`, and two orbits that stay close have the same itinerary.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 

@@ -1,10 +1,14 @@
-import Billiard3D.Equidistribution.BackToPair
-import Billiard3D.Equidistribution.FamilyTools
-import Billiard3D.Equidistribution.Mixing
+module
+
+public import Billiard3D.Equidistribution.BackToPair
+public import Billiard3D.Equidistribution.FamilyTools
+public import Billiard3D.Equidistribution.Mixing
 
 /-!
 # The equidistribution of one piece (Paper `sec:proof-E`, `eq:piece-equi`)
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal Quaternion
@@ -30,7 +34,7 @@ lemma exists_motion_density {θ : ℝ} (hθ : 0 < θ) : ∃ W : E3 × ℍ → �
     exact ht (mem_closedBall_iff_norm.2 (hfs t (lt_of_le_of_ne (hf0 t) (Ne.symm h))))
   have hint := hfc.integrable_of_hasCompactSupport (μ := volume) hfcs
   have hI : 0 < ∫ t, f t := by
-    refine hfc.integral_pos_of_hasCompactSupport_nonneg_nonzero hfcs hf0 (x := (0, 1)) ?_
+    refine hfc.integral_pos_of_hasCompactSupport_nonneg_ne_zero hfcs hf0 (x := (0, 1)) ?_
     rw [hf]
     simp only [sub_self, norm_zero, sub_zero]
     exact (lt_max_of_lt_right hθ).ne'
@@ -268,7 +272,7 @@ lemma piece_smear (hT : T.Adm P) {ℓ : StdPair} (hstd : P.IsGenStdPair ℓ) (hp
     exact hgH ξ hξ ζ hζ
   have hac : ℓ.chartMeas ≪ volume.restrict ℓ.D := withDensity_absolutelyContinuous _ _
   have hprob : ℓ.chartMeas univ = 1 := hstd.chartMeas_univ
-  haveI : IsFiniteMeasure ℓ.chartMeas := ⟨by rw [hprob]; exact ENNReal.one_lt_top⟩
+  have : IsFiniteMeasure ℓ.chartMeas := ⟨by rw [hprob]; exact ENNReal.one_lt_top⟩
   have hSm : MeasurableSet (T.hitO P.sf a ⁻¹' ((T.Fbs P.sf)^[N] ⁻¹' Qm)) :=
     measurable_hitO _ _ ((measurable_Fbs.iterate N) hQm)
   refine smear_le ℓ.chartMeas hstd.aemeasurable_phase ((hgc.aemeasurable hDm).mono_ac hac) ?_ hW hW1

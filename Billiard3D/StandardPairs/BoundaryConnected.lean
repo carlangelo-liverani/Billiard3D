@@ -1,11 +1,13 @@
-import Mathlib.Analysis.Complex.BranchLogRoot
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Topology.Separation.CompletelyRegular
-import Mathlib.Topology.UrysohnsLemma
-import Mathlib.Analysis.Normed.Affine.Convex
-import Mathlib.Topology.Connected.HausdorffMeasure
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Billiard3D.StandardPairs.StandardPair
+module
+
+public import Mathlib.Analysis.Complex.BranchLogRoot
+public import Mathlib.Analysis.Convex.Contractible
+public import Mathlib.Topology.Separation.CompletelyRegular
+public import Mathlib.Topology.UrysohnsLemma
+public import Mathlib.Analysis.Normed.Affine.Convex
+public import Mathlib.Topology.Connected.HausdorffMeasure
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Billiard3D.StandardPairs.StandardGraph
 
 /-!
 # The boundary of a bounded simply connected plane domain is connected (Paper, `lem:domains` (a))
@@ -25,6 +27,8 @@ for `𝔰(ℓ) < ∞`: `exists_exit` (each half line from a point of `D` meets `
 `volume_layer_le` (the covering argument: `|{ξ ∈ D : dist(ξ, ℝ² \ D) ≤ ε}| ≤ 8π ε ℋ¹(∂D)` if `∂D`
 is connected).
 -/
+
+@[expose] public section
 
 open Set Filter Topology Complex MeasureTheory
 open scoped ENNReal

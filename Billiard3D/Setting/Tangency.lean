@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Billiard3D.Setting.FlowDerivative
+module
+
+public import Billiard3D.Setting.FlowDerivative
+public import Mathlib.Analysis.Calculus.Deriv.Add
 
 /-!
 # Tangencies (Paper, `sec:tang`), at the level of points
@@ -10,6 +12,8 @@ centre `c`; here `q - c` is written for the paper's `q`. The points of a standar
 
 `tanH` is the paper's `h` (`eq:hdef`), `tanCos` and `tanTau` are `cos φ` and `τ` of `eq:tau-explicit`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace
 
@@ -462,7 +466,7 @@ lemma norm_tanPerp_ge {y : E × E} (hh : |tanH c r y| ≤ 3 / 4 * r ^ 2) :
   rw [tanH] at this
   linarith
 
-/-- Proof of Paper `lem:singularity` (a): if the obstacle lies ahead (`⟪q,p⟫ ≤ 0`) and `B ≥ 0` on
+/-- Proof of Paper `lem:singularity` (the lower bound on `∇h`): if the obstacle lies ahead (`⟪q,p⟫ ≤ 0`) and `B ≥ 0` on
 `p^⊥`, then `⟪q_⊥, w⟫ ≥ ‖q_⊥‖²`, hence `‖w‖ ≥ ‖q_⊥‖`. -/
 theorem norm_tanPerp_le_tanW {y : E × E} {B : E →ₗ[ℝ] E} (hp : ‖y.2‖ = 1)
     (hB : ∀ v, ⟪v, y.2⟫ = 0 → 0 ≤ ⟪v, B v⟫) (hs : tanS c y ≤ 0) :

@@ -1,7 +1,8 @@
-import Billiard3D.Coupling.DiscCollisionPartner
-import Billiard3D.Coupling.Partners
-import Billiard3D.Coupling.OneCollisionCore
-import Billiard3D.Coupling.Coupling
+module
+
+public import Billiard3D.Coupling.DiscCollisionPartner
+public import Billiard3D.Coupling.OneCollisionCore
+public import Billiard3D.Coupling.Coupling
 
 /-!
 # The gap of the curvatures of two close pairs (Paper `app:E`, "Back to the piece")
@@ -10,6 +11,8 @@ Two pairs on discs of the same radius, such that the points of one have partners
 gaps of the momenta: then the gaps of the curvatures are small as well, since the derivatives of the
 fronts are uniformly Hölder (`Table.gapB_small`).
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

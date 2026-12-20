@@ -1,5 +1,7 @@
-import Billiard3D.Persistence.Update
-import Billiard3D.Persistence.MismatchBack
+module
+
+public import Billiard3D.Persistence.Update
+public import Billiard3D.Persistence.MismatchBack
 
 /-!
 # One collision of a coupling, with the gaps (Paper `lem:update`)
@@ -7,6 +9,8 @@ import Billiard3D.Persistence.MismatchBack
 `update_le` (`Update.lean`) together with the bounds of `lem:one-collision` for the gaps at
 the points `𝓕_♭x` where the update is positive.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory
 open scoped ENNReal

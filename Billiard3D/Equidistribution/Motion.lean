@@ -1,6 +1,12 @@
-import Billiard3D.Setting.LineMeasure
-import Mathlib.Analysis.Quaternion
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+module
+
+public import Mathlib.Analysis.Quaternion
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Billiard3D.Setting.Setting
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Small rigid motions (Paper `app:E`, "Moved pieces" and "The average over the motions")
@@ -15,6 +21,8 @@ under the substitutions `(v,a) ↦ (v + f(a), a s)`, `|s| = 1`.
 * `rotq a`: the rotation of the quaternion `a`; `rotq_mul`, `exists_rotq_eq`.
 * `move c t`: the motion of the states.
 -/
+
+@[expose] public section
 
 open Set Filter Topology MeasureTheory RealInnerProductSpace
 open scoped ENNReal Quaternion
@@ -75,24 +83,24 @@ open scoped Classical in
 def rotq (a : ℍ) (x : E3) : E3 := if a = 0 then x else qIm (a * qOf x * a⁻¹)
 
 lemma rotq_of_ne {a : ℍ} (ha : a ≠ 0) (x : E3) : qOf (rotq a x) = a * qOf x * a⁻¹ := by
-  rw [rotq, if_neg ha, qOf_qIm (by rw [re_conj ha]; rfl)]
+  rw [rotq, ite_eq_right ha, qOf_qIm (by rw [re_conj ha]; rfl)]
 
 lemma norm_rotq (a : ℍ) (x : E3) : ‖rotq a x‖ = ‖x‖ := by
   by_cases ha : a = 0
-  · rw [rotq, if_pos ha]
+  · rw [rotq, ite_eq_left ha]
   · rw [← norm_qOf, rotq_of_ne ha, norm_mul, norm_mul, norm_inv, norm_qOf]
     have := norm_pos_iff.2 ha
     field_simp
 
 lemma rotq_add (a : ℍ) (x y : E3) : rotq a (x + y) = rotq a x + rotq a y := by
   by_cases ha : a = 0
-  · simp only [rotq, if_pos ha]
-  · simp only [rotq, if_neg ha, qOf_add, mul_add, add_mul, qIm_add]
+  · simp only [rotq, ite_eq_left ha]
+  · simp only [rotq, ite_eq_right ha, qOf_add, mul_add, add_mul, qIm_add]
 
 lemma rotq_smul (a : ℍ) (c : ℝ) (x : E3) : rotq a (c • x) = c • rotq a x := by
   by_cases ha : a = 0
-  · simp only [rotq, if_pos ha]
-  · simp only [rotq, if_neg ha, qOf_smul, mul_smul_comm, smul_mul_assoc, qIm_smul]
+  · simp only [rotq, ite_eq_left ha]
+  · simp only [rotq, ite_eq_right ha, qOf_smul, mul_smul_comm, smul_mul_assoc, qIm_smul]
 
 /-- `rotq a` as a linear isometry. -/
 def rotL (a : ℍ) : E3 ≃ₗᵢ[ℝ] E3 :=
@@ -110,14 +118,14 @@ lemma rotq_mul {a s : ℍ} (ha : a ≠ 0) (hs : s ≠ 0) (x : E3) :
   rw [← qIm_qOf (rotq (a * s) x), h, qIm_qOf]
 
 lemma rotq_one (x : E3) : rotq 1 x = x := by
-  rw [rotq, if_neg one_ne_zero, inv_one, mul_one, one_mul, qIm_qOf]
+  rw [rotq, ite_eq_right one_ne_zero, inv_one, mul_one, one_mul, qIm_qOf]
 
 lemma continuousAt_rotq {a : ℍ} (ha : a ≠ 0) (x : E3) :
     ContinuousAt (fun z : ℍ × E3 => rotq z.1 z.2) (a, x) := by
   have h : (fun z : ℍ × E3 => rotq z.1 z.2) =ᶠ[𝓝 (a, x)]
       fun z => qIm (z.1 * qOf z.2 * z.1⁻¹) := by
     filter_upwards [(continuous_fst.tendsto (a, x)).eventually (isOpen_ne.mem_nhds ha)] with z hz
-    rw [rotq, if_neg hz]
+    rw [rotq, ite_eq_right hz]
   refine ContinuousAt.congr ?_ h.symm
   refine continuous_qIm.continuousAt.comp ((continuousAt_fst.mul
     (continuous_qOf.continuousAt.comp continuousAt_snd)).mul ?_)
@@ -161,7 +169,7 @@ lemma qOf_sq {p : E3} (hp : ‖p‖ = 1) : qOf p * qOf p = -1 := by
     linarith
   ext <;> simp [qOf] <;> linarith
 
-lemma qTo_aux {p p' : E3} (hp : ‖p‖ = 1) (hp' : ‖p'‖ = 1) (h : p' ≠ -p) :
+lemma qTo_aux {p p' : E3} (hp : ‖p‖ = 1) (_hp' : ‖p'‖ = 1) (h : p' ≠ -p) :
     1 - qOf p' * qOf p ≠ 0 := by
   intro h0
   have h1 : qOf p' * qOf p = 1 := (sub_eq_zero.1 h0).symm

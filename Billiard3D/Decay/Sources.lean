@@ -1,5 +1,7 @@
-import Billiard3D.Decay.Decay
-import Billiard3D.Decay.SourceClasses
+module
+
+public import Billiard3D.Decay.Decay
+public import Billiard3D.Decay.SourceClasses
 
 /-!
 # Sources (Paper `lem:sources`)
@@ -8,6 +10,8 @@ import Billiard3D.Decay.SourceClasses
 area times the normalizing constant of `μ`. The measure `g μ^♭` is the integral over `𝒵` of the
 measures `m_z ν_z` of `Table.source_cls`.
 -/
+
+@[expose] public section
 
 open RealInnerProductSpace Set Filter Topology MeasureTheory Metric
 open scoped ENNReal
