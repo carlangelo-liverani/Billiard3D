@@ -17,4 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Installs Lean, downloads Mathlib already compiled and builds the project: docgen-action needs it.
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      # Builds the documentation, and with Jekyll the pages of home_page/ (see the Gemfile there).
       - uses: leanprover-community/docgen-action@main
+        with:
+          homepage: home_page

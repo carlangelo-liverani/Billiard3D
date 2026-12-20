@@ -1,0 +1,10 @@
+title: Billiard3D
+baseurl: /Billiard3D   # the name of the repository: the site is at https://<user>.github.io/Billiard3D/
+plugins:
+  - jekyll-optional-front-matter
+  - jekyll-relative-links
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

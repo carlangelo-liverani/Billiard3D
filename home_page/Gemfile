@@ -1,0 +1,8 @@
+source "https://rubygems.org"
+
+gem "jekyll", "~> 4.2"
+
+group :jekyll_plugins do
+  gem "jekyll-optional-front-matter"  # labels.md has no front matter
+  gem "jekyll-relative-links"         # links to .md files become links to the pages
+end
