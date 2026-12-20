@@ -273,8 +273,7 @@ end Coll
 
 /-! ## Families -/
 
-/-- The set `𝓕₊` of the generalized standard families (generalized standard collections): the
-pairs are generalized standard and the weights have sum `1`. -/
+/-- The set `𝓕₊` of the generalized standard families: the pairs are generalized standard and the weights have sum `1`. -/
 structure Params.IsGenFamily (P : Params) (𝒢 : Coll) : Prop where
   pair : ∀ i, P.IsGenStdPair (𝒢.pair i)
   hasSum : HasSum 𝒢.p 1

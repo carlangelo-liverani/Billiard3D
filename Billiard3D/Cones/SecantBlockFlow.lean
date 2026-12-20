@@ -59,8 +59,7 @@ lemma sameItin_iff {t : ℝ} {x x' : E3 × E3} : T.SameItin t x x' ↔ ∃ n, T.
 
 variable (T) in
 /-- No collision of the orbit of `x` happens in `(δ₀, t]` (`cTime x (k+1)` is the time of the
-`(k+1)`-th collision). This is "no collision in `[δ₀,t)`" of Paper `cor:secant-block`, in the
-convention in which the state at a collision time is the outgoing one. -/
+`(k+1)`-th collision), as in Paper `cor:secant-block`. The state at a collision time is the outgoing one. -/
 def NoColAfter (δ₀ t : ℝ) (x : E3 × E3) : Prop :=
   ∀ k, T.cTime x (k + 1) ≤ t → T.cTime x (k + 1) ≤ δ₀
 

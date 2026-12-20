@@ -22,7 +22,7 @@ The inputs of the paper's proof which are not proved here are hypotheses on the 
 each step lasts at most `2 τmax`; every sphere has curvature at least `κ`;
 `Step.trail (cos φ₀) l ≤ N` (from Paper `def:mild-tangency`: `N = M` if all the steps are collisions,
 `N = M + 1` if a free flight follows the last collision, see `Step.trail_le`,
-`Step.trail_concat_free`); `t - δ₀ ≤ Step.lastLag l` (no collision in `[δ₀,t)`).
+`Step.trail_concat_free`); `t - δ₀ ≤ Step.lastLag l` (no collision in `(δ₀,t]`).
 -/
 
 @[expose] public section
@@ -454,7 +454,7 @@ private lemma SChain.cone_zero {χ D κ c₀ A : ℝ} (hχ0 : 0 < χ) (hD : 0 �
 * at most `N` steps follow the last collision with `cos φ ≥ cosφ₀`
   (`Step.trail cosφ₀ l ≤ N`; in the paper, `N = M` by Paper `def:mild-tangency`, with the partition of
   the proof: one collision per step, no free step after the last one);
-* `t - δ₀ ≤ Step.lastLag l` (in the paper: no collision in `[δ₀, t)`).
+* `t - δ₀ ≤ Step.lastLag l` (in the paper: no collision in `(δ₀, t]`).
 
 Then, with `χ = (1 + 2 τmax)⁻¹` and `a₀ = χ min {κ cosφ₀/2, 1/4}`,
 `|𝔩(y,y')| ≤ 𝔪(y,y')` and `𝔪(y,y') ≥ χ^N min {a₀, a} ‖q'(t)-q(t)‖² + (3/4)(t-δ₀)‖p'(t)-p(t)‖²`. -/
