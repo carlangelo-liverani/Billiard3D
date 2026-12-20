@@ -404,17 +404,22 @@ lemma Descends.time_nonneg {s : ℝ} (h : T.Descends P ℓ₀ s ℓ) : 0 ≤ s :
     obtain ⟨i, z, Ds, hs, -⟩ := h'.sub
     linarith [hs.le_t, P.τmin_pos]
 
-/-- The points of a descendant of `ℓ₀` either are as in `HasPast`, or are all reached from `ℓ₀`
-without collisions. -/
-lemma Descends.hasPast_or (hT : T.Adm P) {s : ℝ} (h : T.Descends P ℓ₀ s ℓ)
-    (hℓ : P.IsGenStdPairOf T ℓ) : T.HasPast P ℓ ∨
+/-- Let `Q` be a property of pairs which the children with collisions in the last step have, and which
+the free flights preserve. A descendant of `ℓ₀` either has the property `Q`, or its points are all
+reached from `ℓ₀` without collisions. -/
+lemma Descends.last_or (hT : T.Adm P) {Q : StdPair → Prop}
+    (hQ : ∀ {ℓ ℓ' : StdPair} {t : ℝ} {i : Fin T.k} {z : Fin 3 → ℤ} {Ds : Set E2},
+      T.StarStep P ℓ t i z Ds → P.IsGenStdPairOf T ℓ' →
+      (∀ ζ ∈ ℓ'.D, ∃ ξ ∈ Ds, ℓ'.phase ζ = T.flow t (ℓ.phase ξ)) →
+      Q ℓ' ∨ ((∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t) ∧ (Q ℓ → Q ℓ')))
+    {s : ℝ} (h : T.Descends P ℓ₀ s ℓ) (hℓ : P.IsGenStdPairOf T ℓ) : Q ℓ ∨
       ∀ ξ ∈ ℓ.D, ∃ x ∈ ℓ₀.leaf, ¬ T.ColBy x s ∧ ℓ.phase ξ = flow0 s x := by
   induction h with
   | refl => exact .inr fun ξ hξ => ⟨_, ℓ₀.mem_leaf hξ, not_colBy_zero _, (flow0_zero' _).symm⟩
   | @child s t ℓ ℓ' hd h' ih =>
     obtain ⟨i, z, Ds, hst, hsub⟩ := h'.exists_starStep hT
     have hs0 := hd.time_nonneg
-    rcases hst.hasPast hℓ hsub with k | ⟨hno, k⟩
+    rcases hQ hst hℓ hsub with k | ⟨hno, k⟩
     · exact .inl k
     rcases ih h'.gen with k' | k'
     · exact .inl (k k')
@@ -429,10 +434,15 @@ lemma Descends.hasPast_or (hT : T.Adm P) {s : ℝ} (h : T.Descends P ℓ₀ s �
       rw [hxe, isCol_flow0 hs0 (by linarith), add_sub_cancel]; exact hr
     linarith [not_colBy_iff.1 (hno ξ hξ) j v _ h2]
 
-/-- The points of a pair collided at least once, hence they are as in `HasPast`. -/
-theorem IsPair.hasPast (hT : T.Adm P) (h : T.IsPair P ℓ) : T.HasPast P ℓ := by
+/-- The points of a pair collided at least once, hence the pair has the property `Q` of
+`Descends.last_or`. -/
+theorem IsPair.last (hT : T.Adm P) (h : T.IsPair P ℓ) {Q : StdPair → Prop}
+    (hQ : ∀ {ℓ ℓ' : StdPair} {t : ℝ} {i : Fin T.k} {z : Fin 3 → ℤ} {Ds : Set E2},
+      T.StarStep P ℓ t i z Ds → P.IsGenStdPairOf T ℓ' →
+      (∀ ζ ∈ ℓ'.D, ∃ ξ ∈ Ds, ℓ'.phase ζ = T.flow t (ℓ.phase ξ)) →
+      Q ℓ' ∨ ((∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t) ∧ (Q ℓ → Q ℓ'))) : Q ℓ := by
   obtain ⟨ℓ₀, s, h₀, hr, hd, hc⟩ := h.desc
-  rcases hd.hasPast_or hT h.std.isGen with k | k
+  rcases hd.last_or hT hQ h.std.isGen with k | k
   · exact k
   have h0 := h.std.isGen.graph.zero_mem
   obtain ⟨x, ⟨η, hη, rfl⟩, hn, hx⟩ := k 0 h0
@@ -445,6 +455,17 @@ theorem IsPair.hasPast (hT : T.Adm P) (h : T.IsPair P ℓ) : T.HasPast P ℓ := 
   obtain ⟨w, hw, r, r0, r1, e⟩ := exists_last_col n _ _ hm (sub_nonneg.2 hcb.2) hset
   refine absurd ?_ (free_ne_col hΩ hn hw (r := r) (by linarith [tau1_pos hcb.1]) r0)
   rw [← hx, ← hx', flow_of_colBy hcb hset, e]
+
+/-- The points of a descendant of `ℓ₀` either are as in `HasPast`, or are all reached from `ℓ₀`
+without collisions. -/
+lemma Descends.hasPast_or (hT : T.Adm P) {s : ℝ} (h : T.Descends P ℓ₀ s ℓ)
+    (hℓ : P.IsGenStdPairOf T ℓ) : T.HasPast P ℓ ∨
+      ∀ ξ ∈ ℓ.D, ∃ x ∈ ℓ₀.leaf, ¬ T.ColBy x s ∧ ℓ.phase ξ = flow0 s x :=
+  h.last_or hT (fun hst hℓ hsub => hst.hasPast hℓ hsub) hℓ
+
+/-- The points of a pair are as in `HasPast`. -/
+theorem IsPair.hasPast (hT : T.Adm P) (h : T.IsPair P ℓ) : T.HasPast P ℓ :=
+  h.last hT fun hst hℓ hsub => hst.hasPast hℓ hsub
 
 end Table
 

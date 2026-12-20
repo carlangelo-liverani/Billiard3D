@@ -76,6 +76,7 @@ public import Billiard3D.WStep.SideDefs
 public import Billiard3D.WStep.ChildrenDomains
 public import Billiard3D.WStep.ChildWeight
 public import Billiard3D.WStep.ChildCuts
+public import Billiard3D.WStep.ChildFunctionals
 public import Billiard3D.WStep.LayerCuts
 public import Billiard3D.WStep.CollidingSide
 public import Billiard3D.WStep.FreeSide
@@ -158,7 +159,7 @@ public import Billiard3D.Persistence.CouplesNext
 public import Billiard3D.Persistence.CouplesIter
 public import Billiard3D.Persistence.CouplesNumbers
 public import Billiard3D.Persistence.CouplesSeq
-public import Billiard3D.Persistence.CouplesCos
+public import Billiard3D.Persistence.LastCollision
 public import Billiard3D.Persistence.CouplesPartner
 public import Billiard3D.Persistence.CouplesDual
 public import Billiard3D.Persistence.BackGradient

@@ -127,8 +127,7 @@ theorem Couples.Follows.q'_le {K : T.Couples P 𝒢 𝒢' e h H Hp M M'}
 statement of the paper, for an initial coupling, is `persistence_initial` in `InitialPersistence.lean`.)
 The numbers `M`, `G`, `W` bound `𝔮_0`, the densities of the partner maps and the boundaries; in the paper
 they are `K₀ m₀`, `K₀` and a multiple of `δ⁻¹`. The functions `𝔮'_k` are given for `k ≥ 1`; they are also given
-for `k = 0` if, at the points with `𝔮_0 > 0`, the cosine of the angle at the last collision is at least `e`, and if `𝔮_0` is
-small near the boundary (`Couples.Edge`). The constant `D` can be taken larger than any given `D₀`. -/
+for `k = 0` if `𝔮_0` is small near the boundary (`Couples.Edge`). The constant `D` can be taken larger than any given `D₀`. -/
 theorem persistence (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀) : ∃ C ≥ 1, ∃ D ≥ D₀, ∃ δ₀ > 0, ∀ P : Params,
     P.SameBut P₀ → P.δ ≤ δ₀ → T.Adm P → ∃ CP ≥ 1, ∃ η₀ > 0, ∃ e₀ > 0, ∀ η e, 0 ≤ η → η ≤ η₀ →
     0 < e → e ≤ e₀ → ∀ (w : WParams) (k₀ : ℕ) (C₁ : ℝ) (𝒜 𝒜' : ℕ → Coll),
@@ -156,7 +155,7 @@ theorem persistence (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
         massOf (𝒜 k) (𝒜' k) (K k).q ≤ massOf (𝒜 (k + 1)) (𝒜' (k + 1)) (K (k + 1)).q +
           ENNReal.ofReal (CP * (P.th ^ k * (η + e ^ P.bet)) * (M + (M + M') * W))) ∧
       -- the functions `𝔮'_k`: the image of the measure, the bounds in `eq:pers-reg`, and `eq:pers-monotone`
-      ∀ k, (0 < k ∨ (K₀.Cos (P.ek e 0) ∧ K₀.Edge (P.ek e 0 ^ (2 * P.bet)))) → (K k).Smooth ∧ ∀ j,
+      ∀ k, (0 < k ∨ K₀.Edge (P.ek e 0 ^ (2 * P.bet))) → (K k).Smooth ∧ ∀ j,
         (∀ A : Set E2, MeasurableSet A → ∑' i, ENNReal.ofReal ((𝒜 k).p i) *
             ∫⁻ ξ in {ξ ∈ ((𝒜 k).pair i).D | (K k).V i j ξ ∈ A},
               ENNReal.ofReal ((K k).q i j ξ) ∂((𝒜 k).pair i).chartMeas =
@@ -182,7 +181,7 @@ theorem persistence (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
     lt_min he₁ he₂, ?_⟩
   intro η e hη hη' he he' w k₀ C₁ 𝒜 𝒜' hE hE' M M' G W hM hM' hG hW hW1 hW2 K₀ d0
   have hS := hsmall 0 e le_rfl hη₂.le he (he'.trans (min_le_right _ _))
-  obtain ⟨π, Y, π', Y', K, hK0, g1, g2, hcos, hk⟩ := hseq η e hη (hη'.trans (min_le_left _ _)) he
+  obtain ⟨π, Y, π', Y', K, hK0, g1, g2, hedge, hk⟩ := hseq η e hη (hη'.trans (min_le_left _ _)) he
     (he'.trans (min_le_left _ _)) w k₀ C₁ 𝒜 𝒜' hE hE' M M' G W hM hM' hG hW hW1 hW2 K₀ d0
   have he1 := hS.e_le
   have hth := P.th_pos
@@ -190,21 +189,21 @@ theorem persistence (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
   have hinv := fun k => P.ek_inv_le (k := k) he he1
   have hHk : ∀ k, P.Hk D M e k ≤ P.cA D * M * (P.th ^ k * e ^ P.bet)⁻¹ := fun k =>
     mul_le_mul_of_nonneg_left (hinv k) (by positivity)
-  have hcosk : ∀ k, (0 < k ∨ (K₀.Cos (P.ek e 0) ∧ K₀.Edge (P.ek e 0 ^ (2 * P.bet)))) →
-      (K k).Cos (P.ek e k) ∧ (K k).Edge (P.ek e k ^ (2 * P.bet)) := fun k hk' => by
+  have hedgek : ∀ k, (0 < k ∨ K₀.Edge (P.ek e 0 ^ (2 * P.bet))) →
+      (K k).Edge (P.ek e k ^ (2 * P.bet)) := fun k hk' => by
     cases k with
     | zero =>
       rcases hk' with h0 | h0
       · exact absurd h0 (lt_irrefl _)
       · rw [hK0]; exact h0
-    | succ k => exact hcos k
-  have hd : ∀ k, (0 < k ∨ (K₀.Cos (P.ek e 0) ∧ K₀.Edge (P.ek e 0 ^ (2 * P.bet)))) → _ := fun k hk' =>
+    | succ k => exact hedge k
+  have hd : ∀ k, (0 < k ∨ K₀.Edge (P.ek e 0 ^ (2 * P.bet))) → _ := fun k hk' =>
     hdual (𝒜 k) (𝒜' k) (hE.pairs k) (hE'.pairs k) _ _ _ _ _ _ (K k) (P.ek_pos he)
-      (hS.ek_small (k := k) hCd0).e_le (hS.c0 hCd0) (hS.ek_small (k := k) hCd0).s3 (hcosk k hk').1
+      (hS.ek_small (k := k) hCd0).e_le (hS.c0 hCd0) (hS.ek_small (k := k) hCd0).s3
       (2 * G) (P.ek e k ^ (2 * P.bet)) (by positivity) hM (P.Hk_nonneg hD0 hM he)
-      (Real.rpow_pos_of_pos (P.ek_pos he) _) (hS.ek_small (k := k) hCd0).s2 (hk k).1 (hcosk k hk').2
+      (Real.rpow_pos_of_pos (P.ek_pos he) _) (hS.ek_small (k := k) hCd0).s2 (hk k).1 (hedgek k hk')
   -- the Hölder constants of the functions `𝔮'_k`
-  have hhol : ∀ k, (0 < k ∨ (K₀.Cos (P.ek e 0) ∧ K₀.Edge (P.ek e 0 ^ (2 * P.bet)))) → ∀ j, ∀ y ∈ ((𝒜' k).pair j).D,
+  have hhol : ∀ k, (0 < k ∨ K₀.Edge (P.ek e 0 ^ (2 * P.bet))) → ∀ j, ∀ y ∈ ((𝒜' k).pair j).D,
       ∀ y₂ ∈ ((𝒜' k).pair j).D, |(K k).q' j y - (K k).q' j y₂| ≤
         Cd * 2 * (P.cA D + 1) * G * M * (P.th ^ k * e ^ P.bet)⁻¹ *
           ‖((𝒜' k).pair j).pos y - ((𝒜' k).pair j).pos y₂‖ ^ P.γ := fun k hk' j y hy y₂ hy₂ => by
@@ -215,7 +214,7 @@ theorem persistence (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
           M * (P.th ^ k * e ^ P.bet)⁻¹) :=
           mul_le_mul_of_nonneg_left (add_le_add (hHk k) k1) (by positivity)
       _ = _ := by ring
-  have hcont : ∀ k, (0 < k ∨ (K₀.Cos (P.ek e 0) ∧ K₀.Edge (P.ek e 0 ^ (2 * P.bet)))) → ∀ j,
+  have hcont : ∀ k, (0 < k ∨ K₀.Edge (P.ek e 0 ^ (2 * P.bet))) → ∀ j,
       ContinuousOn ((K k).q' j) ((𝒜' k).pair j).D := fun k hk' j y hy => by
     have hs := (hE'.pairs k j).std.isGen.graph.smallLeaf P.a_pos.le
     obtain ⟨N, hN⟩ : ∃ N, N = Cd * 2 * (P.cA D + 1) * G * M * (P.th ^ k * e ^ P.bet)⁻¹ := ⟨_, rfl⟩
@@ -256,7 +255,7 @@ theorem persistence (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
       (by linarith : Cd * 2 * (P.cA D + 1) ≤ CP + P.cA D + Cd * 2 * (P.cA D + 1)) this
     linarith
   · rintro U' rfl w hw
-    have hk1 : 0 < k + 1 ∨ (K₀.Cos (P.ek e 0) ∧ K₀.Edge (P.ek e 0 ^ (2 * P.bet))) := Or.inl (Nat.succ_pos k)
+    have hk1 : 0 < k + 1 ∨ K₀.Edge (P.ek e 0 ^ (2 * P.bet)) := Or.inl (Nat.succ_pos k)
     exact (hk k).2.1.q'_le hT (g2 k) (hd k hk').1 (hd (k + 1) hk1).1 (hcont k hk' _)
       (hcont (k + 1) hk1 _) hw
 

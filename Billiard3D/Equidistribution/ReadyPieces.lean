@@ -195,7 +195,7 @@ lemma Cols.cone (hT : T.Adm P) {ℓ ℓ' : StdPair} {Y : E2 → E2} (hℓ : T.Is
   have sub : ∀ {a b : ℝ} {A B : Set (E3 × E3)}, A ⊆ B → LocalCone a b B → LocalCone a b A :=
     fun hAB hB => ⟨fun x hx x' hx' => hB.1 x (hAB hx) x' (hAB hx'),
       fun x hx x' hx' => hB.2 x (hAB hx) x' (hAB hx')⟩
-  have k := hT.const.secant_block_good (hWl.trans hΩ) (t := s) (δ₀ := s - P.τmin / 4) P.a_pos P.b_pos.le
+  have k := hT.const.secant_block_good (hWl.trans hΩ) (t := s) (δ₀ := s - P.τmin / 4) P.a_pos.le P.b_pos.le
     (sub hWl hℓ.std.isGen.graph.cone) (by
       rw [hW]; rintro _ ⟨ζ, hζ, rfl⟩ _ ⟨ζ', hζ', rfl⟩
       exact ⟨N, hN, h3 ζ hζ ζ' hζ'⟩) (by
@@ -261,7 +261,8 @@ lemma free_step (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.Z P.γ
 
 /-- **Paper `lem:regular-points`** (part 2 of 2: second statement) The ready piece `ℓ₁` around a good centre `c`. The paper
 takes the image of the whole disc `B(c,r)`, parametrised by `B(c,r)`; here the domain of `ℓ₁` is the disc
-`B(0,r)` in its own chart, and `Y` is the inverse of the parametrisation: it maps `B(0,r)` into `B(c,r)`. -/
+`B(0,r)` in its own chart, and `Y` is the inverse of the parametrisation: it maps `B(0,r)` into `B(c,r)`.
+The common time `T` of the paper is not stated: only the points `𝓕_♭^{M+1}` of the orbits are used. -/
 theorem ready_piece (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.Z P.γ ≤ P.c)
     {σ : ℝ} (hσ : 0 < σ) : ∃ r₀ > 0, ∃ K ≥ 1, ∀ {ℓ : StdPair} {c : E2} {r : ℝ},
       T.IsPair P ℓ → 0 < r → r ≤ r₀ → Metric.ball c r ⊆ ℓ.D →

@@ -25,86 +25,80 @@ namespace Table
 
 variable {T : Table} {P : Params} {𝒢 𝒢' : Coll} {η : ℝ}
 
-/-- `m_j = ∫ 𝔮_j`. -/
-def _root_.Billiard3D.Coupling.wt (K : Coupling T P η (1 / 2) 𝒢 𝒢') (j : K.J) : ℝ :=
-  ∫ ξ, K.q j ξ ∂(𝒢.pair (K.i j)).chartMeas
+/-- `m_j = ∫ 𝔮_j`, for the couple `j = (i,i')`. -/
+def _root_.Billiard3D.Coupling.wt (K : Coupling T P η 𝒢 𝒢') (j : 𝒢.ι × 𝒢'.ι) : ℝ :=
+  ∫ ξ, K.q j.1 j.2 ξ ∂(𝒢.pair j.1).chartMeas
 
-/-- The indices with `p_j m_j > 0`. -/
-def _root_.Billiard3D.Coupling.Act (K : Coupling T P η (1 / 2) 𝒢 𝒢') : Type := {j : K.J // 0 < K.p j ∧ 0 < K.wt j}
+/-- The couples with `m_j > 0`. -/
+def _root_.Billiard3D.Coupling.Act (K : Coupling T P η 𝒢 𝒢') : Type := {j : 𝒢.ι × 𝒢'.ι // 0 < K.wt j}
 
-instance (K : Coupling T P η (1 / 2) 𝒢 𝒢') : Countable K.Act :=
-  have := K.countable
-  inferInstanceAs (Countable {j : K.J // 0 < K.p j ∧ 0 < K.wt j})
+instance (K : Coupling T P η 𝒢 𝒢') : Countable K.Act :=
+  inferInstanceAs (Countable {j : 𝒢.ι × 𝒢'.ι // 0 < K.wt j})
 
-/-- The weights `p_j m_j`: their sum, and their sums over the couples of a pair. -/
+/-- The weights `p_i m_j`, `j = (i,i')`: their sum, and their sums over the couples of a pair. -/
 lemma _root_.Billiard3D.Coupling.weights (hg : P.IsGenFamily 𝒢) (hg' : P.IsGenFamily 𝒢')
-    (K : Coupling T P η (1 / 2) 𝒢 𝒢') (hq : ∀ j ξ, K.q j ξ ≤ 1 / 2) {mη : ℝ}
+    (K : Coupling T P η 𝒢 𝒢') {θ : ℝ} (hθ : 0 ≤ θ) (hq : K.AtMost θ) {mη : ℝ}
     (hm : ENNReal.ofReal mη ≤ K.mass) :
-    ∃ S, mη ≤ S ∧ HasSum (fun j : K.Act => K.p j.1 * K.wt j.1) S ∧
-      (∀ i₀, ∑' j : {j : K.Act // K.i j.1 = i₀}, ENNReal.ofReal (K.p j.1.1 * K.wt j.1.1) ≤
-        ENNReal.ofReal (1 / 2 * 𝒢.p i₀)) ∧
-      ∀ i₀, ∑' j : {j : K.Act // K.i' j.1 = i₀}, ENNReal.ofReal (K.p j.1.1 * K.wt j.1.1) ≤
-        ENNReal.ofReal (1 / 2 * 𝒢'.p i₀) := by
-  have := K.countable
+    ∃ S, mη ≤ S ∧ HasSum (fun j : K.Act => 𝒢.p j.1.1 * K.wt j.1) S ∧
+      (∀ i₀, ∑' j : {j : K.Act // j.1.1 = i₀}, ENNReal.ofReal (𝒢.p j.1.1.1 * K.wt j.1.1) ≤
+        ENNReal.ofReal (θ * 𝒢.p i₀)) ∧
+      ∀ i₀, ∑' j : {j : K.Act // j.1.2 = i₀}, ENNReal.ofReal (𝒢.p j.1.1.1 * K.wt j.1.1) ≤
+        ENNReal.ofReal (θ * 𝒢'.p i₀) := by
   have hprob : ∀ i, IsProbabilityMeasure (𝒢.pair i).chartMeas := fun i => ⟨(hg.pair i).chartMeas_univ⟩
-  have hint : ∀ j, Integrable (K.q j) (𝒢.pair (K.i j)).chartMeas := fun j =>
-    Integrable.of_bound (K.meas_q _).aestronglyMeasurable 1 (ae_of_all _ fun ξ => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (K.q_nonneg _ _)]; exact K.q_le _ _)
-  have e1 : ∀ j, ENNReal.ofReal (K.p j * K.wt j) = ENNReal.ofReal (K.p j) *
-      ∫⁻ ξ, ENNReal.ofReal (K.q j ξ) ∂(𝒢.pair (K.i j)).chartMeas := fun j => by
-    rw [ENNReal.ofReal_mul (K.p_nonneg j), Coupling.wt,
-      ofReal_integral_eq_lintegral_ofReal (hint j) (ae_of_all _ fun ξ => K.q_nonneg j ξ)]
-  have hw0 : ∀ j, 0 ≤ K.wt j := fun j => integral_nonneg fun ξ => K.q_nonneg j ξ
-  have hw1 : ∀ j, ENNReal.ofReal (K.p j * K.wt j) ≤
-      ENNReal.ofReal (K.p j) * ENNReal.ofReal (1 / 2) := fun j => by
-    rw [e1]
-    refine mul_le_mul_right ((lintegral_mono fun ξ => ENNReal.ofReal_le_ofReal (hq j ξ)).trans ?_) _
+  have hint : ∀ i j, Integrable (K.q i j) (𝒢.pair i).chartMeas := fun i j =>
+    Integrable.of_bound (K.meas_q _ _).aestronglyMeasurable 1 (ae_of_all _ fun ξ => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (K.q_nonneg _ _ _)]; exact K.q_le _ _ _)
+  have e1 : ∀ j : 𝒢.ι × 𝒢'.ι, ENNReal.ofReal (𝒢.p j.1 * K.wt j) = ENNReal.ofReal (𝒢.p j.1) *
+      ∫⁻ ξ, ENNReal.ofReal (K.q j.1 j.2 ξ) ∂(𝒢.pair j.1).chartMeas := fun j => by
+    rw [ENNReal.ofReal_mul (𝒢.p_pos _).le, Coupling.wt,
+      ofReal_integral_eq_lintegral_ofReal (hint _ _) (ae_of_all _ fun ξ => K.q_nonneg _ _ ξ)]
+  have hw0 : ∀ j, 0 ≤ K.wt j := fun j => integral_nonneg fun ξ => K.q_nonneg _ _ ξ
+  have row : ∀ i₀, ∀ θ : ℝ, 0 ≤ θ → K.AtMost θ → ∑' j : {j : 𝒢.ι × 𝒢'.ι // j.1 = i₀},
+      ENNReal.ofReal (𝒢.p j.1.1 * K.wt j.1) ≤ ENNReal.ofReal (θ * 𝒢.p i₀) := fun i₀ θ hθ hq => by
+    rw [tsum_fst_fiber (fun j => ENNReal.ofReal (𝒢.p j.1 * K.wt j))]
+    have e2 : ∀ b, ENNReal.ofReal (𝒢.p i₀ * K.wt (i₀, b)) = ENNReal.ofReal (𝒢.p i₀) *
+        ∫⁻ ξ, ENNReal.ofReal (K.q i₀ b ξ) ∂(𝒢.pair i₀).chartMeas := fun b => e1 (i₀, b)
+    rw [tsum_congr e2, ENNReal.tsum_mul_left, ← lintegral_tsum fun j => (K.meas_q i₀ j).ennreal_ofReal.aemeasurable,
+      mul_comm θ, ENNReal.ofReal_mul (𝒢.p_pos i₀).le]
+    refine mul_le_mul_right ((lintegral_mono fun ξ => hq.sum_le i₀ ξ).trans ?_) _
     rw [lintegral_const, measure_univ, mul_one]
-  have b1 : ∀ i₀, ∑' j : {j : K.J // K.i j = i₀}, ENNReal.ofReal (K.p j.1 * K.wt j.1) ≤
-      ENNReal.ofReal (1 / 2 * 𝒢.p i₀) := fun i₀ => by
-    have h1 : ∀ j : {j : K.J // K.i j = i₀}, ENNReal.ofReal (K.p j.1 * K.wt j.1) ≤
-        ENNReal.ofReal (K.p j.1) * ENNReal.ofReal (1 / 2) := fun j => hw1 j.1
-    have h2 := tsum_le_tsum h1
-    rw [ENNReal.tsum_mul_right, K.split i₀, mul_comm (ENNReal.ofReal (𝒢.p i₀)),
-      ← ENNReal.ofReal_mul (by norm_num)] at h2
-    exact h2
-  have b2 : ∀ i₀, ∑' j : {j : K.J // K.i' j = i₀}, ENNReal.ofReal (K.p j.1 * K.wt j.1) ≤
-      ENNReal.ofReal (1 / 2 * 𝒢'.p i₀) := fun i₀ => by
-    have h := K.le i₀ univ MeasurableSet.univ
+  have b2 : ∀ i₀, ∑' j : {j : 𝒢.ι × 𝒢'.ι // j.2 = i₀}, ENNReal.ofReal (𝒢.p j.1.1 * K.wt j.1) ≤
+      ENNReal.ofReal (θ * 𝒢'.p i₀) := fun i₀ => by
+    have h := hq.push_le i₀ univ MeasurableSet.univ
     rw [(hg'.pair i₀).chartMeas_univ, mul_one] at h
-    refine le_trans (le_of_eq (tsum_congr fun j => ?_)) h
+    rw [tsum_snd_fiber (fun j => ENNReal.ofReal (𝒢.p j.1 * K.wt j))]
+    refine le_trans (le_of_eq (tsum_congr fun i => ?_)) h
     rw [e1, preimage_univ, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
   -- the sum
-  have hsupp : ∑' j : K.Act, ENNReal.ofReal (K.p j.1 * K.wt j.1) = K.mass := by
-    refine Eq.trans ?_ (tsum_congr e1)
-    refine tsum_subtype_eq_of_support_subset (s := {j | 0 < K.p j ∧ 0 < K.wt j})
-      (f := fun j => ENNReal.ofReal (K.p j * K.wt j)) fun j hj => ?_
-    have h1 := ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 hj)
-    have h2 : 0 < K.p j := (K.p_nonneg j).lt_of_ne fun h => by
-      rw [← h, zero_mul] at h1; exact lt_irrefl _ h1
-    exact ⟨h2, (mul_pos_iff_of_pos_left h2).1 h1⟩
+  have hall : ∑' j, ENNReal.ofReal (𝒢.p j.1 * K.wt j) = K.mass := by
+    rw [tsum_congr e1, tsum_prod', Coupling.mass]
+  have hsupp : ∑' j : K.Act, ENNReal.ofReal (𝒢.p j.1.1 * K.wt j.1) = K.mass := by
+    refine Eq.trans ?_ hall
+    refine tsum_subtype_eq_of_support_subset (s := {j | 0 < K.wt j})
+      (f := fun j => ENNReal.ofReal (𝒢.p j.1 * K.wt j)) fun j hj => ?_
+    exact (mul_pos_iff_of_pos_left (𝒢.p_pos _)).1 (ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 hj))
   have hfin : K.mass ≠ ∞ := by
     have h1 : K.mass ≤ 1 := by
-      calc K.mass = ∑' j, ENNReal.ofReal (K.p j * K.wt j) := (tsum_congr e1).symm
-        _ = ∑' i₀, ∑' j : {j : K.J // K.i j = i₀}, ENNReal.ofReal (K.p j.1 * K.wt j.1) := by
-            rw [← (Equiv.sigmaFiberEquiv K.i).tsum_eq, tsum_sigma']; rfl
-        _ ≤ ∑' i₀, ENNReal.ofReal (𝒢.p i₀) := tsum_le_tsum fun i₀ => (b1 i₀).trans
-            (ENNReal.ofReal_le_ofReal (by have := 𝒢.p_pos i₀; linarith))
+      calc K.mass = ∑' j, ENNReal.ofReal (𝒢.p j.1 * K.wt j) := hall.symm
+        _ = ∑' i₀, ∑' j : {j : 𝒢.ι × 𝒢'.ι // j.1 = i₀}, ENNReal.ofReal (𝒢.p j.1.1 * K.wt j.1) := by
+            rw [← (Equiv.sigmaFiberEquiv Prod.fst).tsum_eq, tsum_sigma']; rfl
+        _ ≤ ∑' i₀, ENNReal.ofReal (𝒢.p i₀) := tsum_le_tsum fun i₀ =>
+            (row i₀ 1 zero_le_one K.atMost_one).trans_eq (by rw [one_mul])
         _ = 1 := Coll.sum_p_eq hg
     exact (h1.trans_lt ENNReal.one_lt_top).ne
-  have hnn : ∀ j : K.Act, 0 ≤ K.p j.1 * K.wt j.1 := fun j => mul_nonneg j.2.1.le j.2.2.le
-  have hsum : Summable fun j : K.Act => K.p j.1 * K.wt j.1 := by
+  have hnn : ∀ j : K.Act, 0 ≤ 𝒢.p j.1.1 * K.wt j.1 := fun j => mul_nonneg (𝒢.p_pos _).le j.2.le
+  have hsum : Summable fun j : K.Act => 𝒢.p j.1.1 * K.wt j.1 := by
     have h1 := ENNReal.summable_toReal (hsupp.trans_ne hfin)
     exact h1.congr fun j => ENNReal.toReal_ofReal (hnn j)
-  have hinj : ∀ {I : Type} (g : K.J → I) (i₀ : I),
-      ∑' j : {j : K.Act // g j.1 = i₀}, ENNReal.ofReal (K.p j.1.1 * K.wt j.1.1) ≤
-        ∑' j : {j : K.J // g j = i₀}, ENNReal.ofReal (K.p j.1 * K.wt j.1) := fun g i₀ =>
+  have hinj : ∀ {I : Type} (g : 𝒢.ι × 𝒢'.ι → I) (i₀ : I),
+      ∑' j : {j : K.Act // g j.1 = i₀}, ENNReal.ofReal (𝒢.p j.1.1.1 * K.wt j.1.1) ≤
+        ∑' j : {j : 𝒢.ι × 𝒢'.ι // g j = i₀}, ENNReal.ofReal (𝒢.p j.1.1 * K.wt j.1) := fun g i₀ =>
     tsum_comp_le_tsum_of_injective
-      (f := fun j : {j : K.Act // g j.1 = i₀} => (⟨j.1.1, j.2⟩ : {j : K.J // g j = i₀}))
+      (f := fun j : {j : K.Act // g j.1 = i₀} => (⟨j.1.1, j.2⟩ : {j : 𝒢.ι × 𝒢'.ι // g j = i₀}))
       (fun a b h => Subtype.ext (Subtype.ext (congrArg (fun x => x.1) h)))
-      fun j => ENNReal.ofReal (K.p j.1 * K.wt j.1)
-  refine ⟨_, ?_, hsum.hasSum, fun i₀ => (hinj K.i i₀).trans (b1 i₀),
-    fun i₀ => (hinj K.i' i₀).trans (b2 i₀)⟩
+      fun j => ENNReal.ofReal (𝒢.p j.1.1 * K.wt j.1)
+  refine ⟨_, ?_, hsum.hasSum, fun i₀ => (hinj Prod.fst i₀).trans (row i₀ θ hθ hq),
+    fun i₀ => (hinj Prod.snd i₀).trans (b2 i₀)⟩
   refine (ENNReal.ofReal_le_ofReal_iff (tsum_nonneg hnn)).1 ?_
   rw [ENNReal.ofReal_tsum_of_nonneg hnn hsum, hsupp]
   exact hm
@@ -159,27 +153,27 @@ structure BuiltConst where
 
 /-- **Paper `def:coupled-mass` (part 1 of 2: the mass coupled at each level, by construction)** Let `𝒜`,
 `𝒜'` be the evolutions of two standard families and let `K` be a coupling of their images after
-`n = N_c - 1` collisions, as in Paper `prop:first`, with `m_j = ∫ 𝔮_j` and `S = ∑ p_j m_j`. The families
-`ℬ`, `ℬ'` are the evolutions of the pairs `ℓ_j`, `ℓ'_j`, with the weights `p_j m_j / S`, and the couples
+`n = N_c - 1` collisions, as in Paper `prop:first`, with `m_j = ∫ 𝔮_j` and `S = ∑ p_i m_j`, `j = (i,i')`.
+The families `ℬ`, `ℬ'` are the evolutions of the pairs `ℓ_i`, `ℓ'_i'`, with the weights `p_i m_j / S`, and the couples
 `Ks` are the functions and the partner maps of Paper `prop:persistence`, which start from the functions
 `𝔮_j / (K₀ m_j)` and the partner maps of `K`. The sides are the levels `k ≥ 1` of `Ks`, multiplied by
 `K₀`. -/
 def Built (T : Table) (P : Params) (w : WParams) (c : BuiltConst) (n : ℕ) (X : Sides) : Prop :=
   ∃ 𝒜 𝒜' : ℕ → Coll, T.Evolution P w c.k₀ c.C₀ 𝒜 ∧ T.Evolution P w c.k₀ c.C₀ 𝒜' ∧
     P.IsStdFamily w c.B (𝒜 0) ∧ P.IsStdFamily w c.B (𝒜' 0) ∧
-  ∃ K : Coupling T P c.η (1 / 2) (𝒜 n) (𝒜' n), ENNReal.ofReal c.mη ≤ K.mass ∧
-    (∀ j ξ, K.q j ξ ≤ 1 / 2) ∧ (∀ j, (∃ ξ, 0 < K.q j ξ) → FirstProps P K c.K₀ c.e j) ∧
-  ∃ (S : ℝ) (hc : ∀ j : K.Act, 0 < S⁻¹ * (K.p j.1 * K.wt j.1)),
-    HasSum (fun j : K.Act => K.p j.1 * K.wt j.1) S ∧
+  ∃ K : Coupling T P c.η (𝒜 n) (𝒜' n), ENNReal.ofReal c.mη ≤ K.mass ∧
+    (∀ j : (𝒜 n).ι × (𝒜' n).ι, (∃ ξ, 0 < K.q j.1 j.2 ξ) → FirstProps P K c.K₀ c.e j) ∧
+  ∃ (S : ℝ) (hc : ∀ j : K.Act, 0 < S⁻¹ * ((𝒜 n).p j.1.1 * K.wt j.1)),
+    HasSum (fun j : K.Act => (𝒜 n).p j.1.1 * K.wt j.1) S ∧
   ∃ K₁ : T.Couples P
-      (mix (𝒜 n) (fun j : K.Act => K.i j.1) (fun j => K.v j.1) (fun j => S⁻¹ * (K.p j.1 * K.wt j.1)) hc)
-      (mix (𝒜' n) (fun j : K.Act => K.i' j.1) (fun _ => 0) (fun j => S⁻¹ * (K.p j.1 * K.wt j.1)) hc)
+      (mix (𝒜 n) (fun j : K.Act => j.1.1) (fun j => K.v j.1.1 j.1.2) (fun j => S⁻¹ * ((𝒜 n).p j.1.1 * K.wt j.1)) hc)
+      (mix (𝒜' n) (fun j : K.Act => j.1.2) (fun _ => 0) (fun j => S⁻¹ * ((𝒜 n).p j.1.1 * K.wt j.1)) hc)
       (P.ek c.e 0) (P.hk c.C c.e c.η 0) (c.D * P.Hk c.D 1 c.e 0) (P.Hk c.D 1 c.e 0) 1 c.K₀,
-    (∀ (j : K.Act) ξ, K₁.q j j ξ = (c.K₀ * K.wt j.1)⁻¹ * K.q j.1 ξ) ∧
-    (∀ a b : K.Act, a ≠ b → ∀ ξ, K₁.q a b ξ = 0) ∧ (∀ (a b : K.Act) ξ, K₁.V a b ξ = K.V a.1 ξ) ∧
+    (∀ (j : K.Act) ξ, K₁.q j j ξ = (c.K₀ * K.wt j.1)⁻¹ * K.q j.1.1 j.1.2 ξ) ∧
+    (∀ a b : K.Act, a ≠ b → ∀ ξ, K₁.q a b ξ = 0) ∧ (∀ (a b : K.Act) ξ, K₁.V a b ξ = K.V a.1.1 a.1.2 ξ) ∧
   ∃ ℬ ℬ' : ℕ → Coll, T.Evolution P w c.k₀ c.C₀ ℬ ∧ T.Evolution P w c.k₀ c.C₀ ℬ' ∧
-    ℬ 0 = mix (𝒜 n) (fun j : K.Act => K.i j.1) (fun j => K.v j.1) _ hc ∧
-    ℬ' 0 = mix (𝒜' n) (fun j : K.Act => K.i' j.1) (fun _ => 0) _ hc ∧
+    ℬ 0 = mix (𝒜 n) (fun j : K.Act => j.1.1) (fun j => K.v j.1.1 j.1.2) _ hc ∧
+    ℬ' 0 = mix (𝒜' n) (fun j : K.Act => j.1.2) (fun _ => 0) _ hc ∧
   ∃ (π : ∀ k, (ℬ (k + 1)).ι → (ℬ k).ι) (Y : ∀ k, (ℬ (k + 1)).ι → E2 → E2)
     (π' : ∀ k, (ℬ' (k + 1)).ι → (ℬ' k).ι) (Y' : ∀ k, (ℬ' (k + 1)).ι → E2 → E2)
     (Ks : ∀ k, T.Couples P (ℬ k) (ℬ' k) (P.ek c.e k) (P.hk c.C c.e c.η k) (c.D * P.Hk c.D 1 c.e k)
@@ -202,13 +196,13 @@ structure BuiltConst.Ok (c : BuiltConst) (P : Params) (w : WParams) : Prop where
   le_A : (1 + w.Λ) * (c.K₀ * P.δ⁻¹) + c.C₀ * P.δ⁻¹ ≤ c.A * P.δ⁻¹
   C₀_nonneg : 0 ≤ c.C₀
 
-lemma _root_.Billiard3D.Coupling.exists_pos {K : Coupling T P η (1 / 2) 𝒢 𝒢'} (j : K.Act) :
-    ∃ ξ, 0 < K.q j.1 ξ := by
+lemma _root_.Billiard3D.Coupling.exists_pos {K : Coupling T P η 𝒢 𝒢'} (j : K.Act) :
+    ∃ ξ, 0 < K.q j.1.1 j.1.2 ξ := by
   by_contra hn
   push Not at hn
-  have := j.2.2
+  have := j.2
   rw [Coupling.wt, integral_congr_ae (ae_of_all _ fun ξ =>
-    le_antisymm (hn ξ) (K.q_nonneg j.1 ξ)), integral_zero] at this
+    le_antisymm (hn ξ) (K.q_nonneg _ _ ξ)), integral_zero] at this
   exact lt_irrefl _ this
 
 lemma massOf_heq {𝒢 𝒢' ℋ ℋ' : Coll} {e h H Hp M M' : ℝ} (h1 : 𝒢 = ℋ) (h2 : 𝒢' = ℋ')
@@ -246,19 +240,19 @@ lemma BuiltConst.Ok.one_le_H {w : WParams} {c : BuiltConst} (hc : c.Ok P w) : 1 
 theorem Built.paired {w : WParams} {c : BuiltConst} {n : ℕ} {X : Sides} (hT : T.Adm P)
     (hc : c.Ok P w) (h : T.Built P w c n X) :
     T.Paired P w c.A (2 * c.K₀ * c.K₀) (c.H P) P.th (1 / 256) X.𝒜 X.𝒜' X.Q X.Q' X.M := by
-  obtain ⟨𝒜, 𝒜', hE, hE', -, -, K, hKm, hKq, hF, S, hcj, hS, K₁, q1, q2, -, ℬ, ℬ', hEB, hEB', h0,
+  obtain ⟨𝒜, 𝒜', hE, hE', -, -, K, hKm, hF, S, hcj, hS, K₁, q1, q2, -, ℬ, ℬ', hEB, hEB', h0,
     h0', π, Y, π', Y', Ks, hH, hP, rfl⟩ := h
-  obtain ⟨S', hmS, hS', hle, hle'⟩ := K.weights (hE.family n) (hE'.family n) hKq hKm
+  obtain ⟨S', hmS, hS', hle, hle'⟩ := K.weights (hE.family n) (hE'.family n) zero_le_one K.atMost_one hKm
   obtain rfl := hS'.unique hS
   have hS0 : 0 < S' := hc.mη_pos.trans_le hmS
   have hF' : ∀ j : K.Act, FirstProps P K c.K₀ c.e j.1 := fun j => hF j.1 (Coupling.exists_pos j)
-  have ha : ∀ j : K.Act, 0 < K.p j.1 * K.wt j.1 := fun j => mul_pos j.2.1 j.2.2
-  obtain ⟨g1, -, g3, -⟩ := exists_mix hT (hE.pairs n) w (fun j : K.Act => K.i j.1)
-    (fun j => K.v j.1) ha hS' hS0 hle (fun j => (hF' j).bdry.1) hcj
+  have ha : ∀ j : K.Act, 0 < (𝒜 n).p j.1.1 * K.wt j.1 := fun j => mul_pos (Coll.p_pos _ _) j.2
+  obtain ⟨g1, -, g3, -⟩ := exists_mix hT (hE.pairs n) w (fun j : K.Act => j.1.1)
+    (fun j => K.v j.1.1 j.1.2) ha hS' hS0 zero_le_one hle (fun j => (hF' j).bdry.1) hcj
   obtain ⟨-, -, g3', -⟩ := exists_mix hT (hE'.pairs n) w
-    (fun j : K.Act => K.i' j.1) (fun _ => 0) ha hS' hS0 hle' (fun j => (hF' j).bdry.2) hcj
+    (fun j : K.Act => j.1.2) (fun _ => 0) ha hS' hS0 zero_le_one hle' (fun j => (hF' j).bdry.2) hcj
   have hm := (massOf_heq h0 h0' (Ks 0) K₁ hH).trans (massOf_start K (fun j : K.Act => j.1)
-    (hE.pairs n) (zero_lt_one.trans_le hc.one_le_K₀) (fun j => j.2.2) hcj g1 K₁ q1 q2)
+    (hE.pairs n) (zero_lt_one.trans_le hc.one_le_K₀) (fun j => j.2) hcj g1 K₁ q1 q2)
   rw [← h0] at g3
   rw [← h0'] at g3'
   exact hP.paired hT hc.one_le_D hc.one_le_CP hc.η_nonneg hc.e_pos hc.e_le hEB hEB' hc.one_le_K₀
@@ -342,21 +336,21 @@ theorem exists_enters (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Param
   obtain ⟨𝒜, rfl, hE⟩ := hev 𝒢 hG.toIsGenFamily hGp
   obtain ⟨𝒜', rfl, hE'⟩ := hev 𝒢' hG'.toIsGenFamily hGp'
   obtain ⟨K, hKm, hKq, hKp'⟩ := hfirst 𝒜 𝒜' hE hE' hG hG' n (by omega)
-  obtain ⟨S, hmS, hS, hle, hle'⟩ := K.weights (hE.family n) (hE'.family n) hKq hKm
+  obtain ⟨S, hmS, hS, hle, hle'⟩ := K.weights (hE.family n) (hE'.family n) (by norm_num) hKq hKm
   have hS0 : 0 < S := hmη.trans_le hmS
-  have hF0 : ∀ j, (∃ ξ, 0 < K.q j ξ) → FirstProps P K K₀ e j := fun j h1 => by
+  have hF0 : ∀ j : (𝒜 n).ι × (𝒜' n).ι, (∃ ξ, 0 < K.q j.1 j.2 ξ) → FirstProps P K K₀ e j := fun j h1 => by
     obtain ⟨a1, a2, a3, a4, a5, -⟩ := hKp' j h1
     exact ⟨a1, a2, a3, a4, a5⟩
   have hF : ∀ j : K.Act, FirstProps P K K₀ e j.1 := fun j => hF0 j.1 (Coupling.exists_pos j)
-  have ha : ∀ j : K.Act, 0 < K.p j.1 * K.wt j.1 := fun j => mul_pos j.2.1 j.2.2
-  have hc : ∀ j : K.Act, 0 < S⁻¹ * (K.p j.1 * K.wt j.1) := fun j =>
+  have ha : ∀ j : K.Act, 0 < (𝒜 n).p j.1.1 * K.wt j.1 := fun j => mul_pos (Coll.p_pos _ _) j.2
+  have hc : ∀ j : K.Act, 0 < S⁻¹ * ((𝒜 n).p j.1.1 * K.wt j.1) := fun j =>
     mul_pos (inv_pos.2 hS0) (ha j)
-  obtain ⟨g1, g2, g3, κ, g4, g5, g6⟩ := exists_mix hT (hE.pairs n) w (fun j : K.Act => K.i j.1)
-    (fun j => K.v j.1) ha hS hS0 hle (fun j => (hF j).bdry.1) hc
+  obtain ⟨g1, g2, g3, κ, g4, g5, g6⟩ := exists_mix hT (hE.pairs n) w (fun j : K.Act => j.1.1)
+    (fun j => K.v j.1.1 j.1.2) ha hS hS0 (by norm_num) hle (fun j => (hF j).bdry.1) hc
   obtain ⟨g1', g2', g3', κ', g4', g5', g6'⟩ := exists_mix hT (hE'.pairs n) w
-    (fun j : K.Act => K.i' j.1) (fun _ => 0) ha hS hS0 hle' (fun j => (hF j).bdry.2) hc
+    (fun j : K.Act => j.1.2) (fun _ => 0) ha hS hS0 (by norm_num) hle' (fun j => (hF j).bdry.2) hc
   obtain ⟨K₁, hd, -, -, q1, q2, q3⟩ := exists_start hT (hE.pairs n) (hE'.pairs n) hη0.le K
-    (fun j : K.Act => j.1) hK₀ he0 (by linarith : 0 ≤ C) hD hF (fun j => j.2.2) hc g1
+    (fun j : K.Act => j.1) hK₀ he0 (by linarith : 0 ≤ C) hD hF (fun j => j.2) hc g1
   obtain ⟨ℬ, hℬ, hEB⟩ := hev _ g1 g2
   obtain ⟨ℬ', hℬ', hEB'⟩ := hev _ g1' g2'
   have hWA : ∀ {𝒦 : Coll}, 𝒦.W w ≤ ENNReal.ofReal ((1 + w.Λ) * (K₀ * P.δ⁻¹)) →
@@ -377,7 +371,7 @@ theorem exists_enters (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Param
     ℬ ℬ' hEB hEB' K₀ (A * P.δ⁻¹) hK0.le (by positivity) k3 k3' _ _ hℬ hℬ' K₁ hd
   have hBu : T.Built P w bc n (sidesOf K₀ ℬ ℬ' Ks) := by
     rw [hbc]
-    exact ⟨𝒜, 𝒜', hE, hE', hG, hG', K, hKm, hKq, hF0, S, hc, hS, K₁, q1, q2, q3, ℬ, ℬ', hEB, hEB',
+    exact ⟨𝒜, 𝒜', hE, hE', hG, hG', K, hKm, hF0, S, hc, hS, K₁, q1, q2, q3, ℬ, ℬ', hEB, hEB',
       hℬ, hℬ', π, Y, π', Y', Ks, hH0, hPs, rfl⟩
   have hQ := hBu.paired hT (hbc ▸ hok)
   rw [← hH] at hQ

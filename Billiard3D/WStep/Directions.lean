@@ -4,13 +4,14 @@ public import Billiard3D.WStep.DirectionsCore
 public import Billiard3D.Steps.Crushing
 public import Billiard3D.Steps.ImageExtension
 public import Billiard3D.Steps.JacobianCore
+public import Billiard3D.Steps.RefChart
 
 /-!
 # The colliding side: the stretched direction (Paper `sec:aligned`)
 
 Setting as in `Crushing.lean`, but the chart is based at any `ξ₀ ∈ ℝ²`. The base point enters only through
 the bound `‖p(t,ξ) - p_{G_1}‖ ≤ K δ^{1/2}` on `D_*`, `p_{G_1} = p(t,ξ₀)`, with `K² δ ≤ 1 - ν_*`: this is
-`Table.ChartStep`. If `ξ₀ ∈ D_*` it holds with `K = T.Cp c b` (`StarStep.chartStep`).
+`Table.ChartStep` (`RefChart.lean`). If `ξ₀ ∈ D_*` it holds with `K = T.Cp c b` (`StarStep.chartStep`).
 
 * `Table.uStr`: the stretched direction `û(ξ) = π η̂₊(ξ) / ‖π η̂₊(ξ)‖`.
 * `Table.StarStep.fderiv_col`, `Table.StarStep.fderiv_free`: the differential of `𝓕^u_G` (Paper
@@ -37,75 +38,10 @@ variable {T : Table} {P : Params} {ℓ : StdPair} {t : ℝ} {i : Fin T.k} {z : F
 
 /-! ## The chart -/
 
-/-- The setting of Paper `sec:graph`, with a chart based at any point `ξ₀` (also outside `D_*`) such that
-`‖p(t,ξ) - p(t,ξ₀)‖ ≤ K δ^{1/2}` on `D_*`, and `K² δ ≤ 1 - ν_*`. -/
-structure ChartStep (T : Table) (P : Params) (ℓ : StdPair) (t : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ)
-    (Ds : Set E2) (ξ₀ : E2) (R : E3 ≃ₗᵢ[ℝ] E3) (K : ℝ) : Prop where
-  st : T.StarStep P ℓ t i z Ds
-  rot : R e3 = T.imVel ℓ.toStdGraph t ξ₀
-  near : ∀ ξ ∈ Ds, ‖T.imVel ℓ.toStdGraph t ξ - T.imVel ℓ.toStdGraph t ξ₀‖ ≤ K * √P.δ
-  small : K ^ 2 * P.δ ≤ 1 - P.νs P.a
-
-/-- If `ξ₀ ∈ D_*` the bound holds with `K = C_p`. -/
-lemma StarStep.chartStep (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
-    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀) :
-    T.ChartStep P ℓ t i z Ds ξ₀ R (T.Cp P.toTableConst P.b) :=
-  ⟨h, hR, fun _ hξ => h.norm_imVel_sub_le hξ hξ₀, T.small_gr P.δ_pos h.small⟩
-
 namespace ChartStep
 
 variable (h : T.ChartStep P ℓ t i z Ds ξ₀ R K)
 include h
-
-lemma near' (hξ : ξ ∈ Ds) : ‖T.imVel ℓ.toStdGraph t ξ - R e3‖ ≤ K * √P.δ := h.rot ▸ h.near ξ hξ
-
-lemma near_sq (hξ : ξ ∈ Ds) : ‖T.imVel ℓ.toStdGraph t ξ - R e3‖ ^ 2 ≤ 1 - P.νs P.a := by
-  refine (pow_le_pow_left₀ (norm_nonneg _) (h.near' hξ) 2).trans ?_
-  rw [mul_pow, Real.sq_sqrt P.δ_pos.le]
-  exact h.small
-
-lemma half_le_inner (hξ : ξ ∈ Ds) : 1 / 2 ≤ ⟪R e3, T.imVel ℓ.toStdGraph t ξ⟫ := by
-  have h1 := @norm_sub_sq_real _ _ _ (T.imVel ℓ.toStdGraph t ξ) (R e3)
-  rw [h.st.norm_imVel hξ, R.norm_map, norm_e3, real_inner_comm] at h1
-  have h2 := h.near_sq hξ
-  have h3 := P.νs_pos P.a_pos
-  linarith
-
-/-- Paper `lem:expansion`, in this chart. -/
-lemma expansion_bound (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) :
-    (P.νe P.a)⁻¹ * ‖ξ' - ξ‖ ≤
-      ‖T.Fu ℓ.toStdGraph t R ξ₀ ξ' - T.Fu ℓ.toStdGraph t R ξ₀ ξ‖ := by
-  obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = T.imPos ℓ.toStdGraph t ξ' - T.imPos ℓ.toStdGraph t ξ := ⟨_, rfl⟩
-  have e : T.Fu ℓ.toStdGraph t R ξ₀ ξ' - T.Fu ℓ.toStdGraph t R ξ₀ ξ = projE (R.symm Δ) := by
-    rw [Fu, Fu, ← map_sub, ← map_sub, hΔ, sub_sub_sub_cancel_right]
-  have hm := (abs_fl_le_fm_iff _ _).1 (h.st.monotone_image _ ⟨_, ⟨ξ, hξ, rfl⟩, rfl⟩
-    _ ⟨_, ⟨ξ', hξ', rfl⟩, rfl⟩)
-  change ⟪T.imPos ℓ.toStdGraph t ξ' - T.imPos ℓ.toStdGraph t ξ, T.imVel ℓ.toStdGraph t ξ⟫ ≤ 0 ∧
-    0 ≤ ⟪T.imPos ℓ.toStdGraph t ξ' - T.imPos ℓ.toStdGraph t ξ, T.imVel ℓ.toStdGraph t ξ'⟫ at hm
-  rw [← hΔ] at hm
-  have hν := P.νs_pos P.a_pos
-  have hν1 := P.νs_lt_one P.a_pos
-  have hνe := P.νe_pos P.a_pos
-  have key : ∀ ζ ∈ Ds, |⟪Δ, T.imVel ℓ.toStdGraph t ζ - R e3⟫| ≤ ‖Δ‖ * √(1 - P.νs P.a) :=
-    fun ζ hζ => (abs_real_inner_le_norm _ _).trans
-      (mul_le_mul_of_nonneg_left (Real.le_sqrt_of_sq_le (h.near_sq hζ)) (norm_nonneg _))
-  have k1 := abs_le.1 (key ξ hξ)
-  have k2 := abs_le.1 (key ξ' hξ')
-  rw [inner_sub_right] at k1 k2
-  have k3 : ((R.symm Δ) 2) ^ 2 ≤ ‖Δ‖ ^ 2 * (1 - P.νs P.a) := by
-    have : (‖Δ‖ * √(1 - P.νs P.a)) ^ 2 = ‖Δ‖ ^ 2 * (1 - P.νs P.a) := by
-      rw [mul_pow, Real.sq_sqrt (by linarith)]
-    rw [← this, symm_two, real_inner_comm]
-    exact sq_le_sq' (by linarith) (by linarith)
-  have k4 : P.νe P.a * ‖Δ‖ ≤ ‖projE (R.symm Δ)‖ := by
-    refine le_of_sq_le_sq ?_ (norm_nonneg _)
-    rw [mul_pow, sq, P.νe_mul_self P.a_pos, norm_sq_projE, LinearIsometryEquiv.norm_map]
-    linarith
-  have h2 := (separation_star h.st.const h.st.gen h.st.small₀ h.st.step h.st.star).2 ξ hξ ξ' hξ'
-  have h3 := (ℓ.norm_sub_le_norm_pos_sub ξ ξ').trans h2
-  rw [← hΔ, ← P.νe_mul_self P.a_pos, mul_assoc] at h3
-  rw [e, inv_mul_le_iff₀ hνe]
-  exact h3.trans (mul_le_mul_of_nonneg_left k4 hνe.le)
 
 lemma hasFDerivAt_Fu (hξ : ξ ∈ Ds) : HasFDerivAt (T.Fu ℓ.toStdGraph t R ξ₀)
     (fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) ξ) ξ :=

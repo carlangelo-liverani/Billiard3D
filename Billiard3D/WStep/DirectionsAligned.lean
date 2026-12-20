@@ -42,7 +42,8 @@ structure ChartExt (T : Table) (P : Params) (ℓ : StdPair) (t : ℝ) (i : Fin T
     (P.νe P.a)⁻¹ * ‖y - x‖ ≤ ‖F y - F x‖
   det_ne : ∀ x ∈ T.starCl ℓ.toStdGraph t i z Ds, (fderiv ℝ F x).det ≠ 0
 
-/-- The extension exists (Paper `lem:extension`, in this chart). -/
+/-- The extension of `𝓕^u_G` to `T.starCl`, that is to `closure D_*`, without the points with `h = 0` if the points
+of `D_*` collide: Paper `lem:extension` on all the compact sets `K` at the same time. -/
 lemma ChartStep.exists_ext (h : T.ChartStep P ℓ t i z Ds ξ₀ R K) :
     ∃ F, T.ChartExt P ℓ t i z Ds ξ₀ R F := by
   set S := T.starCl ℓ.toStdGraph t i z Ds with hS

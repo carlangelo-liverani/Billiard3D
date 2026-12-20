@@ -29,8 +29,8 @@ variable {T : Table} {P : Params}
 lemma ek_zero (e : ℝ) : P.ek e 0 = e := by rw [Params.ek, pow_zero, one_mul]
 
 /-- The mass on a moved piece, as a measure `wMeas` of the pair after the collision. -/
-lemma Rotated.lintegral_eq (_hT : T.Adm P) {r K c₀ : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin 3 → ℤ)}
-    {t : E3 × ℍ} {Y : E2 → E2} {m : ℝ} (hℓ : P.IsInitialPair ℓ) (h : T.Rotated P r K c₀ ℓ a t ℓt Y m)
+lemma Rotated.lintegral_eq (_hT : T.Adm P) {r K : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin 3 → ℤ)}
+    {t : E3 × ℍ} {Y : E2 → E2} {m : ℝ} (hℓ : P.IsInitialPair ℓ) (h : T.Rotated P r K ℓ a t ℓt Y m)
     {g : E2 → ℝ} (hg : ∀ ξ ∈ ℓ.D, ξ ∉ Y '' ℓt.D → g ξ = 0)
     (f : E3 × E3 → ℝ≥0∞) :
     ∫⁻ ξ, f (T.hitO P.sf a (move ℓ.center t (ℓ.phase ξ))) * ENNReal.ofReal (g ξ) ∂ℓ.chartMeas =
@@ -55,15 +55,15 @@ lemma eventually_rpow_le {p : ℝ} (hp : 0 < p) {x : ℝ} (hx : 0 < x) :
     exact this.mono_left nhdsWithin_le_nhds
   exact h1.eventually_le_const hx
 
-lemma back_num₁ {β η₀ e₀ c₀ e₁ L ω : ℝ} (hη₀ : 0 < η₀) (he₀ : 0 < e₀) (hc₀ : 0 < c₀) (he₁ : 0 < e₁)
-    (hβ : 0 < β) (hL0 : 0 < L) (hω : 0 < ω) : ∃ η > 0, η ≤ η₀ ∧ ∃ e > 0, e ≤ e₀ ∧ e ≤ c₀ ∧
+lemma back_num₁ {β η₀ e₀ e₁ L ω : ℝ} (hη₀ : 0 < η₀) (he₀ : 0 < e₀) (he₁ : 0 < e₁)
+    (hβ : 0 < β) (hL0 : 0 < L) (hω : 0 < ω) : ∃ η > 0, η ≤ η₀ ∧ ∃ e > 0, e ≤ e₀ ∧
       e ^ (2 * β) ≤ e₁ ∧ (η + e ^ β) * L ≤ ω / 2 := by
-  obtain ⟨e, ⟨⟨⟨he3, he4⟩, he5⟩, he6⟩, he⟩ := (((((eventually_le_nhds he₀).filter_mono
-    nhdsWithin_le_nhds).and ((eventually_le_nhds hc₀).filter_mono nhdsWithin_le_nhds)).and
+  obtain ⟨e, ⟨⟨he3, he5⟩, he6⟩, he⟩ := ((((eventually_le_nhds he₀).filter_mono
+    nhdsWithin_le_nhds).and
     (eventually_rpow_le (by linarith : 0 < 2 * β) he₁)).and
     (eventually_rpow_le hβ (by positivity : 0 < ω / (4 * L)))).and
       (self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)) |>.exists
-  refine ⟨min η₀ (ω / (4 * L)), by positivity, min_le_left _ _, e, he, he3, he4, he5, ?_⟩
+  refine ⟨min η₀ (ω / (4 * L)), by positivity, min_le_left _ _, e, he, he3, he5, ?_⟩
   calc (min η₀ (ω / (4 * L)) + e ^ β) * L ≤ (ω / (4 * L) + ω / (4 * L)) * L :=
         mul_le_mul_of_nonneg_right (add_le_add (min_le_right _ _) he6) hL0.le
     _ = ω / 2 := by field_simp; norm_num
@@ -100,10 +100,10 @@ lemma back_num₂ {γ N H ω r B : ℝ} (hγ : 0 < γ) (hN0 : 0 ≤ N) (hH : 0 �
   linarith
 
 /-- The last comparison, with the numbers already chosen. -/
-lemma back_core (_hT : T.Adm P) (hδ : P.c * (2 * P.δ) ^ P.γ ≤ Real.log 2) {r K c₀ κ H N s ε : ℝ}
+lemma back_core (_hT : T.Adm P) (hδ : P.c * (2 * P.δ) ^ P.γ ≤ Real.log 2) {r K κ H N s ε : ℝ}
     (hr : 0 < r) (hK : 1 ≤ K) (hκ1 : κ * (8 * K) ≤ 1) {ℓ ℓt ℓo : StdPair}
     {a : Fin T.k × (Fin 3 → ℤ)} {t : E3 × ℍ} {Y Yo : E2 → E2} {m mo : ℝ} (hℓ : P.IsInitialPair ℓ)
-    (ht : T.Rotated P r K c₀ ℓ a t ℓt Y m) (ho : T.Rotated P r K c₀ ℓ a (0, 1) ℓo Yo mo) {g : E2 → ℝ}
+    (ht : T.Rotated P r K ℓ a t ℓt Y m) (ho : T.Rotated P r K ℓ a (0, 1) ℓo Yo mo) {g : E2 → ℝ}
     (hg : ∀ ξ ∈ ℓ.D, 0 ≤ g ξ ∧ g ξ ≤ 1) (hgH : ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, |g ξ - g ζ| ≤ H * ‖ξ - ζ‖)
     (hg0 : ∀ ξ ∈ ℓ.D, κ * r ≤ ‖ξ‖ → g ξ = 0) (hH : 0 ≤ H) (hN : 0 ≤ N)
     {e hh Hq Hp M M' : ℝ} (Kc : T.Couples P (.single ℓt) (.single ℓo) e hh Hq Hp M M')
@@ -115,7 +115,7 @@ lemma back_core (_hT : T.Adm P) (hδ : P.c * (2 * P.δ) ^ P.γ ≤ Real.log 2) {
     {y : E2} (hy : y ∈ ℓo.D) : m * Kc.q' () y ≤ mo * g (Yo y) + E := by
   have hK0 : 0 < K := by linarith
   have hE0 : 0 ≤ E := le_trans (by positivity) hE
-  have hgt : ∀ {t' : E3 × ℍ} {ℓ' : StdPair} {Y' : E2 → E2} {m' : ℝ}, T.Rotated P r K c₀ ℓ a t' ℓ' Y' m' →
+  have hgt : ∀ {t' : E3 × ℍ} {ℓ' : StdPair} {Y' : E2 → E2} {m' : ℝ}, T.Rotated P r K ℓ a t' ℓ' Y' m' →
       ∀ ξ ∈ ℓ.D, ξ ∉ Y' '' ℓ'.D → g ξ = 0 := fun {t' ℓ' Y' m'} h' ξ hξ hY => by
     refine hg0 ξ hξ (not_lt.1 fun h => hY (h'.ball_subset hr hK (mem_ball_zero_iff.2 (h.trans_le ?_))))
     rw [le_div_iff₀ (by positivity)]
@@ -175,11 +175,11 @@ lemma back_core (_hT : T.Adm P) (hδ : P.c * (2 * P.δ) ^ P.γ ≤ Real.log 2) {
 `n` collisions is, up to a small error, at most the mass that the piece gives to `Q`. -/
 theorem back_to_pair (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params, P.SameBut P₀ → P.δ ≤ δ₀ →
     T.Adm P → ∀ (w : WParams) (k₀ : ℕ) (C₀ : ℝ), 0 < C₀ → T.Evolves P w k₀ C₀ →
-    ∀ K ≥ 1, ∃ κ > 0, κ * (8 * K) ≤ 1 ∧ ∃ R₀ > 0, ∀ c₀ > 0, ∀ r, 0 < r → r ≤ R₀ → ∀ H > 0, ∀ ω > 0,
+    ∀ K ≥ 1, ∃ κ > 0, κ * (8 * K) ≤ 1 ∧ ∃ R₀ > 0, ∀ r, 0 < r → r ≤ R₀ → ∀ H > 0, ∀ ω > 0,
     ∃ θ > 0, ∀ (ℓ : StdPair)
       (a : Fin T.k × (Fin 3 → ℤ)) (t : E3 × ℍ) (ℓt ℓo : StdPair) (Y Yo : E2 → E2) (m mo : ℝ),
-      P.IsInitialPair ℓ → T.Rotated P r K c₀ ℓ a t ℓt Y m →
-      T.Rotated P r K c₀ ℓ a (0, 1) ℓo Yo mo → ‖t - (0, 1)‖ ≤ θ →
+      P.IsInitialPair ℓ → T.Rotated P r K ℓ a t ℓt Y m →
+      T.Rotated P r K ℓ a (0, 1) ℓo Yo mo → ‖t - (0, 1)‖ ≤ θ →
       (∀ ξ ∈ ℓ.D, ‖T.hitO P.sf a (move ℓ.center t (ℓ.phase ξ)) - T.hitO P.sf a (ℓ.phase ξ)‖ ≤
             K * ‖t - (0, 1)‖) →
       ∀ g : E2 → ℝ, (∀ ξ ∈ ℓ.D, 0 ≤ g ξ ∧ g ξ ≤ 1) →
@@ -204,7 +204,7 @@ theorem back_to_pair (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params
     huni P hP (hδ.trans ((min_le_right _ _).trans (min_le_left _ _))) hT
   obtain ⟨CP, hCP, η₀, hη₀, e₀, he₀, hfol⟩ := hfol P hP (hδ.trans (min_le_left _ _)) hT
   obtain ⟨κ, hκ, hκ1, R₀, hR₀, hcou⟩ := rotated_couples hT hU hlogP hK
-  refine ⟨κ, hκ, hκ1, R₀, hR₀, fun c₀ hc₀ r hr hrR H hH ω hω => ?_⟩
+  refine ⟨κ, hκ, hκ1, R₀, hR₀, fun r hr hrR H hH ω hω => ?_⟩
   obtain ⟨G, hG, hcou⟩ := hcou r hr hrR
   obtain ⟨e₁, he₁, hcou⟩ := hcou H hH
   obtain ⟨Cb, hCb, hbd⟩ := exists_bdry_le P hr
@@ -219,7 +219,7 @@ theorem back_to_pair (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params
   have hW0 : 0 ≤ W := by rw [hW]; positivity
   obtain ⟨L, hL⟩ : ∃ L, L = CP * (1 + (1 + G) * W) / (1 - P.th) := ⟨_, rfl⟩
   have hL0 : 0 < L := by rw [hL]; positivity
-  obtain ⟨η, hη0, hη1, e, he, he3, he4, he5, he6⟩ := back_num₁ hη₀ he₀ hc₀ he₁ hβ hL0 hω
+  obtain ⟨η, hη0, hη1, e, he, he3, he5, he6⟩ := back_num₁ hη₀ he₀ he₁ hβ hL0 hω
   have hloss : CP * (η + e ^ P.bet) * (1 + (1 + G) * W) / (1 - P.th) ≤ ω / 2 := by
     have e1 : CP * (η + e ^ P.bet) * (1 + (1 + G) * W) / (1 - P.th) = (η + e ^ P.bet) * L := by
       rw [hL]; ring
@@ -239,7 +239,7 @@ theorem back_to_pair (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params
     have : 0 < P.ek e 0 := by rwa [ek_zero]
     exact le_mul_of_one_le_left (by positivity) (hD.trans (P.le_cA hD0))
   have hHk0 : 0 ≤ P.Hk D 1 e 0 := P.Hk_nonneg hD0 zero_le_one he
-  obtain ⟨Kc, hq, hdens, hedge, hcos, hV⟩ := hcou c₀ ℓ a t ℓt ℓo Y Yo m mo (by rwa [ek_zero]) ht ho htθ
+  obtain ⟨Kc, hq, hdens, hedge, hV⟩ := hcou ℓ a t ℓt ℓo Y Yo m mo ht ho htθ
     hcl g hg hgH hg0 (P.hk C e η 0) (D * P.Hk D 1 e 0) (P.Hk D 1 e 0)
     (by
       rw [Params.hk, pow_zero, one_mul]
@@ -260,7 +260,7 @@ theorem back_to_pair (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params
   obtain ⟨𝒜', h0', hE'⟩ := hev (.single ℓo) (hfam ho.pair) fun _ => ho.pair
   obtain ⟨hS, hq', hmass⟩ := hfol η e hη0.le hη1 he he3 w k₀ C₀ 𝒜 𝒜' hE hE' G W hG hW0
     (by rw [h0]; exact hWs ht.pair ht.dom) (by rw [h0']; exact hWs ho.pair ho.dom) _ _ h0 h0' Kc hdens
-    hedge hcos
+    hedge
   have hmass := hmass n Q Qm hQ hQm hQQ
   have hq'' : ∀ y ∈ ℓo.D, ∀ y₂ ∈ ℓo.D, |Kc.q' () y - Kc.q' () y₂| ≤ N * ‖y - y₂‖ ^ P.γ :=
     fun y hy y₂ hy₂ => by
@@ -281,7 +281,7 @@ theorem back_to_pair (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params
   -- the sets
   have hA : MeasurableSet ((T.Fbs P.sf)^[n] ⁻¹' Qm) := (measurable_Fbs.iterate n) hQm
   have hA' : MeasurableSet ((T.Fbs P.sf)^[n] ⁻¹' Q) := (measurable_Fbs.iterate n) hQ
-  have hgt : ∀ {t' : E3 × ℍ} {ℓ' : StdPair} {Y' : E2 → E2} {m' : ℝ}, T.Rotated P r K c₀ ℓ a t' ℓ' Y' m' →
+  have hgt : ∀ {t' : E3 × ℍ} {ℓ' : StdPair} {Y' : E2 → E2} {m' : ℝ}, T.Rotated P r K ℓ a t' ℓ' Y' m' →
       ∀ ξ ∈ ℓ.D, ξ ∉ Y' '' ℓ'.D → g ξ = 0 := fun {t' ℓ' Y' m'} h' ξ hξ hY => by
     refine hg0 ξ hξ (not_lt.1 fun h => hY (h'.ball_subset hr hK (mem_ball_zero_iff.2 (h.trans_le ?_))))
     rw [le_div_iff₀ (by positivity)]

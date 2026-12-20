@@ -8,10 +8,10 @@ public import Billiard3D.Cones.LocalCones
 * `distances_free`, `Hit.dist_identity`, `Hit.distances`: Paper `lem:distances` for free flight and
   for one collision, following the paper's proof (`eq:dist-free`, `eq:dist-identity`).
 * `ItinChain t x x' y y'`: an explicit model of "the orbits of `x` and `x'` have the same
-  itinerary on `[0,t)` and are at `y`, `y'` at time `t`". It is a finite list of steps, each of
+  itinerary on `(0,t]` and are at `y`, `y'` at time `t`". It is a finite list of steps, each of
   which is either a free flight of both orbits, or one collision of both orbits with the same
   sphere followed by free flight (two `Hit`s of the same sphere). The interlacing condition of the paper
-  (`max{T_k,T_k'} < min{T_{k+1},T_{k+1}'}`) is exactly what allows to cut `[0,t)` at times `t_k`
+  (`max{T_k,T_k'} < min{T_{k+1},T_{k+1}'}`) is exactly what allows to cut `(0,t]` at times `t_k`
   between consecutive collisions, as in the proof of Paper `cor:secant-block`.
 * `ItinChain.monotone_inv`, `ItinChain.distances`: the general cases of Paper `lem:monotone-inv`
   and `lem:distances`, by induction on the chain ("by iterating").
@@ -130,7 +130,7 @@ lemma Hit.fm_le {c : E} {r : ℝ} (hr : 0 < r) {x x' : E × E} (h : Hit c r x)
 
 /-! ## Same itinerary: chains of steps -/
 
-/-- `ItinChain t x x' y y'`: the orbits of `x` and `x'` have the same itinerary on `[0,t)` and
+/-- `ItinChain t x x' y y'`: the orbits of `x` and `x'` have the same itinerary on `(0,t]` and
 `Φₜx = y`, `Φₜx' = y'`. The time interval is cut into steps (at times `t_k` with
 `max{T_k,T_k'} < t_k < min{T_{k+1},T_{k+1}'}`, as in the proof of Paper `cor:secant-block`); each step
 of duration `s` is either free flight of both orbits (`free`), or a collision of both orbits with

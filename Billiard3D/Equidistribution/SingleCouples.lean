@@ -89,8 +89,8 @@ lemma exists_single_couples (_hT : T.Adm P) {ℓ ℓ' : StdPair} (h : T.IsPair P
     rw [ENNReal.ofReal_one, one_mul, mul_one]
     exact hdens A hA
 
-lemma Rotated.norm_le {r K c₀ : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin 3 → ℤ)} {t : E3 × ℍ}
-    {Y : E2 → E2} {m : ℝ} (h : T.Rotated P r K c₀ ℓ a t ℓt Y m) (hr : 0 < r) {ζ : E2}
+lemma Rotated.norm_le {r K : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin 3 → ℤ)} {t : E3 × ℍ}
+    {Y : E2 → E2} {m : ℝ} (h : T.Rotated P r K ℓ a t ℓt Y m) (hr : 0 < r) {ζ : E2}
     (hζ : ζ ∈ ℓt.D) : ‖Y ζ‖ ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ K * ‖Y ζ‖ := by
   have h0 : (0 : E2) ∈ ℓt.D := h.dom ▸ mem_ball_self hr
   have k1 := h.contr ζ hζ 0 h0
@@ -98,8 +98,8 @@ lemma Rotated.norm_le {r K c₀ : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin
   rw [h.zero, sub_zero, sub_zero] at k1 k2
   exact ⟨k1, k2⟩
 
-lemma Rotated.ball_subset {r K c₀ : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin 3 → ℤ)} {t : E3 × ℍ}
-    {Y : E2 → E2} {m : ℝ} (h : T.Rotated P r K c₀ ℓ a t ℓt Y m) (hr : 0 < r) (hK : 1 ≤ K) :
+lemma Rotated.ball_subset {r K : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × (Fin 3 → ℤ)} {t : E3 × ℍ}
+    {Y : E2 → E2} {m : ℝ} (h : T.Rotated P r K ℓ a t ℓt Y m) (hr : 0 < r) (hK : 1 ≤ K) :
     ball 0 (r / (2 * K)) ⊆ Y '' ℓt.D := by
   have hK0 : 0 < K := by linarith
   rw [h.dom]
@@ -110,9 +110,9 @@ lemma Rotated.ball_subset {r K c₀ : ℝ} {ℓ ℓt : StdPair} {a : Fin T.k × 
     linarith
 
 /-- **Paper `eq:rot-partner`** The partners of the points of the moved piece. -/
-lemma rotated_partner (hT : T.Adm P) : ∃ C ≥ 1, ∃ d₁ > 0, ∀ {r K c₀ d : ℝ} {ℓ ℓt ℓo : StdPair}
+lemma rotated_partner (hT : T.Adm P) : ∃ C ≥ 1, ∃ d₁ > 0, ∀ {r K d : ℝ} {ℓ ℓt ℓo : StdPair}
     {a : Fin T.k × (Fin 3 → ℤ)} {t : E3 × ℍ} {Y Yo : E2 → E2} {m mo : ℝ}, 0 < r → 1 ≤ K →
-    T.Rotated P r K c₀ ℓ a t ℓt Y m → T.Rotated P r K c₀ ℓ a (0, 1) ℓo Yo mo → 0 < d → d ≤ d₁ →
+    T.Rotated P r K ℓ a t ℓt Y m → T.Rotated P r K ℓ a (0, 1) ℓo Yo mo → 0 < d → d ≤ d₁ →
     C * d ≤ r / 2 →
     (∀ ξ ∈ ℓ.D, ‖T.hitO P.sf a (move ℓ.center t (ℓ.phase ξ)) - T.hitO P.sf a (ℓ.phase ξ)‖ ≤ d) →
     ‖T.xf P.sf ℓt.toStdGraph 0 - T.xf P.sf ℓo.toStdGraph 0‖ ≤ d ∧
@@ -121,7 +121,7 @@ lemma rotated_partner (hT : T.Adm P) : ∃ C ≥ 1, ∃ d₁ > 0, ∀ {r K c₀ 
         |u| ≤ C * d ∧ ‖ℓt.vel ζ - ℓo.vel ζ'‖ ≤ C * d := by
   obtain ⟨C, d₁, hC, hd₁, hp⟩ := partner_exists T P.toTableConst P.a_pos P.b_pos P.Z_pos P.γ_pos
   refine ⟨C, hC, d₁, hd₁, ?_⟩
-  intro r K c₀ d ℓ ℓt ℓo a t Y Yo m mo hr hK ht ho hd hdd hCd hcl
+  intro r K d ℓ ℓt ℓo a t Y Yo m mo hr hK ht ho hd hdd hCd hcl
   have key : ∀ ζ ∈ ℓt.D, ∀ ζ₀ ∈ ℓo.D, Yo ζ₀ = Y ζ →
       ‖T.xf P.sf ℓt.toStdGraph ζ - T.xf P.sf ℓo.toStdGraph ζ₀‖ ≤ d := fun ζ hζ ζ₀ hζ₀ e => by
     rw [ht.xf_eq ζ hζ, ho.xf_eq ζ₀ hζ₀, e, move_zero_one]

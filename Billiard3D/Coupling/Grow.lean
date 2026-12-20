@@ -17,8 +17,9 @@ noncomputable section
 
 namespace Billiard3D
 
-/-- `r_N = C_G ρ₀ ν^N`. In the paper the rate is `λ`; here it is `ν = νe a = λ^{1/4}`, the rate of
-contraction of the charts (`lem:expansion`). -/
+/-- `r_N = C_G ρ₀ ν^N`. In the paper the rate is `λ`, the contraction of the curves going back one collision; here
+it is the larger `ν = νe a = λ^{1/4}` of Paper `lem:expansion`, because the distances are estimated along chords
+(`BackTo.dist_le`). The rate is used only in the proof of Paper `prop:first`, and any rate `< 1` is enough. -/
 def Params.rN (P : Params) (CG ρ₀ : ℝ) (N : ℕ) : ℝ := CG * ρ₀ * P.νe P.a ^ N
 
 /-- **Paper `def:close`** The points `x_j = 𝓕_♭^N(x̂_j)` of `ℓ_j^♭`, `j = 1,2`, stay close for `N`

@@ -358,7 +358,7 @@ lemma loss_c (hT : T.Adm P) (hℓ : T.IsPair P ℓ) (hℓ' : T.IsPair P ℓ') {C
 
 end
 
-/-- **Paper `lem:loss`** In the setting of `def:update`, the mass that `ℓ` loses is `q₋ μ^♭_ℓ`, with
+/-- Paper `lem:loss` in integrated form (the statement of the paper is `loss_sets`). In the setting of `def:update`, the mass that `ℓ` loses is `q₋ μ^♭_ℓ`, with
 `q₋ = q - q₁∘𝓕_♭`: first, `0 ≤ q₋ ≤ q`, and `q₋ ≤ 𝔡̄ q + ε_*` at distance at least
 `e^{2β}` from `𝓧`; then the Hölder constants of `q₁∘𝓕_♭` and `q₋`; finally the bound of the lost mass. -/
 theorem loss (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ C₀, ∃ CL ≥ 1, ∃ δ₀ > 0, ∀ P : Params,
@@ -410,7 +410,8 @@ theorem loss (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ C₀, ∃ C
     (hsmall P hP (hδ.trans (min_le_right _ _))).distE_le hC he hh hCe hpart hqM hM0 hA
     (fun ξ hξ ζ hζ => (hB ξ hξ ζ hζ).2) hb hclose hpush
 
-/-- The summable form of Paper `lem:loss` (the set where the loss is large): the points where the loss is large are in a set `N₁ ℓ`,
+/-- **Paper `lem:loss`** The loss `q₋ = q - q₁∘𝓕_♭` is at most `𝔡̄ q + ε_*` outside a small set (that
+`0 ≤ q₋ ≤ q` is in `loss`): the points where the loss is large are in a set `N₁ ℓ`,
 or their partners are in a set `N₂ ℓ'`; the two sets depend only on the pair and on `e`, and their
 measures are at most `C_L e^{2β}` times the boundary. -/
 theorem loss_sets (T : Table) (P₀ : Params) {C : ℝ} (hC : 1 ≤ C) : ∃ CL ≥ 1, ∃ δ₀ > 0, ∀ P : Params,

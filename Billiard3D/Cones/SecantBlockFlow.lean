@@ -22,9 +22,8 @@ finite horizon.
 
 ## Conventions
 
-The paper writes `[0,t)` and `[δ₀,t)` for the intervals of the collision times. With the convention that
-the state at a collision time is the outgoing one (Paper, §2, and `Flow.lean`) the intervals are
-`(0,t]` (in `Table.SameItin`) and `(δ₀,t]` (in `Table.NoColAfter`).
+The state at a collision time is the outgoing one (Paper, §2, and `Flow.lean`). Hence the intervals of the
+collision times are `(0,t]` (in `Table.SameItin`) and `(δ₀,t]` (in `Table.NoColAfter`).
 -/
 
 @[expose] public section
@@ -357,12 +356,11 @@ theorem secant_block_flow_of {τmax κ c₀ : ℝ} {M : ℕ} (hτ0 : 0 ≤ τmax
     (hitin _ hx _ hx').exists_sChain hτ hκ hM hM1 hδ₀ (hWΩ hx) (hWΩ hx') (hδ _ hx) (hδ _ hx')
 
 /-- **Paper `cor:secant-block` (last claim)** If the points of `W` have at least `M + 1` collisions up to
-time `t`, the first cone parameter at time `t` is `χ^M a₀`, whatever `a > 0` is. (The paper has
-`a ≥ 0`; only `a > 0` is used.) -/
+time `t`, the first cone parameter at time `t` is `χ^M a₀`, whatever `a ≥ 0` is. -/
 theorem secant_block_flow_good {τmax κ c₀ : ℝ} {M : ℕ} (hτ0 : 0 < τmax)
     (hτ : ∀ x ∈ T.Omega, T.HasCol x ∧ T.tau1 x ≤ τmax) (hκ0 : 0 ≤ κ)
     (hκ : ∀ i, κ ≤ (T.radius i)⁻¹) (hc₀ : 0 ≤ c₀) (hM : T.MildTangency c₀ M)
-    {W : Set (E3 × E3)} (hWΩ : W ⊆ T.Omega) {a b t δ₀ : ℝ} (ha : 0 < a) (hb : 0 ≤ b)
+    {W : Set (E3 × E3)} (hWΩ : W ⊆ T.Omega) {a b t δ₀ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hW : LocalCone a b W) (hitin : ∀ x ∈ W, ∀ x' ∈ W, ∃ n, M ≤ n ∧ T.SameItinN (n + 1) t x x')
     (hδ : ∀ x ∈ W, T.NoColAfter δ₀ t x) :
     LocalCone ((1 + 2 * τmax)⁻¹ ^ M * ((1 + 2 * τmax)⁻¹ * min (κ / 2 * c₀) (1 / 4)))

@@ -198,7 +198,8 @@ lemma partners_of_good {T : Table} {P : Params} (hT : T.Adm P) {Ch : ℝ} (hCh :
     refine le_trans (le_of_eq ?_) k5
     rw [← norm_tshift_sub v', tshift_tshift, sub_add_cancel]
 
-/-- `first_encounter`, with two more properties of the functions `𝔮_j`: the Hölder bound for the
+/-- `first_encounter`, with more properties of the functions `𝔮_j`, `j = (i,i')`: the coupled mass is at most half of
+the measure of each pair; the Hölder bound for the
 distance of the positions, and `𝔮_j ≤ M_j e^{-2β} dist(ξ,∂D)`. The last property is that each couple
 is an initial coupling (Paper `def:initial`); the pairs of the first family are translated by `v_j`. -/
 theorem first_encounter_pos (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params,
@@ -208,27 +209,27 @@ theorem first_encounter_pos (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P :
     T.Equi P w B cE ε → ∃ (nη : ℕ) (mη : ℝ), 0 < mη ∧ ∀ 𝒜 𝒜' : ℕ → Coll,
       T.Evolution P w k₀ C₀ 𝒜 → T.Evolution P w k₀ C₀ 𝒜' →
       P.IsStdFamily w B (𝒜 0) → P.IsStdFamily w B (𝒜' 0) → ∀ n ≥ nη,
-      ∃ K : Coupling T P η (1 / 2) (𝒜 n) (𝒜' n), ENNReal.ofReal mη ≤ K.mass ∧
-        (∀ j ξ, K.q j ξ ≤ 1 / 2) ∧ ∀ j, (∃ ξ, 0 < K.q j ξ) →
-        (((𝒜 n).pair (K.i j)).bdry ≤ K₀ * P.δ⁻¹ ∧ ((𝒜' n).pair (K.i' j)).bdry ≤ K₀ * P.δ⁻¹) ∧
-        (∃ M, (∀ ξ, K.q j ξ ≤ M) ∧ M ≤ K₀ * ∫ ξ, K.q j ξ ∂((𝒜 n).pair (K.i j)).chartMeas ∧
-          ∀ ξ ∈ ((𝒜 n).pair (K.i j)).D, ∀ ζ ∈ ((𝒜 n).pair (K.i j)).D, |K.q j ξ - K.q j ζ| ≤
-            e ^ (-(2 * P.bet * P.γ)) * M * ‖T.xf P.sf ((𝒜 n).pair (K.i j)).toStdGraph ξ -
-              T.xf P.sf ((𝒜 n).pair (K.i j)).toStdGraph ζ‖ ^ P.γ ∧
-            |K.q j ξ - K.q j ζ| ≤ e ^ (-(2 * P.bet * P.γ)) * M *
-              ‖((𝒜 n).pair (K.i j)).pos ξ - ((𝒜 n).pair (K.i j)).pos ζ‖ ^ P.γ) ∧
-        (∃ M, (∀ ξ, K.q j ξ ≤ M) ∧ M ≤ K₀ * ∫ ξ, K.q j ξ ∂((𝒜 n).pair (K.i j)).chartMeas ∧
-          ∀ ξ ∈ ((𝒜 n).pair (K.i j)).D, K.q j ξ ≤
-            M * ((e ^ (2 * P.bet))⁻¹ * Metric.infDist ξ ((𝒜 n).pair (K.i j)).Dᶜ)) ∧
-        (∀ ξ ∈ ((𝒜 n).pair (K.i j)).D, 0 < K.q j ξ →
-          ‖((𝒜 n).pair (K.i j)).vel ξ - ((𝒜' n).pair (K.i' j)).vel (K.V j ξ)‖ ≤ e ∧
-          ‖tshift (K.v j) (T.xf P.sf ((𝒜 n).pair (K.i j)).toStdGraph ξ) -
-            T.xf P.sf ((𝒜' n).pair (K.i' j)).toStdGraph (K.V j ξ)‖ ≤ e ^ (2 * P.bet)) ∧
+      ∃ K : Coupling T P η (𝒜 n) (𝒜' n), ENNReal.ofReal mη ≤ K.mass ∧
+        K.AtMost (1 / 2) ∧ ∀ j : (𝒜 n).ι × (𝒜' n).ι, (∃ ξ, 0 < K.q j.1 j.2 ξ) →
+        (((𝒜 n).pair j.1).bdry ≤ K₀ * P.δ⁻¹ ∧ ((𝒜' n).pair j.2).bdry ≤ K₀ * P.δ⁻¹) ∧
+        (∃ M, (∀ ξ, K.q j.1 j.2 ξ ≤ M) ∧ M ≤ K₀ * ∫ ξ, K.q j.1 j.2 ξ ∂((𝒜 n).pair j.1).chartMeas ∧
+          ∀ ξ ∈ ((𝒜 n).pair j.1).D, ∀ ζ ∈ ((𝒜 n).pair j.1).D, |K.q j.1 j.2 ξ - K.q j.1 j.2 ζ| ≤
+            e ^ (-(2 * P.bet * P.γ)) * M * ‖T.xf P.sf ((𝒜 n).pair j.1).toStdGraph ξ -
+              T.xf P.sf ((𝒜 n).pair j.1).toStdGraph ζ‖ ^ P.γ ∧
+            |K.q j.1 j.2 ξ - K.q j.1 j.2 ζ| ≤ e ^ (-(2 * P.bet * P.γ)) * M *
+              ‖((𝒜 n).pair j.1).pos ξ - ((𝒜 n).pair j.1).pos ζ‖ ^ P.γ) ∧
+        (∃ M, (∀ ξ, K.q j.1 j.2 ξ ≤ M) ∧ M ≤ K₀ * ∫ ξ, K.q j.1 j.2 ξ ∂((𝒜 n).pair j.1).chartMeas ∧
+          ∀ ξ ∈ ((𝒜 n).pair j.1).D, K.q j.1 j.2 ξ ≤
+            M * ((e ^ (2 * P.bet))⁻¹ * Metric.infDist ξ ((𝒜 n).pair j.1).Dᶜ)) ∧
+        (∀ ξ ∈ ((𝒜 n).pair j.1).D, 0 < K.q j.1 j.2 ξ →
+          ‖((𝒜 n).pair j.1).vel ξ - ((𝒜' n).pair j.2).vel (K.V j.1 j.2 ξ)‖ ≤ e ∧
+          ‖tshift (K.v j.1 j.2) (T.xf P.sf ((𝒜 n).pair j.1).toStdGraph ξ) -
+            T.xf P.sf ((𝒜' n).pair j.2).toStdGraph (K.V j.1 j.2 ξ)‖ ≤ e ^ (2 * P.bet)) ∧
         (∀ A : Set E2, MeasurableSet A →
-          ((𝒜 n).pair (K.i j)).chartMeas {ξ | 0 < K.q j ξ ∧ K.V j ξ ∈ A} ≤
-            ENNReal.ofReal K₀ * ((𝒜' n).pair (K.i' j)).chartMeas A) ∧
-        T.IsInitialCoupling P K₀ η e (((𝒜 n).pair (K.i j)).shift (K.v j)) ((𝒜' n).pair (K.i' j))
-          (K.q j) (K.V j) (K.u j) := by
+          ((𝒜 n).pair j.1).chartMeas {ξ | 0 < K.q j.1 j.2 ξ ∧ K.V j.1 j.2 ξ ∈ A} ≤
+            ENNReal.ofReal K₀ * ((𝒜' n).pair j.2).chartMeas A) ∧
+        T.IsInitialCoupling P K₀ η e (((𝒜 n).pair j.1).shift (K.v j.1 j.2)) ((𝒜' n).pair j.2)
+          (K.q j.1 j.2) (K.V j.1 j.2) (K.u j.1 j.2) := by
   obtain ⟨δ₁, hδ₁, hgrow⟩ := grow T P₀
   obtain ⟨δ₂, hδ₂, hδlog⟩ := exists_delta_log P₀
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun P hP hδ hT w k₀ C₀ B cE hk₀ hC₀ hB hcE hcE1 => ?_⟩
@@ -449,113 +450,102 @@ theorem first_encounter_pos (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P :
       obtain ⟨h1, h2, h3, -⟩ := hy i i' ξ hi hi' hξ hξρ
       exact ⟨h1, h2.trans (min_le_left _ _), h3.trans (min_le_left _ _)⟩) hmap hL hL'
   refine ⟨K, hKm, hKq, fun j hj => ?_⟩
-  obtain ⟨hi, hi', eV, ev, α, hα, hq⟩ := hKj j hj
+  obtain ⟨hi, hi', eV, ev, α, hα, hq⟩ := hKj j.1 j.2 hj
   have hHK : H ≤ K₀ * P.δ⁻¹ := by
     rw [hH, hK₀]
     have := inv_pos.2 hδ0
     gcongr
     linarith
-  have hqpos : ∀ ξ, 0 < K.q j ξ → ‖ξ - (d _ (K.i j)).2.2.1‖ < ρ₀ := fun ξ h => by
+  have hqpos : ∀ ξ, 0 < K.q j.1 j.2 ξ → ‖ξ - (d _ j.1).2.2.1‖ < ρ₀ := fun ξ h => by
     rw [hq] at h
     exact tent_pos hρ0 ((mul_pos_iff_of_pos_left hα).1 h)
-  have hqα : ∀ ξ, K.q j ξ ≤ α := fun ξ => by
+  have hqα : ∀ ξ, K.q j.1 j.2 ξ ≤ α := fun ξ => by
     rw [hq]; exact mul_le_of_le_one_right hα.le (tent_le_one hρ0 ξ)
-  have hαm : α ≤ K₀ * ∫ ξ, K.q j ξ ∂((𝒜 n).pair (K.i j)).chartMeas := by
+  have hαm : α ≤ K₀ * ∫ ξ, K.q j.1 j.2 ξ ∂((𝒜 n).pair j.1).chartMeas := by
     rw [hq]
-    have h1 := (hE.pairs n (K.i j)).std.integral_tent_ge hlog hρ0 (hballD _ hi) hα.le
+    have h1 := (hE.pairs n j.1).std.integral_tent_ge hlog hρ0 (hballD _ hi) hα.le
     have h2 : 0 ≤ α * (ρ₀ ^ 2 / (16 * P.δ ^ 2)) := by positivity
     have h3 : 16 * P.δ ^ 2 / ρ₀ ^ 2 ≤ K₀ := by linarith
     calc α = 16 * P.δ ^ 2 / ρ₀ ^ 2 * (α * (ρ₀ ^ 2 / (16 * P.δ ^ 2))) := by field_simp
       _ ≤ _ := mul_le_mul h3 h1 h2 (by linarith)
   -- the center of the disc, where `𝔮_j` has its maximum
-  have hctr : (d _ (K.i j)).2.2.1 ∈ ((𝒜 n).pair (K.i j)).D :=
+  have hctr : (d _ j.1).2.2.1 ∈ ((𝒜 n).pair j.1).D :=
     hballD _ hi (Metric.mem_ball_self hρ0)
-  have hqctr : K.q j (d _ (K.i j)).2.2.1 = α := by rw [hq]; simp [tent]
-  have hsup : sSup (K.q j '' ((𝒜 n).pair (K.i j)).D) = α :=
+  have hqctr : K.q j.1 j.2 (d _ j.1).2.2.1 = α := by rw [hq]; simp [tent]
+  have hsup : sSup (K.q j.1 j.2 '' ((𝒜 n).pair j.1).D) = α :=
     IsGreatest.csSup_eq ⟨⟨_, hctr, hqctr⟩, by rintro _ ⟨ξ, -, rfl⟩; exact hqα ξ⟩
   suffices hmain : _ ∧ _ ∧ _ ∧ _ ∧ _ by
     obtain ⟨m1, m2, m3, m4, m5⟩ := hmain
-    have ex := fun ξ => Table.xf_shift (v := K.v j) P.sf ((𝒜 n).pair (K.i j)).toStdGraph (T := T) ξ
-    refine ⟨m1, ⟨α, hqα, hαm, m2⟩, m3, m4, m5, ⟨fun ξ _ => ⟨K.q_nonneg j ξ, K.q_le j ξ⟩,
+    have ex := fun ξ => Table.xf_shift (v := K.v j.1 j.2) P.sf ((𝒜 n).pair j.1).toStdGraph (T := T) ξ
+    refine ⟨m1, ⟨α, hqα, hαm, m2⟩, m3, m4, m5, ⟨fun ξ _ => ⟨K.q_nonneg _ _ ξ, K.q_le _ _ ξ⟩,
       ⟨_, hctr, hqctr ▸ hα⟩, fun ξ hξ h => ?_, m1, hsup.trans_le hαm, fun ξ hξ ζ hζ => ?_,
-      fun ξ hξ h => ?_, fun A hA => ?_, fun ξ hξ ζ hζ h h' => ?_⟩⟩
-    · obtain ⟨p1, -, p3⟩ := K.partner j ξ hξ h
+      fun ξ hξ h => ?_, fun A hA => ?_⟩⟩
+    · obtain ⟨p1, -, p3⟩ := K.partner j.1 j.2 ξ hξ h
       refine ⟨(ex ξ).symm ▸ p1, le_trans (le_of_eq ?_) p3⟩
       unfold Table.gapB
-      rw [show T.Bf P.sf (((𝒜 n).pair (K.i j)).shift (K.v j)).toStdGraph ξ = _ from
-        Table.Bf_shift P.sf ((𝒜 n).pair (K.i j)).toStdGraph ξ]
+      rw [show T.Bf P.sf (((𝒜 n).pair j.1).shift (K.v j.1 j.2)).toStdGraph ξ = _ from
+        Table.Bf_shift P.sf ((𝒜 n).pair j.1).toStdGraph ξ]
     · have k := (m2 ξ hξ ζ hζ).1
-      rw [← norm_tshift_sub (K.v j)] at k
+      rw [← norm_tshift_sub (K.v j.1 j.2)] at k
       refine (k.trans (le_of_eq ?_))
       rw [← hsup]
       exact congrArg₂ (fun x y => _ * _ * ‖x - y‖ ^ P.γ) (ex ξ).symm (ex ζ).symm
     · obtain ⟨p1, p2⟩ := m4 ξ hξ h
       exact ⟨p1, (congrArg (fun x => ‖x - _‖) (ex ξ)).trans_le p2⟩
-    · have hsub : {ξ ∈ ((𝒜 n).pair (K.i j)).D | 0 < K.q j ξ ∧ K.V j ξ ∈ A} ⊆
-          {ξ | 0 < K.q j ξ ∧ K.V j ξ ∈ A} := fun ξ hξ => hξ.2
+    · have hsub : {ξ ∈ ((𝒜 n).pair j.1).D | 0 < K.q j.1 j.2 ξ ∧ K.V j.1 j.2 ξ ∈ A} ⊆
+          {ξ | 0 < K.q j.1 j.2 ξ ∧ K.V j.1 j.2 ξ ∈ A} := fun ξ hξ => hξ.2
       exact (measure_mono hsub).trans (m5 A hA)
-    · refine (congrArg₂ (fun x y => ‖x - y‖) (ex ξ) (ex ζ)).trans_le ?_
-      rw [norm_tshift_sub]
-      refine (hchart P _ rfl rfl rfl hT (hE.pairs n (K.i j)) ξ hξ ζ hζ).2.2.trans ?_
-      have k1 := hqpos ξ h
-      have k2 := hqpos ζ h'
-      rw [norm_sub_rev] at k2
-      have k3 : ‖ξ - ζ‖ ≤ 2 * ρ₀ := by
-        linarith [norm_sub_le_norm_sub_add_norm_sub ξ (d _ (K.i j)).2.2.1 ζ]
-      rw [← eηv]
-      refine (mul_le_mul_of_nonneg_left k3 hCf0.le).trans ?_
-      linarith
   refine ⟨⟨(hd _ _ hi).1.bdry_le.trans hHK, (hd _ _ hi').1.bdry_le.trans hHK⟩,
     fun ξ hξ ζ hζ => ⟨?_, ?_⟩, ⟨α, hqα, hαm, fun ξ _ => ?_⟩, fun ξ hξ h => ?_,
     fun A _ => ?_⟩
   · rw [hq]
     refine tent_holder hρ0 hCf0 (norm_nonneg _) hα.le hγ (by linarith [P.γ_lt]) he heb ?_
-    have h1 := (hchart P _ rfl rfl rfl hT (hE.pairs n (K.i j)) ξ hξ ζ hζ).2.1
+    have h1 := (hchart P _ rfl rfl rfl hT (hE.pairs n j.1) ξ hξ ζ hζ).2.1
     rwa [inv_mul_le_iff₀ hCf0] at h1
   · rw [hq]
     refine tent_holder hρ0 hCf0 (norm_nonneg _) hα.le hγ (by linarith [P.γ_lt]) he heb ?_
-    exact (((𝒜 n).pair (K.i j)).norm_sub_le_norm_pos_sub ζ ξ).trans
+    exact (((𝒜 n).pair j.1).norm_sub_le_norm_pos_sub ζ ξ).trans
       (le_mul_of_one_le_left (norm_nonneg _) hCf)
   · rw [hq]
     refine mul_le_mul_of_nonneg_left ?_ hα.le
     have hb0 := Real.rpow_pos_of_pos he (2 * P.bet)
-    have hne : (((𝒜 n).pair (K.i j)).Dᶜ).Nonempty := by
+    have hne : (((𝒜 n).pair j.1).Dᶜ).Nonempty := by
       rw [nonempty_compl]
       intro h
-      have := (hE.pairs n (K.i j)).std.isGen.graph.admissible.isBounded
+      have := (hE.pairs n j.1).std.isGen.graph.admissible.isBounded
       rw [h] at this
       exact NormedSpace.unbounded_univ ℝ E2 this
-    have h1 : ρ₀ - ‖ξ - (d _ (K.i j)).2.2.1‖ ≤
-        Metric.infDist ξ ((𝒜 n).pair (K.i j)).Dᶜ := by
+    have h1 : ρ₀ - ‖ξ - (d _ j.1).2.2.1‖ ≤
+        Metric.infDist ξ ((𝒜 n).pair j.1).Dᶜ := by
       refine (Metric.le_infDist hne).2 fun y hy => ?_
-      have h2 : ρ₀ ≤ ‖y - (d _ (K.i j)).2.2.1‖ := by
+      have h2 : ρ₀ ≤ ‖y - (d _ j.1).2.2.1‖ := by
         by_contra hlt
         exact hy (hballD _ hi (mem_ball_iff_norm.2 (not_le.1 hlt)))
-      have h3 := norm_sub_le_norm_sub_add_norm_sub y ξ (d _ (K.i j)).2.2.1
+      have h3 := norm_sub_le_norm_sub_add_norm_sub y ξ (d _ j.1).2.2.1
       rw [dist_comm, dist_eq_norm]
       linarith
     refine max_le (mul_nonneg (inv_pos.2 hb0).le Metric.infDist_nonneg) ?_
     have h4 : (ρ₀)⁻¹ ≤ (e ^ (2 * P.bet))⁻¹ :=
       inv_anti₀ hb0 (heb.trans (div_le_self hρ0.le hCf))
-    calc 1 - ‖ξ - (d _ (K.i j)).2.2.1‖ / ρ₀ = ρ₀⁻¹ * (ρ₀ - ‖ξ - (d _ (K.i j)).2.2.1‖) := by
+    calc 1 - ‖ξ - (d _ j.1).2.2.1‖ / ρ₀ = ρ₀⁻¹ * (ρ₀ - ‖ξ - (d _ j.1).2.2.1‖) := by
           field_simp
-      _ ≤ ρ₀⁻¹ * Metric.infDist ξ ((𝒜 n).pair (K.i j)).Dᶜ := by gcongr
+      _ ≤ ρ₀⁻¹ * Metric.infDist ξ ((𝒜 n).pair j.1).Dᶜ := by gcongr
       _ ≤ _ := mul_le_mul_of_nonneg_right h4 Metric.infDist_nonneg
   · rw [eV, ev]
     exact (hy _ _ ξ hi hi' hξ (hqpos ξ h)).2.2.2
   · rw [eV]
-    have hsub : {ξ | 0 < K.q j ξ ∧ (y (K.i j) (K.i' j) ξ).1 ∈ A} ⊆
-        {ξ | ‖ξ - (d _ (K.i j)).2.2.1‖ < ρ₀ ∧ (y (K.i j) (K.i' j) ξ).1 ∈ A} :=
+    have hsub : {ξ | 0 < K.q j.1 j.2 ξ ∧ (y j.1 j.2 ξ).1 ∈ A} ⊆
+        {ξ | ‖ξ - (d _ j.1).2.2.1‖ < ρ₀ ∧ (y j.1 j.2 ξ).1 ∈ A} :=
       fun ξ hξ => ⟨hqpos ξ hξ.1, hξ.2⟩
     refine (measure_mono hsub).trans ((hmap _ hi _ hi' A).trans ?_)
     gcongr
     linarith
 
 /-- **Paper `prop:first`** Under `(c_E,ε)`-equidistribution, with `ε` small, two standard families
-have, after `n ≥ n_η` collisions, an `η`-coupling of mass at least `m_η`. Each couple with `𝔮_j ≢ 0` is
+have, after `n ≥ n_η` collisions, an `η`-coupling of mass at least `m_η`. Each couple with `𝔮_ij ≢ 0` is
 an initial coupling (Paper `def:initial`) with constants `K₀`, `η`, `e` (Paper: `ē`), where `K₀` depends on
 `c_E` but not on `η`, `e`, `ε`, nor on the partition and the time of `def:E`. The pairs of the first family
-are translated by `v_j ∈ ℤ³`, since we work on the lift of the torus. -/
+are translated by `v_ij ∈ ℤ³`, since we work on the lift of the torus. -/
 theorem first_encounter (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params,
     P.SameBut P₀ → P.δ ≤ δ₀ → T.Adm P →
     ∀ (w : WParams) (k₀ : ℕ) (C₀ B cE : ℝ), 1 ≤ k₀ → 0 < C₀ → 2 * C₀ ≤ B → 0 < cE → cE ≤ 1 →
@@ -563,10 +553,10 @@ theorem first_encounter (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Par
     T.Equi P w B cE ε → ∃ (nη : ℕ) (mη : ℝ), 0 < mη ∧ ∀ 𝒜 𝒜' : ℕ → Coll,
       T.Evolution P w k₀ C₀ 𝒜 → T.Evolution P w k₀ C₀ 𝒜' →
       P.IsStdFamily w B (𝒜 0) → P.IsStdFamily w B (𝒜' 0) → ∀ n ≥ nη,
-      ∃ K : Coupling T P η (1 / 2) (𝒜 n) (𝒜' n), ENNReal.ofReal mη ≤ K.mass ∧
-        (∀ j ξ, K.q j ξ ≤ 1 / 2) ∧ ∀ j, (∃ ξ, 0 < K.q j ξ) →
-        T.IsInitialCoupling P K₀ η e (((𝒜 n).pair (K.i j)).shift (K.v j)) ((𝒜' n).pair (K.i' j))
-          (K.q j) (K.V j) (K.u j) := by
+      ∃ K : Coupling T P η (𝒜 n) (𝒜' n), ENNReal.ofReal mη ≤ K.mass ∧
+        ∀ i j, (∃ ξ, 0 < K.q i j ξ) →
+        T.IsInitialCoupling P K₀ η e (((𝒜 n).pair i).shift (K.v i j)) ((𝒜' n).pair j)
+          (K.q i j) (K.V i j) (K.u i j) := by
   obtain ⟨δ₀, hδ₀, h⟩ := first_encounter_pos T P₀
   refine ⟨δ₀, hδ₀, fun P hP hδ hT w k₀ C₀ B cE hk₀ hC₀ hB hcE hcE1 => ?_⟩
   obtain ⟨K₀, hK₀, h⟩ := h P hP hδ hT w k₀ C₀ B cE hk₀ hC₀ hB hcE hcE1
@@ -577,7 +567,7 @@ theorem first_encounter (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Par
   refine ⟨ε', hε', fun ε hε hεε' hEqui => ?_⟩
   obtain ⟨nη, mη, hmη, h⟩ := h ε hε hεε' hEqui
   refine ⟨nη, mη, hmη, fun 𝒜 𝒜' hE hE' hS hS' n hn => ?_⟩
-  obtain ⟨K, hKm, hKq, hK⟩ := h 𝒜 𝒜' hE hE' hS hS' n hn
-  exact ⟨K, hKm, hKq, fun j hj => (hK j hj).2.2.2.2.2⟩
+  obtain ⟨K, hKm, -, hK⟩ := h 𝒜 𝒜' hE hE' hS hS' n hn
+  exact ⟨K, hKm, fun i j hj => (hK (i, j) hj).2.2.2.2.2⟩
 
 end Billiard3D

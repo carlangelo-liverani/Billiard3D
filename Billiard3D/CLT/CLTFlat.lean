@@ -286,7 +286,7 @@ private lemma Setup.cov_decay_aux (h : T.Setup P w k₀ C₀ B Nc) {α F β G : 
       _ = (1 + F) * C * θ⁻¹ * θ ^ (n + 1) := by rw [pow_succ]; field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) (by positivity)
 
-/-- Decay of correlations for adapted Hölder functions. -/
+/-- **Paper `eq:CLT-dec`** Decay of correlations for adapted Hölder functions. -/
 theorem Setup.cov_decay (h : T.Setup P w k₀ C₀ B Nc) {α F β G : ℝ} {f g : E3 × E3 → ℝ}
     (hα : P.γ ≤ α) (hα1 : α ≤ 1) (hf : T.DynHolder P.sf α F f) (hβ : 0 < β) (hβ1 : β ≤ 1)
     (hg : T.DynHolder P.sf β G g) (hg0 : ∫ x, g x ∂(T.muFlat P.sf) = 0) :

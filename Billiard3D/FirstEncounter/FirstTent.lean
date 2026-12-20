@@ -172,8 +172,8 @@ lemma tsum_snd_fiber {α β : Type*} (f : α × β → ℝ≥0∞) (b : β) :
 open Classical in
 /-- **The coupling** (last step of the proof of Paper `prop:first`). Let `L`, `L'` be sets of pairs of
 `𝒢` and `𝒢'`, of weights at least `m`, such that the points of the disc of radius `ρ₀` of `ℓ ∈ L`
-have partners in each `ℓ' ∈ L'`. Each `ℓ` is split into copies `(ℓ,ℓ')`, of weights proportional to
-those of the pairs of `L'`, with the fraction `α φ_ℓ` (`0` if `ℓ ∉ L`), `φ_ℓ` the tent. -/
+have partners in each `ℓ' ∈ L'`. The fractions are `𝔮_{ℓℓ'} = a p_{ℓ'} φ_ℓ` (`0` for the other couples), with
+`φ_ℓ` the tent; at most half of the measure of each pair is coupled. -/
 theorem exists_coupling {T : Table} {P : Params} {η : ℝ} {𝒢 𝒢' : Coll}
     (hδ : P.c * (2 * P.δ) ^ P.γ ≤ Real.log 2) (hG : P.IsGenFamily 𝒢) (hG' : P.IsGenFamily 𝒢')
     (hp : ∀ i, T.IsPair P (𝒢.pair i)) {L : Set 𝒢.ι} {L' : Set 𝒢'.ι}
@@ -189,11 +189,10 @@ theorem exists_coupling {T : Table} {P : Params} {η : ℝ} {𝒢 𝒢' : Coll}
       {ξ | ‖ξ - ctr i‖ < ρ₀ ∧ V i i' ξ ∈ A} ≤ ENNReal.ofReal κ * (𝒢'.pair i').chartMeas A)
     (hL : ENNReal.ofReal m ≤ ∑' i : L, ENNReal.ofReal (𝒢.p i))
     (hL' : ENNReal.ofReal m ≤ ∑' i : L', ENNReal.ofReal (𝒢'.p i)) :
-    ∃ K : Coupling T P η (1 / 2) 𝒢 𝒢',
-      ENNReal.ofReal (m * ρ₀ ^ 2 / (32 * κ * P.δ ^ 2)) ≤ K.mass ∧ (∀ j ξ, K.q j ξ ≤ 1 / 2) ∧
-      ∀ j, (∃ ξ, 0 < K.q j ξ) → K.i j ∈ L ∧ K.i' j ∈ L' ∧ K.V j = V (K.i j) (K.i' j) ∧
-        K.v j = v (K.i j) (K.i' j) ∧
-        ∃ α > 0, K.q j = fun ξ => α * tent (ctr (K.i j)) ρ₀ ξ := by
+    ∃ K : Coupling T P η 𝒢 𝒢',
+      ENNReal.ofReal (m * ρ₀ ^ 2 / (32 * κ * P.δ ^ 2)) ≤ K.mass ∧ K.AtMost (1 / 2) ∧
+      ∀ i j, (∃ ξ, 0 < K.q i j ξ) → i ∈ L ∧ j ∈ L' ∧ K.V i j = V i j ∧ K.v i j = v i j ∧
+        ∃ α > 0, K.q i j = fun ξ => α * tent (ctr i) ρ₀ ξ := by
   have hδ0 := P.δ_pos
   have hc := 𝒢.countable
   have hc' := 𝒢'.countable
@@ -257,60 +256,73 @@ theorem exists_coupling {T : Table} {P : Params} {η : ℝ} {𝒢 𝒢' : Coll}
     · rw [hqin j h'.1 h'.2] at h
       exact ⟨h'.1, h'.2, tent_pos hρ ((mul_pos_iff_of_pos_left hα0).1 h)⟩
     · rw [hqout j h'] at h; exact absurd h (lt_irrefl _)
-  let K : Coupling T P η (1 / 2) 𝒢 𝒢' :=
-    { J := 𝒢.ι × 𝒢'.ι
-      i := fun j => j.1
-      i' := fun j => j.2
-      v := fun j => v j.1 j.2
-      p := fun j => 𝒢.p j.1 * g j.2
-      q := q
-      V := fun j => V j.1 j.2
-      u := fun j => u j.1 j.2
-      p_nonneg := fun j => mul_nonneg (𝒢.p_pos _).le (hg0 _)
-      split := fun i₀ => by
-        rw [tsum_fst_fiber (fun j => ENNReal.ofReal (𝒢.p j.1 * g j.2))]
-        simp_rw [ENNReal.ofReal_mul (𝒢.p_pos i₀).le]
-        rw [ENNReal.tsum_mul_left, hgs, mul_one]
-      meas_q := fun j => by
-        by_cases h : j.1 ∈ L ∧ j.2 ∈ L'
-        · rw [hqin j h.1 h.2]; exact (continuous_tent.measurable).const_mul α
-        · rw [hqout j h]; exact measurable_const
-      q_nonneg := fun j ξ => (hqb j ξ).1
-      q_le := fun j ξ => (hqb j ξ).2.trans (by norm_num)
-      partner := fun j ξ hξ h => by
-        obtain ⟨h1, h2, h3⟩ := hqpos j ξ h
+  have hwd : ∀ i i' A, ENNReal.ofReal (𝒢.p i) * ((𝒢.pair i).chartMeas.withDensity fun ξ =>
+      ENNReal.ofReal (g i' * q (i, i') ξ)) A = ENNReal.ofReal (𝒢.p i * g i') *
+        ((𝒢.pair i).chartMeas.withDensity fun ξ => ENNReal.ofReal (q (i, i') ξ)) A := fun i i' A => by
+    have e : (fun ξ => ENNReal.ofReal (g i' * q (i, i') ξ)) =
+        ENNReal.ofReal (g i') • fun ξ => ENNReal.ofReal (q (i, i') ξ) := by
+      funext ξ; rw [ENNReal.ofReal_mul (hg0 i')]; rfl
+    rw [e, withDensity_smul' _ _ ENNReal.ofReal_ne_top, smul_apply, smul_eq_mul, ← mul_assoc,
+      ENNReal.ofReal_mul (𝒢.p_pos i).le]
+  have hsum : ∀ i ξ, ∑' i', ENNReal.ofReal (g i' * q (i, i') ξ) ≤ ENNReal.ofReal (1 / 2) := fun i ξ => by
+    calc _ ≤ ∑' i', ENNReal.ofReal (g i') * ENNReal.ofReal (1 / 2) := tsum_le_tsum fun i' => by
+          rw [← ENNReal.ofReal_mul (hg0 i')]
+          exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (hqb _ ξ).2 (hg0 i'))
+      _ = _ := by rw [ENNReal.tsum_mul_right, hgs, one_mul]
+  have hpush : ∀ i₀, ∀ A : Set E2, ∑' i, ENNReal.ofReal (𝒢.p i) *
+      ((𝒢.pair i).chartMeas.withDensity fun ξ => ENNReal.ofReal (g i₀ * q (i, i₀) ξ)) (V i i₀ ⁻¹' A) ≤
+        ENNReal.ofReal (1 / 2 * 𝒢'.p i₀) * (𝒢'.pair i₀).chartMeas A := fun i₀ A => by
+    simp only [hwd]
+    by_cases hi : i₀ ∈ L'
+    · have hgi : g i₀ = 𝒢'.p i₀ / M' := by rw [hg]; exact ite_eq_left hi
+      calc _ ≤ ∑' i, L.indicator (fun i => ENNReal.ofReal (𝒢.p i)) i *
+            (ENNReal.ofReal (g i₀ * α * κ) * (𝒢'.pair i₀).chartMeas A) := by
+            refine tsum_le_tsum fun i => ?_
+            by_cases h : i ∈ L
+            · rw [indicator_of_mem h, ENNReal.ofReal_mul (𝒢.p_pos i).le, mul_assoc,
+                ENNReal.ofReal_mul (mul_nonneg (hg0 i₀) hα0.le), ENNReal.ofReal_mul (hg0 i₀),
+                mul_assoc, mul_assoc]
+              gcongr
+              rw [hqin (i, i₀) h hi]
+              refine (withDensity_tent_le hρ hα0.le _).trans ?_
+              gcongr
+              exact hmap i h i₀ hi A
+            · rw [hqout (i, i₀) fun h' => h h'.1]
+              simp
+        _ = ENNReal.ofReal (M * (g i₀ * α * κ)) * (𝒢'.pair i₀).chartMeas A := by
+            rw [ENNReal.tsum_mul_right, ← hMe, ← mul_assoc, ← ENNReal.ofReal_mul hM0.le]
+        _ ≤ _ := by
+            gcongr ENNReal.ofReal ?_ * _
+            have k := haM M (le_max_left _ _)
+            have e : M * (g i₀ * α * κ) = a * M * κ * 𝒢'.p i₀ := by
+              rw [hgi, hα]; field_simp
+            rw [e]
+            exact mul_le_mul_of_nonneg_right k (𝒢'.p_pos i₀).le
+    · have hgi : g i₀ = 0 := by rw [hg]; exact ite_eq_right hi
+      simp [hgi]
+  have hpos : ∀ i i' ξ, 0 < g i' * q (i, i') ξ → 0 < g i' ∧ 0 < q (i, i') ξ := fun i i' ξ h => by
+    have h1 : 0 < g i' := (hg0 i').lt_of_ne fun h0 => by rw [← h0, zero_mul] at h; exact lt_irrefl _ h
+    exact ⟨h1, (mul_pos_iff_of_pos_left h1).1 h⟩
+  let K : Coupling T P η 𝒢 𝒢' :=
+    { q := fun i i' ξ => g i' * q (i, i') ξ
+      V := V
+      u := u
+      v := v
+      meas_q := fun i i' => by
+        refine Measurable.const_mul ?_ _
+        by_cases h : i ∈ L ∧ i' ∈ L'
+        · rw [hqin (i, i') h.1 h.2]; exact (continuous_tent.measurable).const_mul α
+        · rw [hqout (i, i') h]; exact measurable_const
+      q_nonneg := fun i i' ξ => mul_nonneg (hg0 i') (hqb _ ξ).1
+      partner := fun i i' ξ hξ h => by
+        obtain ⟨h1, h2, h3⟩ := hqpos _ ξ (hpos i i' ξ h).2
         exact hpart _ h1 _ h2 ξ hξ h3
-      le := fun i₀ A hA => by
-        rw [tsum_snd_fiber (fun j : 𝒢.ι × 𝒢'.ι => ENNReal.ofReal (𝒢.p j.1 * g j.2) *
-          ((𝒢.pair j.1).chartMeas.withDensity fun ξ => ENNReal.ofReal (q j ξ)) (V j.1 j.2 ⁻¹' A))]
-        by_cases hi : i₀ ∈ L'
-        · have hgi : g i₀ = 𝒢'.p i₀ / M' := by rw [hg]; exact ite_eq_left hi
-          calc _ ≤ ∑' i, L.indicator (fun i => ENNReal.ofReal (𝒢.p i)) i *
-                (ENNReal.ofReal (g i₀ * α * κ) * (𝒢'.pair i₀).chartMeas A) := by
-                refine tsum_le_tsum fun i => ?_
-                by_cases h : i ∈ L
-                · rw [indicator_of_mem h, ENNReal.ofReal_mul (𝒢.p_pos i).le, mul_assoc,
-                    ENNReal.ofReal_mul (mul_nonneg (hg0 i₀) hα0.le), ENNReal.ofReal_mul (hg0 i₀),
-                    mul_assoc, mul_assoc]
-                  gcongr
-                  rw [hqin (i, i₀) h hi]
-                  refine (withDensity_tent_le hρ hα0.le _).trans ?_
-                  gcongr
-                  exact hmap i h i₀ hi A
-                · rw [hqout (i, i₀) fun h' => h h'.1]
-                  simp
-            _ = ENNReal.ofReal (M * (g i₀ * α * κ)) * (𝒢'.pair i₀).chartMeas A := by
-                rw [ENNReal.tsum_mul_right, ← hMe, ← mul_assoc, ← ENNReal.ofReal_mul hM0.le]
-            _ ≤ _ := by
-                gcongr ENNReal.ofReal ?_ * _
-                have k := haM M (le_max_left _ _)
-                have e : M * (g i₀ * α * κ) = a * M * κ * 𝒢'.p i₀ := by
-                  rw [hgi, hα]; field_simp
-                rw [e]
-                exact mul_le_mul_of_nonneg_right k (𝒢'.p_pos i₀).le
-        · have hgi : g i₀ = 0 := by rw [hg]; exact ite_eq_right hi
-          simp [hgi] }
-  refine ⟨K, ?_, fun j ξ => (hqb j ξ).2, fun j hj => ?_⟩
+      sum_le := fun i ξ => (hsum i ξ).trans (ENNReal.ofReal_le_one.2 (by norm_num))
+      push_le := fun i₀ A _ => (hpush i₀ A).trans (by
+        gcongr
+        have := (𝒢'.p_pos i₀).le
+        linarith) }
+  refine ⟨K, ?_, ⟨hsum, fun i₀ A _ => hpush i₀ A⟩, fun i i' hj => ?_⟩
   · have hα2 : 0 ≤ α * (ρ₀ ^ 2 / (16 * P.δ ^ 2)) := by positivity
     calc ENNReal.ofReal (m * ρ₀ ^ 2 / (32 * κ * P.δ ^ 2)) ≤
           ENNReal.ofReal (M * (α * (ρ₀ ^ 2 / (16 * P.δ ^ 2)))) := by
@@ -341,10 +353,20 @@ theorem exists_coupling {T : Table} {P : Params} {η : ℝ} {𝒢 𝒢' : Coll}
             · have hgi : g i' = 0 := by rw [hg]; exact ite_eq_right h'
               simp [hgi]
           · simp [indicator_of_notMem h]
-      _ = K.mass := (tsum_prod (f := fun i i' => ENNReal.ofReal (𝒢.p i * g i') *
-            ∫⁻ ξ, ENNReal.ofReal (q (i, i') ξ) ∂(𝒢.pair i).chartMeas)).symm
+      _ = K.mass := by
+          refine tsum_congr fun i => tsum_congr fun i' => ?_
+          have e : ∀ ξ, ENNReal.ofReal (K.q i i' ξ) =
+              ENNReal.ofReal (g i') * ENNReal.ofReal (q (i, i') ξ) := fun ξ =>
+            ENNReal.ofReal_mul (hg0 i')
+          rw [lintegral_congr e, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc,
+            ENNReal.ofReal_mul (𝒢.p_pos i).le]
   · obtain ⟨ξ, hξ⟩ := hj
-    obtain ⟨h1, h2, -⟩ := hqpos j ξ hξ
-    exact ⟨h1, h2, rfl, rfl, α, hα0, hqin j h1 h2⟩
+    obtain ⟨h0, h3⟩ := hpos i i' ξ hξ
+    obtain ⟨h1, h2, -⟩ := hqpos _ ξ h3
+    refine ⟨h1, h2, rfl, rfl, g i' * α, mul_pos h0 hα0, ?_⟩
+    show (fun ξ => g i' * q (i, i') ξ) = _
+    rw [hqin _ h1 h2]
+    funext ξ
+    ring
 
 end Billiard3D

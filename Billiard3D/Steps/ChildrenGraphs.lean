@@ -284,11 +284,11 @@ theorem children_graphs {ℓ₀ : StdPair} {s : ℝ} (hP : T.IsConst P.toTableCo
   have hneg := hb.negOn h hVs
   -- the domain
   obtain ⟨e, -, e1, e2, e3, e4, -⟩ :=
-    h.exists_diffeo hξD hR (h.isCompact_closure hVD) (closure_mono hVD) hneg
+    (h.chartStep hξD hR).exists_diffeo (h.isCompact_closure hVD) (closure_mono hVD) hneg
   have hU := good_image hgood.1 hgood.2.1 hgood.2.2 e1 e2 e3
   rw [(e4.mono hVD).image_eq] at hU
   -- the function
-  obtain ⟨G₂, g1, g2⟩ := h.exists_C2_ext hξD hR hVD hneg
+  obtain ⟨G₂, g1, g2⟩ := (h.chartStep hξD hR).exists_C2_ext hVD hneg
   obtain ⟨W₁, hW₁⟩ : ∃ W₁, W₁ = T.imGraph ℓ.toStdGraph t R ξ₀ Ds := ⟨_, rfl⟩
   obtain ⟨WU, hWU⟩ : ∃ WU : StdGraph, WU = { W₁ with D := T.Fu ℓ.toStdGraph t R ξ₀ '' V, G := G₂ } :=
     ⟨_, rfl⟩
@@ -320,7 +320,7 @@ theorem children_graphs {ℓ₀ : StdPair} {s : ℝ} (hP : T.IsConst P.toTableCo
     rw [show WU.pos _ = T.imPos ℓ.toStdGraph t ξ from congrArg Prod.fst (hph ξ hξ), ec, ecc]
     exact k2 ξ hξ
   have hhol : WU.holderNorm P.γ WU.B ≤ ENNReal.ofReal P.Z := by
-    have k := (graph_regularity hZ h hξD hR hUsub (W₁ := { W₁ with D := WU.D }) (by rw [hW₁])
+    have k := ((h.chartStep hξD hR).graph_regularity hZ hUsub (W₁ := { W₁ with D := WU.D }) (by rw [hW₁])
       (fun ζ hζ => by
         obtain ⟨δ', k1, k2⟩ := hdist
         have := k2 ζ hζ

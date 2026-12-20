@@ -202,7 +202,7 @@ private lemma muFlat_cm_le : ∃ C ≥ 0, ∀ r ≥ 0,
   exact key i
 
 include hT hg h0 hs in
-/-- `μ^♭{dist(·,𝔖_s) ≤ r} ≤ C r`. -/
+/-- **Paper `eq:per-sing`** `μ^♭{dist(·,𝔖_s) ≤ r} ≤ C r`. -/
 theorem muFlat_near_singS : ∃ C ≥ 0, ∀ r > 0,
     T.muFlat s {x ∈ T.Sigma s | infDist x (T.SingS s) ≤ r} ≤ ENNReal.ofReal (C * r) := by
   obtain ⟨C₁, hC₁, h1⟩ := muFlat_cthickening_sing hT
@@ -349,7 +349,7 @@ private lemma Setup.push (h : T.Setup P w k₀ C₀ B Nc) {r : ℕ} {ν : Measur
   exact ⟨_, (Measure.isProbabilityMeasure_map_iff k1).2 hν.1, k2, fun f hf =>
     (integral_map k1 hf.aestronglyMeasurable).symm⟩
 
-/-! ## Dynamically Hölder functions -/
+/-! ## Adapted Hölder functions -/
 
 /-- `1 ≤ a⁻¹ t^α` for `t ≥ a`, if `a ≤ 1`. -/
 private lemma rpow_aux {a t α : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (hα : 0 < α) (hα1 : α ≤ 1)

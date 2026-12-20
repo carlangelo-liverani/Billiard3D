@@ -35,7 +35,7 @@ def SameNext (x y : E3 × E3) : Prop :=
 /-- The points of `Σ_♭` whose last contact is not tangent: `Φ_s(𝓜⁺)`. -/
 def SigPos (s : ℝ) : Set (E3 × E3) := flow0 s '' T.MPos
 
-/-- Dynamically Hölder functions: Borel, periodic (functions on the torus), bounded by `F` on `S`, and
+/-- Adapted Hölder functions: Borel, periodic (functions on the torus), bounded by `F` on `S`, and
 Hölder with exponent `α` and constant `F` on the couples of points of `S₀` with the same next
 obstacle. -/
 structure DynHolderOn (S S₀ : Set (E3 × E3)) (α F : ℝ) (f : E3 × E3 → ℝ) : Prop where
@@ -44,11 +44,11 @@ structure DynHolderOn (S S₀ : Set (E3 × E3)) (α F : ℝ) (f : E3 × E3 → �
   bdd : ∀ x ∈ S, |f x| ≤ F
   holder : ∀ x ∈ S₀, ∀ y ∈ S₀, T.SameNext x y → |f x - f y| ≤ F * ‖x - y‖ ^ α
 
-/-- **Paper `sec:CLT`** Dynamically Hölder functions on `𝓜`; the Hölder condition is on the states whose
+/-- **Paper `sec:CLT`** Adapted Hölder functions on `𝓜`; the Hölder condition is on the states whose
 contact is not tangent. -/
 abbrev DynHolderM (α F : ℝ) (f : E3 × E3 → ℝ) : Prop := T.DynHolderOn T.M T.MPos α F f
 
-/-- **Paper `sec:CLT`** Dynamically Hölder functions on `Σ_♭`. -/
+/-- **Paper `sec:CLT`** Adapted Hölder functions on `Σ_♭`. -/
 abbrev DynHolder (s α F : ℝ) (f : E3 × E3 → ℝ) : Prop :=
   T.DynHolderOn (T.Sigma s) (T.SigPos s) α F f
 

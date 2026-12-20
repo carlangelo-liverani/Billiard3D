@@ -290,8 +290,7 @@ lemma projAdjOp_curvOp_projOp (hn : ‖n‖ = 1) (hpn : ⟪p, n⟫ ≠ 0) (κ : 
   rw [← h, ← map_smul]
   rfl
 
-/-- **Paper `eq:contact`** (partial: one collision, linear algebra). The differential across one
-collision maps `V(q,p)` into `V(q(t),p₊)`. -/
+/-- The differential across one collision maps `V(q,p)` into `V(q(t),p₊)`; see `dPhiOne_image_contactV`. -/
 theorem dPhiOne_contact (hn : ‖n‖ = 1) (hpn : ⟪p, n⟫ ≠ 0) (κ τ t : ℝ) {δ : E × E}
     (h1 : ⟪δ.1, p⟫ = 0) (h2 : ⟪δ.2, p⟫ = 0) :
     ⟪(dPhiOne κ n p τ t δ).1, reflOp n p⟫ = 0 ∧ ⟪(dPhiOne κ n p τ t δ).2, reflOp n p⟫ = 0 := by
@@ -303,6 +302,38 @@ theorem dPhiOne_contact (hn : ‖n‖ = 1) (hpn : ⟪p, n⟫ ≠ 0) (κ τ t : �
   rw [dPhiOne, inner_add_left, inner_reflOp_reflOp hn, real_inner_smul_left, hv,
     inner_add_left, real_inner_smul_left, h1, h2]
   ring
+
+/-- The set `V(q,p) = {(δq,δp) : ⟪δq,p⟫ = 0, ⟪δp,p⟫ = 0}` of Paper `eq:contact`; it depends only on `p`. -/
+def contactV (p : E) : Set (E × E) := {δ | ⟪δ.1, p⟫ = 0 ∧ ⟪δ.2, p⟫ = 0}
+
+/-- **Paper `eq:contact`** (partial: one collision, linear algebra). The differential across one
+collision maps `V(q,p)` onto `V(q(t),p₊)`. -/
+theorem dPhiOne_image_contactV (hn : ‖n‖ = 1) (hpn : ⟪p, n⟫ ≠ 0) (κ τ t : ℝ) :
+    dPhiOne κ n p τ t '' contactV p = contactV (reflOp n p) := by
+  have hpn' : ⟪reflOp n p, n⟫ ≠ 0 := by rw [inner_reflOp_normal hn]; exact neg_ne_zero.2 hpn
+  refine Set.Subset.antisymm ?_ fun δ' hδ' => ?_
+  · rintro _ ⟨δ, hδ, rfl⟩
+    exact dPhiOne_contact hn hpn κ τ t hδ.1 hδ.2
+  obtain ⟨h1, h2⟩ := hδ'
+  obtain ⟨w, hw⟩ : ∃ w, w = reflOp n (δ'.1 - (t - τ) • δ'.2) := ⟨_, rfl⟩
+  obtain ⟨a, ha⟩ : ∃ a, a = (2 * (-⟪p, n⟫)) • projAdjOp n (reflOp n p)
+      (curvOp κ n (projOp n p w)) := ⟨_, rfl⟩
+  have hwp : ⟪w, p⟫ = 0 := by
+    rw [hw, inner_reflOp_left, inner_sub_left, real_inner_smul_left, h1, h2, mul_zero, sub_zero]
+  have hap : ⟪a, reflOp n p⟫ = 0 := by
+    rw [ha, real_inner_smul_left, inner_projAdjOp_left, projOp_self hpn', inner_zero_right, mul_zero]
+  have h3 : ⟪reflOp n (δ'.2 - a), p⟫ = 0 := by
+    rw [inner_reflOp_left, inner_sub_left, h2, hap, sub_zero]
+  refine ⟨(w - τ • reflOp n (δ'.2 - a), reflOp n (δ'.2 - a)), ⟨?_, h3⟩, ?_⟩
+  · show ⟪w - τ • reflOp n (δ'.2 - a), p⟫ = 0
+    rw [inner_sub_left, real_inner_smul_left, hwp, h3, mul_zero, sub_zero]
+  have e2 : dpOne κ n p τ (w - τ • reflOp n (δ'.2 - a), reflOp n (δ'.2 - a)) = δ'.2 := by
+    simp only [dpOne, sub_add_cancel]
+    rw [← ha, reflOp_reflOp hn, sub_add_cancel]
+  refine Prod.ext ?_ ?_
+  · simp only [dPhiOne, sub_add_cancel]
+    rw [e2, hw, reflOp_reflOp hn, sub_add_cancel]
+  · exact e2
 
 /-- **Paper `lem:phit_differential` (part 2 of 6)** `n = -sin φ η̂₊ + cos φ p₊`, where `η̂₊ = 𝓡 η̂` and
 `n = sin φ η̂ - cos φ p` (i.e. `η = n - ⟪n,p⟫p = sin φ η̂`, see `eq:eta-piu`). -/

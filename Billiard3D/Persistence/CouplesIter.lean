@@ -1,6 +1,6 @@
 module
 
-public import Billiard3D.Persistence.CouplesCos
+public import Billiard3D.Persistence.CouplesStep
 public import Billiard3D.Persistence.CouplesLoss
 public import Billiard3D.Persistence.CouplesNext
 public import Billiard3D.Persistence.Loss
@@ -67,7 +67,7 @@ theorem couples_step (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D�
     𝒢₁.bdry ≤ ENNReal.ofReal W → 𝒢₁'.bdry ≤ ENNReal.ofReal W →
     ∃ K₁ : T.Couples P 𝒢₁ 𝒢₁' e₁ h₁ (D * Hp₁) Hp₁ M M',
       K₁.Dens (Real.exp (dbar P C e h) * G) ∧ K₁.Edge (e₁ ^ (2 * P.bet)) ∧
-      K₁.Cos e₁ ∧ K.Follows K₁ π Y π' Y' ∧
+      K.Follows K₁ π Y π' Y' ∧
       massOf 𝒢 𝒢' K.q ≤ massOf 𝒢₁ 𝒢₁' K₁.q + (ENNReal.ofReal (dbar P C e h) * massOf 𝒢 𝒢' K.q +
         ENNReal.ofReal (epsStar P C e (D * Hp) + D * e ^ (2 * P.bet) * ((M + M') * W))) := by
   obtain ⟨C, hC, hhat⟩ := Couples.exists_hat T P₀
@@ -113,7 +113,7 @@ theorem couples_step (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D�
       gcongr)
   have hqe : ∀ U U', K₁.q U U' = S.q (e₁ ^ (2 * P.bet)) U U' := fun U U' => by rw [q1]
   have hVe : ∀ U U', K₁.V U U' = S.V U U' := fun U U' => by rw [q2]
-  refine ⟨K₁, fun U' A hA => ?_, fun U U' w hw => ?_, fun U U' w hw h0 => ?_,
+  refine ⟨K₁, fun U' A hA => ?_, fun U U' w hw => ?_,
     ⟨fun U U' w hw => ?_, fun U' A hA => ?_⟩, ?_⟩
   · simp only [hqe, hVe]
     exact S.dens_next hG0 hdens U' A hA
@@ -131,16 +131,6 @@ theorem couples_step (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D�
             rw [mul_comm]
             exact mul_le_mul_of_nonneg_left StdPair.edge_le hM
     · exact mul_nonneg hM (mul_nonneg (inv_pos.2 hr).le Metric.infDist_nonneg)
-  · rw [hqe] at h0
-    refine (Step.Good.lastCos hw (S.good_of_pos h0)).mono (hee.trans ?_)
-    have hβ1 : P.bet ≤ 1 := by
-      unfold Params.bet
-      have := P.γ_pos
-      have := P.γ_lt
-      rw [div_le_one (by positivity)]
-      linarith
-    conv_lhs => rw [← Real.rpow_one e]
-    exact Real.rpow_le_rpow_of_exponent_ge he he1 hβ1
   · rw [hqe]
     exact (S.q_le hr hw).trans (S.f_le hw)
   · simp only [hqe, hVe]

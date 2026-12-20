@@ -21,7 +21,7 @@ The table is the one of `Setting.lean`: finitely many disjoint balls in `𝕋³`
   it differs from `Table.tau` of `Setting.lean`, which also counts tangencies
   (`Table.tau_le_of_isCol`: `tau ≤ tau1`).
 * **At the collision time** the flow carries the outgoing velocity: `Φ_{τ} x = (q₊, p₊)`. Hence
-  "collisions in `[0,t)`" of the paper becomes "collisions in `(0,t]`".
+  the collisions of the orbits up to the time `t` are those in `(0,t]`.
 * **No finite horizon in the definitions.** An orbit with no further collision moves freely for
   ever (and `𝓕 x = x`, `tau1 x = 0`). `FiniteHorizon` is used through `Table.exists_tau_min`
   (which assumes it), to get that collisions do not accumulate (`Table.exists_gapBound`,

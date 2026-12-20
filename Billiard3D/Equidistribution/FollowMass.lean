@@ -86,7 +86,7 @@ theorem exists_follow (T : Table) (P₀ : Params) : ∃ C ≥ 1, ∃ D ≥ 1, �
     (𝒜' 0).W w + ENNReal.ofReal (C₁ * P.δ⁻¹) ≤ ENNReal.ofReal W →
     ∀ 𝒢 𝒢' : Coll, 𝒜 0 = 𝒢 → 𝒜' 0 = 𝒢' →
     ∀ K : T.Couples P 𝒢 𝒢' (P.ek e 0) (P.hk C e η 0) (D * P.Hk D 1 e 0) (P.Hk D 1 e 0) 1 G,
-    K.Dens G → K.Edge (P.ek e 0 ^ (2 * P.bet)) → K.Cos (P.ek e 0) →
+    K.Dens G → K.Edge (P.ek e 0 ^ (2 * P.bet)) →
     K.Smooth ∧ (∀ j, ∀ y ∈ (𝒢'.pair j).D, ∀ y₂ ∈ (𝒢'.pair j).D, |K.q' j y - K.q' j y₂| ≤
       CP * G * (e ^ P.bet)⁻¹ * ‖(𝒢'.pair j).pos y - (𝒢'.pair j).pos y₂‖ ^ P.γ) ∧
     ∀ (n : ℕ) (Q Qm : Set (E3 × E3)), MeasurableSet Q → MeasurableSet Qm →
@@ -97,7 +97,7 @@ theorem exists_follow (T : Table) (P₀ : Params) : ∃ C ≥ 1, ∃ D ≥ 1, �
   refine ⟨C, hC, D, hD, δ₀, hδ₀, fun P hP hδ hT => ?_⟩
   obtain ⟨CP, hCP, η₀, hη₀, e₀, he₀, hper⟩ := hper P hP hδ hT
   refine ⟨CP, hCP, η₀, hη₀, e₀, he₀, ?_⟩
-  intro η e hη hη' he he' w k₀ C₁ 𝒜 𝒜' hE hE' G W hG hW h1 h2 𝒢 𝒢' h0 h0' K₁ hd hb hcos
+  intro η e hη hη' he he' w k₀ C₁ 𝒜 𝒜' hE hE' G W hG hW h1 h2 𝒢 𝒢' h0 h0' K₁ hd hb
   subst h0 h0'
   obtain ⟨π, Y, π', Y', K, hK, g1, g2, ha, hb', hc⟩ := hper η e hη hη' he he' w k₀ C₁ 𝒜 𝒜' hE hE'
     1 G G W zero_le_one hG hG hW h1 h2 K₁ hd
@@ -108,7 +108,7 @@ theorem exists_follow (T : Table) (P₀ : Params) : ∃ C ≥ 1, ∃ D ≥ 1, �
   have hth1 := P.th_lt_one
   have h1th : 0 < 1 - P.th := sub_pos.2 hth1
   have heβ := Real.rpow_pos_of_pos he P.bet
-  have hc' := fun k => hc k (Or.inr ⟨hcos, hb⟩)
+  have hc' := fun k => hc k (Or.inr hb)
   have hp := hE.pairs
   have hp' := hE'.pairs
   have hHk : ∀ k, 0 ≤ P.Hk D 1 e k := fun k => P.Hk_nonneg hD0 zero_le_one he

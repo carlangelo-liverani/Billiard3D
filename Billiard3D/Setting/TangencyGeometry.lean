@@ -351,8 +351,7 @@ theorem varsigma_hoelder (hξ : ξ ∈ ℓ.D) (hξ' : ξ' ∈ ℓ.D) :
   have hZ := P.Z_pos
   have hR := P.R₀_pos
   have hL0 := P.lipS_nonneg P.b_pos
-  obtain ⟨ζ, hζ, hc, hcτ⟩ := hN.first
-  have hm := meets_of_isCol (c := P.toTableConst) hζ hc hcτ
+  have hm := hN.meets
   have hq := hm.norm_le hP hℓ.graph hξ
   have hq' := hm.norm_le hP hℓ.graph hξ'
   have hv := norm_vel_sub_le_inv P.a_pos.le hℓ.graph hξ hξ'

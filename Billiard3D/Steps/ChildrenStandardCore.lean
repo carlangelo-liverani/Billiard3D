@@ -379,7 +379,7 @@ theorem log_density_child (h : T.StarStep P ℓ t i z Ds) {V : Set E2} (hV : IsO
       (T.Cjac P.toTableConst P.b + C₂) * (1 + P.Z) * d ^ P.γ := by
     have hC : 0 ≤ C₂ * P.Z * d ^ P.γ := by positivity
     by_cases hcb : ∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t
-    · have j := (jacobian h hD hR (hVD hξ) (hVD hξ') hd hd1 (.inl ⟨hcb, rfl⟩)).2
+    · have j := ((h.chartStep hD hR).jacobian (hVD hξ) (hVD hξ') hd hd1 (.inl ⟨hcb, rfl⟩)).2
       have c1 := (h.colPt_all hcb ξ (hVD hξ)).cos_pos
       have c2 := (h.colPt_all hcb ξ' (hVD hξ')).cos_pos
       have e1 := (h.abs_det_Ups hD hR (hVD hξ)).1
@@ -389,7 +389,7 @@ theorem log_density_child (h : T.StarStep P ℓ t i z Ds) {V : Set E2} (hV : IsO
       rw [abs_le] at j k ⊢
       constructor <;> linarith [j.1, j.2, k.1, k.2]
     · have hno : ∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t := fun x hx hc => hcb ⟨x, hx, hc⟩
-      have j := (jacobian h hD hR (hVD hξ) (hVD hξ') hd hd1 (.inr ⟨hno, rfl⟩)).2
+      have j := ((h.chartStep hD hR).jacobian (hVD hξ) (hVD hξ') hd hd1 (.inr ⟨hno, rfl⟩)).2
       refine j.trans ?_
       have : 0 ≤ C₂ * d ^ P.γ := by positivity
       linarith

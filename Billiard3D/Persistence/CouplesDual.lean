@@ -39,7 +39,7 @@ theorem fac_holder (T : Table) (P₀ : Params) : ∃ C r₀ e₀ δ₀, 1 ≤ C 
     0 < δ₀ ∧ ∀ P : Params, P.SameBut P₀ → P.δ ≤ δ₀ → T.Adm P → ∀ (𝒢 𝒢' : Coll),
     (∀ i, T.IsPair P (𝒢.pair i)) → (∀ j, T.IsPair P (𝒢'.pair j)) → ∀ (e h H Hp M M' : ℝ)
     (K : T.Couples P 𝒢 𝒢' e h H Hp M M'), 0 < e → e ≤ e₀ → e ^ (2 * P.bet) ≤ P.sf / 4 →
-    K.Cos e → ∀ i j, ∀ ξ ∈ K.supp i j, (HasFDerivAt (K.V i j) (fderiv ℝ (K.V i j) ξ) ξ ∧
+    ∀ i j, ∀ ξ ∈ K.supp i j, (HasFDerivAt (K.V i j) (fderiv ℝ (K.V i j) ξ) ξ ∧
       (fderiv ℝ (K.V i j) ξ).det ≠ 0) ∧ ∀ ζ ∈ K.supp i j, ∀ r, 0 < r → r ≤ r₀ → ‖ξ - ζ‖ ≤ r →
       ‖K.V i j ξ - K.V i j ζ‖ ≤ r →
       |Real.log (K.fac i j ξ) - Real.log (K.fac i j ζ)| ≤ C * r ^ P.γ := by
@@ -48,7 +48,7 @@ theorem fac_holder (T : Table) (P₀ : Params) : ∃ C r₀ e₀ δ₀, 1 ≤ C 
   obtain ⟨δ₀, hδ₀, huniq⟩ := partner_unique T P₀
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = P₀.c * StdGraph.Cab P₀.a P₀.b := ⟨_, rfl⟩
   refine ⟨C + 2 * |Q|, r₀, e₀, δ₀, by linarith [abs_nonneg Q], hr₀, hr₀1, he₀, hδ₀, ?_⟩
-  intro P hP hδ hT 𝒢 𝒢' hg hg' e h H Hp M M' K he hee hβ hcos i j ξ hξ
+  intro P hP hδ hT 𝒢 𝒢' hg hg' e h H Hp M M' K he hee hβ i j ξ hξ
   have hun := huniq P hP hδ hT _ (hg' j)
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := hP
   have hso : IsOpen (K.supp i j) := ((K.part i j).continuousOn
@@ -65,7 +65,7 @@ theorem fac_holder (T : Table) (P₀ : Params) : ∃ C r₀ e₀ δ₀, 1 ≤ C 
     exact hjac P _ _ c1 c2 c3 c4 c5 hT (hg i) (hg' j) hun (K.V i j) (K.u i j) e r he hee hr hrr
       ξ hξ.1 ζ hζ.1 ((K.near i j ξ hξ.1 hξ.2).trans hβ) ((K.near i j ζ hζ.1 hζ.2).trans hβ)
       (hev ξ hξ) (hev ζ hζ) ((K.part i j).gap_le ξ hξ.1 hξ.2) ((K.part i j).gap_le ζ hζ.1 hζ.2)
-      (hcos i j ξ hξ.1 hξ.2) h1 h2
+      h1 h2
   refine ⟨?_, fun ζ hζ r hr hrr h1 h2 => ?_⟩
   · obtain ⟨L, -, h1, h2, -⟩ := hj ξ hξ r₀ hr₀ le_rfl (by simp [hr₀.le]) (by simp [hr₀.le])
     rw [h1.fderiv]; exact ⟨h1, h2⟩
@@ -96,12 +96,12 @@ theorem fac_holder (T : Table) (P₀ : Params) : ∃ C r₀ e₀ δ₀, 1 ≤ C 
   rw [abs_le]
   constructor <;> linarith [d1'.1, d1'.2, d2'.1, d2'.2, d3'.1, d3'.2]
 
-/-- **The functions `𝔮'`.** -/
+/-- **Paper `lem:pers-second`** The functions `𝔮'` (Paper: `𝔮̄_k`) are Hölder. -/
 theorem couples_dual (T : Table) (P₀ : Params) : ∃ C r₀ δ₀, 1 ≤ C ∧ 0 < r₀ ∧ 0 < δ₀ ∧
     ∀ P : Params, P.SameBut P₀ → P.δ ≤ δ₀ → T.Adm P → ∀ (𝒢 𝒢' : Coll),
     (∀ i, T.IsPair P (𝒢.pair i)) → (∀ j, T.IsPair P (𝒢'.pair j)) → ∀ (e h H Hp M M' : ℝ)
     (K : T.Couples P 𝒢 𝒢' e h H Hp M M'), 0 < e → e ≤ 1 → C * e ^ (1 - 3 * P.bet) ≤ 1 →
-    e ^ (2 * P.bet) ≤ P.sf / 4 → K.Cos e → ∀ G r, 0 ≤ G → 0 ≤ M → 0 ≤ Hp → 0 < r → r ≤ r₀ →
+    e ^ (2 * P.bet) ≤ P.sf / 4 → ∀ G r, 0 ≤ G → 0 ≤ M → 0 ≤ Hp → 0 < r → r ≤ r₀ →
     K.Dens G → K.Edge r → K.Smooth ∧ ∀ j,
       (∀ y, 0 ≤ K.q' j y ∧ K.q' j y ≤ G * M) ∧
       (∀ y ∈ (𝒢'.pair j).D, ∀ y₂ ∈ (𝒢'.pair j).D, |K.q' j y - K.q' j y₂| ≤
@@ -117,7 +117,7 @@ theorem couples_dual (T : Table) (P₀ : Params) : ∃ C r₀ δ₀, 1 ≤ C ∧
   have i2 := inv_pos.2 he₂
   have i3 : 0 < C₂ * (3 + C₁) := by positivity
   refine ⟨C, min r₁ r₂, min δ₁ (min δ₂ δ₃), by linarith, by positivity, by positivity, ?_⟩
-  intro P hP hδ hT 𝒢 𝒢' hg hg' e h H Hp M M' K he he1 hCe hβ hcos G r hG hM hHp hr hrr hd hedge
+  intro P hP hδ hT 𝒢 𝒢' hg hg' e h H Hp M M' K he he1 hCe hβ G r hG hM hHp hr hrr hd hedge
   have hd1 := hδ.trans (min_le_left _ _)
   have hd2 := hδ.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hd3 := hδ.trans ((min_le_right _ _).trans (min_le_right _ _))
@@ -136,7 +136,7 @@ theorem couples_dual (T : Table) (P₀ : Params) : ∃ C r₀ δ₀, 1 ≤ C ∧
     exact hee.trans k
   have he1' := small e₁ he₁ (by linarith)
   have he2' := small e₂ he₂ (by linarith)
-  have hF := hfac P hP hd1 hT 𝒢 𝒢' hg hg' e h H Hp M M' K he he1' hβ hcos
+  have hF := hfac P hP hd1 hT 𝒢 𝒢' hg hg' e h H Hp M M' K he he1' hβ
   obtain ⟨V₁, u₁, hH⟩ := hhat P hP hd3 hT 𝒢 𝒢' hg hg' e h H Hp M M' K he he1
     ((mul_le_mul_of_nonneg_right (by linarith) hE0.le).trans hCe)
   have hS : K.Smooth := ⟨fun i => (hg i).std.isGen.toIsGenStdPair,

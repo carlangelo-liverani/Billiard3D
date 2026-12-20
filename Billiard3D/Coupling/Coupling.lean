@@ -98,37 +98,53 @@ def update (T : Table) (P : Params) (C e h H : ℝ) (ℓ ℓ' : StdPair) (q : E2
 
 end Table
 
-/-- **Paper `def:coupled`** An `η`-coupling of `𝒢` with `𝒢'`. The pairs of `𝒢` are split in copies, indexed by `J`:
-the copy `j` of the pair `i j`, of weight `p j`, has the partner pair `i' j` of `𝒢'`, up to the translation by
-`v j ∈ ℤ³` (the paper works in the torus), and the fraction `q j`. Condition (b) of the paper, `ν' ≤ μ^♭_𝒢'`, is required
-separately on each pair of `𝒢'`, with a factor `κ` (`κ = 1` in the paper). -/
-structure Coupling (T : Table) (P : Params) (η κ : ℝ) (𝒢 𝒢' : Coll) where
-  J : Type
-  [countable : Countable J]
-  i : J → 𝒢.ι
-  i' : J → 𝒢'.ι
-  v : J → Fin 3 → ℤ
-  p : J → ℝ
-  q : J → E2 → ℝ
-  V : J → E2 → E2
-  u : J → E2 → ℝ
-  p_nonneg : ∀ j, 0 ≤ p j
-  split : ∀ i₀, ∑' j : {j // i j = i₀}, ENNReal.ofReal (p j) = ENNReal.ofReal (𝒢.p i₀)
-  meas_q : ∀ j, Measurable (q j)
-  q_nonneg : ∀ j ξ, 0 ≤ q j ξ
-  q_le : ∀ j ξ, q j ξ ≤ 1
-  partner : ∀ j, ∀ ξ ∈ (𝒢.pair (i j)).D, 0 < q j ξ →
-    T.IsPartner P.sf (𝒢'.pair (i' j)).toStdGraph
-        (tshift (v j) (T.xf P.sf (𝒢.pair (i j)).toStdGraph ξ)) (V j ξ) (u j ξ) ∧
-      ‖(𝒢.pair (i j)).vel ξ - (𝒢'.pair (i' j)).vel (V j ξ)‖ ≤ η ∧
-      T.gapB P (𝒢.pair (i j)).toStdGraph (𝒢'.pair (i' j)).toStdGraph ξ (V j ξ) (u j ξ) ≤ η
-  le : ∀ i₀, ∀ A : Set E2, MeasurableSet A →
-    ∑' j : {j // i' j = i₀}, ENNReal.ofReal (p j) *
-        ((𝒢.pair (i j)).chartMeas.withDensity fun ξ => ENNReal.ofReal (q j ξ)) (V j ⁻¹' A) ≤
-      ENNReal.ofReal (κ * 𝒢'.p i₀) * (𝒢'.pair i₀).chartMeas A
+/-- **Paper `def:coupled`** An `η`-coupling of `𝒢` with `𝒢'`: the fraction `q i j` of the mass of the pair `i` at
+each point is coupled with the pair `j` of `𝒢'`, and each point with its partner, given by `V i j` (Paper: `𝔳_ij`). The
+paper works in the torus; here the partner is the one of the point translated by `v i j ∈ ℤ³`. The
+functions `q i j` are defined on the whole `ℝ²`; only their values on the domain of the pair `i` matter. -/
+structure Coupling (T : Table) (P : Params) (η : ℝ) (𝒢 𝒢' : Coll) where
+  q : 𝒢.ι → 𝒢'.ι → E2 → ℝ
+  V : 𝒢.ι → 𝒢'.ι → E2 → E2
+  u : 𝒢.ι → 𝒢'.ι → E2 → ℝ
+  v : 𝒢.ι → 𝒢'.ι → Fin 3 → ℤ
+  meas_q : ∀ i j, Measurable (q i j)
+  q_nonneg : ∀ i j ξ, 0 ≤ q i j ξ
+  /-- (a) -/
+  partner : ∀ i j, ∀ ξ ∈ (𝒢.pair i).D, 0 < q i j ξ →
+    T.IsPartner P.sf (𝒢'.pair j).toStdGraph
+        (tshift (v i j) (T.xf P.sf (𝒢.pair i).toStdGraph ξ)) (V i j ξ) (u i j ξ) ∧
+      ‖(𝒢.pair i).vel ξ - (𝒢'.pair j).vel (V i j ξ)‖ ≤ η ∧
+      T.gapB P (𝒢.pair i).toStdGraph (𝒢'.pair j).toStdGraph ξ (V i j ξ) (u i j ξ) ≤ η
+  /-- (b), first family -/
+  sum_le : ∀ i ξ, ∑' j, ENNReal.ofReal (q i j ξ) ≤ 1
+  /-- (b), second family -/
+  push_le : ∀ j, ∀ A : Set E2, MeasurableSet A → ∑' i, ENNReal.ofReal (𝒢.p i) *
+      ((𝒢.pair i).chartMeas.withDensity fun ξ => ENNReal.ofReal (q i j ξ)) (V i j ⁻¹' A) ≤
+    ENNReal.ofReal (𝒢'.p j) * (𝒢'.pair j).chartMeas A
+
+namespace Coupling
+
+variable {T : Table} {P : Params} {η : ℝ} {𝒢 𝒢' : Coll}
 
 /-- The coupled mass. -/
-def Coupling.mass {T : Table} {P : Params} {η κ : ℝ} {𝒢 𝒢' : Coll} (K : Coupling T P η κ 𝒢 𝒢') : ℝ≥0∞ :=
-  ∑' j, ENNReal.ofReal (K.p j) * ∫⁻ ξ, ENNReal.ofReal (K.q j ξ) ∂(𝒢.pair (K.i j)).chartMeas
+def mass (K : Coupling T P η 𝒢 𝒢') : ℝ≥0∞ :=
+  ∑' i, ∑' j, ENNReal.ofReal (𝒢.p i) * ∫⁻ ξ, ENNReal.ofReal (K.q i j ξ) ∂(𝒢.pair i).chartMeas
+
+lemma q_le (K : Coupling T P η 𝒢 𝒢') (i : 𝒢.ι) (j : 𝒢'.ι) (ξ : E2) : K.q i j ξ ≤ 1 :=
+  ENNReal.ofReal_le_one.1 ((le_tsum (fun j => ENNReal.ofReal (K.q i j ξ)) j).trans (K.sum_le i ξ))
+
+/-- The coupled part of each family is at most the fraction `θ` of its measure, pair by pair. In general this
+holds with `θ = 1`; for the coupling constructed in the proof of Paper `prop:first` it holds with `θ = 1/2`. -/
+structure AtMost (K : Coupling T P η 𝒢 𝒢') (θ : ℝ) : Prop where
+  sum_le : ∀ i ξ, ∑' j, ENNReal.ofReal (K.q i j ξ) ≤ ENNReal.ofReal θ
+  push_le : ∀ j, ∀ A : Set E2, MeasurableSet A → ∑' i, ENNReal.ofReal (𝒢.p i) *
+      ((𝒢.pair i).chartMeas.withDensity fun ξ => ENNReal.ofReal (K.q i j ξ)) (K.V i j ⁻¹' A) ≤
+    ENNReal.ofReal (θ * 𝒢'.p j) * (𝒢'.pair j).chartMeas A
+
+lemma atMost_one (K : Coupling T P η 𝒢 𝒢') : K.AtMost 1 where
+  sum_le i ξ := by rw [ENNReal.ofReal_one]; exact K.sum_le i ξ
+  push_le j A hA := by rw [one_mul]; exact K.push_le j A hA
+
+end Coupling
 
 end Billiard3D

@@ -89,9 +89,13 @@ functions on `ℝ³ × ℝ³`. The folder `Billiard3D/Statement/` proves that th
 are equivalent to them; this changes only the constants.
 
 Differences between the two files: `Challenge.lean` states the Central Limit Theorem for Hölder functions, not
-for the larger class of adapted Hölder functions; and it states that `D` is positive definite under the
+for the larger class of adapted Hölder functions, and that the series of the covariance converges, without the
+exponential rate; it states that `D` is positive definite under the
 hypothesis that all the tables with finite horizon are mixing, while in `Main.lean` (Theorem H) it is enough
 that the doubled table is.
+The following results of the paper are only in `Main.lean` and in the library: the condition for the variance to
+vanish, the periodic orbits with prescribed displacement, the first claim on the kernel of `D`, and the Central
+Limit Theorem for initial laws given by standard families.
 
 The obstacles may have different radii, as in the paper.
 

@@ -1,7 +1,7 @@
 module
 
 public import Billiard3D.Equidistribution.Clearance
-public import Billiard3D.Persistence.CouplesCos
+public import Billiard3D.Persistence.CouplesStep
 public import Billiard3D.Equidistribution.BounceLip
 public import Billiard3D.Equidistribution.MovedPair
 
@@ -24,7 +24,7 @@ variable {T : Table} {P : Params}
 
 /-- (For Paper `lem:rotated` (first statement).) `ℓt` is the pair of the points of the moved piece after the next
 collision, with the obstacle `a`; `Y` is the inverse map, in the charts. -/
-structure Rotated (T : Table) (P : Params) (r K c₀ : ℝ) (ℓ : StdPair) (a : Fin T.k × (Fin 3 → ℤ))
+structure Rotated (T : Table) (P : Params) (r K : ℝ) (ℓ : StdPair) (a : Fin T.k × (Fin 3 → ℤ))
     (t : E3 × ℍ) (ℓt : StdPair) (Y : E2 → E2) (m : ℝ) : Prop where
   pair : T.IsPair P ℓt
   dom : ℓt.D = Metric.ball 0 r
@@ -33,7 +33,6 @@ structure Rotated (T : Table) (P : Params) (r K c₀ : ℝ) (ℓ : StdPair) (a :
   xf_eq : ∀ ζ ∈ ℓt.D, T.xf P.sf ℓt.toStdGraph ζ = T.hitO P.sf a (move ℓ.center t (ℓ.phase (Y ζ)))
   contr : ∀ ζ ∈ ℓt.D, ∀ ζ' ∈ ℓt.D, ‖Y ζ - Y ζ'‖ ≤ ‖ζ - ζ'‖
   expd : ∀ ζ ∈ ℓt.D, ∀ ζ' ∈ ℓt.D, ‖ζ - ζ'‖ ≤ K * ‖Y ζ - Y ζ'‖
-  cos : ∀ ζ ∈ ℓt.D, T.LastCos c₀ ℓt ζ
 
 /-- The next collision of `π_♭(x)`, `x` in the leaf, in terms of `x`. -/
 lemma IsPre.col_data (hT : T.Adm P) {ℓ : StdPair} (h : T.IsPre P ℓ) {ξ : E2} (hξ : ξ ∈ ℓ.D) {i : Fin T.k}
@@ -154,7 +153,7 @@ lemma moved_pre (hT : T.Adm P) {σ : ℝ} (hσ : 0 < σ) : ∃ c₀ > 0, ∃ r�
 images of the moved pieces after the next collision are pairs `ℓt`, on a disc of radius `r` in their own
 chart; `Y` is the inverse of the parametrisation, with the Lipschitz bounds in both directions. -/
 theorem rotated_pairs (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.Z P.γ ≤ P.c)
-    {σ : ℝ} (hσ : 0 < σ) : ∃ K ≥ 1, ∃ c₀ > 0, ∃ r₁ > 0, ∃ θ > 0, ∀ {r : ℝ} {ℓ : StdPair},
+    {σ : ℝ} (hσ : 0 < σ) : ∃ K ≥ 1, ∃ r₁ > 0, ∃ θ > 0, ∀ {r : ℝ} {ℓ : StdPair},
       0 < r → r ≤ r₁ → T.ReadyPiece P σ r ℓ → ∃ a : Fin T.k × (Fin 3 → ℤ),
       ‖T.ctr a.1 a.2 - ℓ.center‖ ≤ K ∧
       (∀ ξ ∈ ℓ.D, T.Fb P.sf (T.xf P.sf ℓ.toStdGraph ξ) = T.hitO P.sf a (ℓ.phase ξ)) ∧
@@ -163,7 +162,7 @@ theorem rotated_pairs (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.
           T.hitO P.sf a (move ℓ.center t (ℓ.phase ξ)) ∈ T.Sigma P.sf ∧
           ‖T.hitO P.sf a (move ℓ.center t (ℓ.phase ξ)) - T.hitO P.sf a (ℓ.phase ξ)‖ ≤
             K * ‖t - (0, 1)‖) ∧
-        ∃ ℓt Y m, T.Rotated P r K c₀ ℓ a t ℓt Y m := by
+        ∃ ℓt Y m, T.Rotated P r K ℓ a t ℓt Y m := by
   obtain ⟨c₀, hc₀, r₁, hr₁, θ, hθ, hθ1, hmp⟩ := moved_pre hT hσ
   obtain ⟨r₂, hr₂, -, hstep⟩ := disc_dens_collision' hT hc hc₀
   obtain ⟨C, hC, hch⟩ := T.flat_chart P.toTableConst P.a_pos P.b_pos
@@ -180,7 +179,7 @@ theorem rotated_pairs (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.
   obtain ⟨K, hK⟩ : ∃ K, K = 1 + P.R₀ + L * 5 + C * (L * (2 + 2 * P.b⁻¹)) := ⟨_, rfl⟩
   have q1 : 0 < L * 5 := by positivity
   have q2 : 0 < C * (L * (2 + 2 * P.b⁻¹)) := by positivity
-  refine ⟨K, by linarith, c₀, hc₀, min r₁ r₂, lt_min hr₁ hr₂, θ, hθ, fun {r ℓ} hr hr0 hℓ => ?_⟩
+  refine ⟨K, by linarith, min r₁ r₂, lt_min hr₁ hr₂, θ, hθ, fun {r ℓ} hr hr0 hℓ => ?_⟩
   obtain ⟨i, z, hiz⟩ := hmp hr (hr0.trans (min_le_left _ _)) hℓ
   have hD : (0 : E2) ∈ ℓ.D := hℓ.dom ▸ Metric.mem_ball_self hr
   have h1 : ‖((0, 1) : E3 × ℍ) - (0, 1)‖ ≤ θ := by rw [sub_self, norm_zero]; exact hθ.le
@@ -248,8 +247,7 @@ theorem rotated_pairs (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.
     have hxf : ∀ ζ ∈ ℓt.D, T.xf P.sf ℓt.toStdGraph ζ =
         T.hitO P.sf (i, z) (move ℓ.center t (ℓ.phase (Y ζ))) := fun ζ hζ => by
       rw [(a5 ζ hζ).2, (hdat _ (hYD ζ hζ)).2.2.2, ℓ.moved_phase t]
-    refine ⟨ℓt, Y, m, a1, a2, a3, a4, hxf, fun ζ hζ ζ' hζ' => ?_, fun ζ hζ ζ' hζ' => ?_,
-      fun ζ hζ => ?_⟩
+    refine ⟨ℓt, Y, m, a1, a2, a3, a4, hxf, fun ζ hζ ζ' hζ' => ?_, fun ζ hζ ζ' hζ' => ?_⟩
     · exact (a6 ζ hζ ζ' hζ').trans (mul_le_of_le_one_left (norm_nonneg _) hν1.le)
     · have k1 := (hch P ℓt rfl rfl rfl hT a1 ζ hζ ζ' hζ').2.1
       rw [hxf ζ hζ, hxf ζ' hζ', inv_mul_le_iff₀ hC0] at k1
@@ -268,11 +266,6 @@ theorem rotated_pairs (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.
             k1.trans (mul_le_mul_of_nonneg_left (k2.trans (mul_le_mul_of_nonneg_left k3 hL.le)) hC0.le)
         _ = C * (L * (2 + 2 * P.b⁻¹)) * ‖Y ζ - Y ζ'‖ := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
-    · have hm := hYD ζ hζ
-      refine lastCos_of_next hT (x := T.xf P.sf (ℓ.moved t).toStdGraph (Y ζ)) ?_ (a5 ζ hζ).2
-        (hdat _ hm).1 ?_
-      · rw [(hp.flat_next hT (ξ := Y ζ) hm).2.1]; exact (ℓ.moved t).norm_vel _
-      · rw [(hdat _ hm).2.1]; exact (hcol _ hm).2.2
 
 end Table
 

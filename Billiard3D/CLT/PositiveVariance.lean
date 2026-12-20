@@ -24,7 +24,7 @@ namespace Billiard3D
 
 namespace Table
 
-/-! ## Dynamically Hölder functions and their correlations -/
+/-! ## Adapted Hölder functions and their correlations -/
 
 section Basic
 

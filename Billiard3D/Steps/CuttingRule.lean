@@ -130,7 +130,7 @@ lemma straight_size (hδ : P.δ ≤ T.δsq P.toTableConst P.a P.b) {a ζ ζ' : E
     (hζ' : ζ' ∈ gridSq a (l₀ P.δ) m ∩ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) :
     ‖T.imPos ℓ.toStdGraph t (T.Ups ℓ.toStdGraph t R ξ₀ Ds ζ') -
       T.imPos ℓ.toStdGraph t (T.Ups ℓ.toStdGraph t R ξ₀ Ds ζ)‖ ≤ 2 / 3 * P.δ := by
-  have k1 := h.proj_bound (StarStep.Ups_mem hζ.2) (StarStep.Ups_mem hζ'.2)
+  have k1 := h.chartStep.proj_bound (StarStep.Ups_mem hζ.2) (StarStep.Ups_mem hζ'.2)
   rw [StarStep.Fu_Ups hζ.2, StarStep.Fu_Ups hζ'.2] at k1
   have k2 := (norm_sub_le_of_mem_gridSq hζ.1 hζ'.1).trans_eq (sqrt_two_mul_l₀ _)
   have k3 := small_sq' hδ

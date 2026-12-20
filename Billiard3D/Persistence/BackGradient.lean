@@ -1,14 +1,12 @@
 module
 
-public import Billiard3D.Persistence.MismatchTube
-public import Billiard3D.Persistence.MismatchBounds
-public import Billiard3D.Coupling.GrowChain
+public import Billiard3D.Persistence.LastCollision
 
 /-!
 # The derivative of the time elapsed since the last collision (for Paper `prop:persistence`)
 
-On the leaf of a pair the derivative of `back` is Hölder, with a constant inversely proportional to
-the cosine of the angle at the last collision.
+On the leaf of a pair the derivative of `back` is Hölder, with a constant that does not depend on the
+angle at the last collision.
 -/
 
 @[expose] public section
@@ -22,17 +20,6 @@ namespace Billiard3D
 namespace Table
 
 variable {T : Table} {P : Params} {ℓ : StdPair} {ξ ζ : E2}
-
-/-- The state just after the last collision of the point `ξ` of a pair. -/
-def lastCol (T : Table) (ℓ : StdPair) (ξ : E2) : E3 × E3 :=
-  flow0 (-T.back (ℓ.phase ξ)) (ℓ.phase ξ)
-
-lemma lastCol_fst (ξ : E2) : (T.lastCol ℓ ξ).1 = ℓ.tube (ξ, -T.back (ℓ.phase ξ)) := rfl
-
-/-- The cosine of the angle at the last collision is at least `c`. -/
-def LastCos (T : Table) (c : ℝ) (ℓ : StdPair) (ξ : E2) : Prop :=
-  ∀ i z, ‖(T.lastCol ℓ ξ).1 - T.ctr i z‖ = T.radius i →
-    c * T.radius i ≤ ⟪ℓ.vel ξ, (T.lastCol ℓ ξ).1 - T.ctr i z⟫
 
 lemma IsPair.continuousAt_lastCol (hT : T.Adm P) (h : T.IsPair P ℓ) (hξ : ξ ∈ ℓ.D) :
     ContinuousAt (T.lastCol ℓ) ξ := by
@@ -85,55 +72,109 @@ lemma IsPair.back_deriv_le (h : T.IsPair P ℓ) (hξ : ξ ∈ ℓ.D) {C : ℝ} (
       rw [Real.dist_eq, dist_eq_norm]; exact hlip a ha b hb
   exact m.le_of_opNorm_le (hm.le_of_lipschitzOn (h.std.isGen.graph.mem_nhds hξ) hL) v
 
+/-- The derivative of `back` is `⟪D𝐆 v, 𝐏 + 𝔱⟫`. -/
+lemma ColAt.back_deriv (hT : T.Adm P) (h : T.IsPair P ℓ) (hξ : ξ ∈ ℓ.D) {m : E2 →L[ℝ] ℝ}
+    (hm : HasFDerivAt (fun ζ => T.back (ℓ.phase ζ)) m ξ) {i : Fin T.k} {z : Fin 3 → ℤ} {n p : E3}
+    {X : E3 →ₗ[ℝ] E3} (hc : T.ColAt P ℓ i z n p X ξ) (v : E2) :
+    m v = ⟪ℓ.dpos ξ v, ℓ.vel ξ + tangVec (T.radius i)⁻¹ n p (T.back (ℓ.phase ξ)) X⟫ := by
+  have hr := T.radius_pos i
+  obtain ⟨b, hb⟩ : ∃ b, b = T.back (ℓ.phase ξ) := ⟨_, rfl⟩
+  have hb1 : P.τmin / 4 ≤ b := by
+    rw [hb]; exact P.toTableConst.four_sf ▸ by linarith [(h.flat_point hT hξ).1]
+  have hb2 : b ≤ P.τmax := hb ▸ (h.hasPast hT).back_le hT hξ
+  have hb0 : 0 ≤ b := by linarith [P.τmin_pos]
+  have hi : ‖(T.lastCol ℓ ξ).1 - T.ctr i z‖ = T.radius i := by
+    rw [hc.point, norm_smul, hc.norm_n, mul_one, Real.norm_eq_abs, abs_of_pos hr]
+  have k1 := h.back_deriv hT hξ hm hi v
+  rw [hc.point, real_inner_smul_right, real_inner_smul_right, ← hb] at k1
+  obtain ⟨Θ, hΘ⟩ : ∃ Θ, Θ = thetaOp (T.radius i)⁻¹ n p X := ⟨_, rfl⟩
+  have hΘ0 := hc.theta_nonneg
+  have hcurv := hc.curv
+  rw [← hΘ] at hΘ0 hcurv
+  rw [← hb] at hcurv ⊢
+  have hu := isUnit_one_add_smul hb0 hΘ0
+  obtain ⟨u, hu1⟩ := exists_resolvent hu (ℓ.dpos ξ v)
+  have e1 : ℓ.dvel ξ v = Θ u := by
+    rw [← StdGraph.B_dpos, ← hu1, ← ContinuousLinearMap.coe_coe, hcurv, Uop_apply_add hu]
+  have e2 : ℓ.dtube (ξ, -b) (v, 0) = u := by
+    have : ℓ.dtube (ξ, -b) (v, 0) = ℓ.dpos ξ v - b • ℓ.dvel ξ v := by
+      simp only [StdGraph.dtube_apply]; module
+    rw [this, e1, ← hu1, add_sub_cancel_right]
+  have e3 : ⟪u, ℓ.vel ξ⟫ = ⟪ℓ.dpos ξ v, ℓ.vel ξ⟫ := by
+    have k := ℓ.inner_dvel_vel ξ v
+    rw [e1] at k
+    rw [← hu1, inner_add_left, real_inner_smul_left, k, mul_zero, add_zero]
+  have hk := hc.cos_pos
+  have k2 := inner_resolvent_eta (u := u) hb0 hk
+    ((T.mtan_pos P.b_pos).trans_le (hc.le_tangFac hT hb1 hb2)) hc.symm hc.theta0_nonneg
+  rw [← hΘ, hu1, hc.etaOut_eq, hc.cos_eq, inner_sub_right, real_inner_smul_right, e3] at k2
+  rw [hc.cos_eq] at hk
+  rw [e2] at k1
+  have k3 : m v * ⟪ℓ.vel ξ, n⟫ = ⟪u, n⟫ := by
+    refine mul_left_cancel₀ hr.ne' ?_
+    linarith
+  refine mul_right_cancel₀ hk.ne' ?_
+  rw [k3, inner_add_right]
+  linarith
+
 /-- See the docstring of the file. -/
 theorem back_grad (T : Table) (c : TableConst) {a b Z γ : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hZ : 0 < Z) (hγ : 0 < γ) : ∃ C r₀, 1 ≤ C ∧ 0 < r₀ ∧ r₀ ≤ 1 / 2 ∧
     ∀ (P : Params) (ℓ : StdPair), P.toTableConst = c → P.a = a → P.b = b → P.Z = Z → P.γ = γ →
-      T.Adm P → T.IsPair P ℓ → ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, ∀ (m m' : E2 →L[ℝ] ℝ) (c₀ r : ℝ),
+      T.Adm P → T.IsPair P ℓ → ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, ∀ (m m' : E2 →L[ℝ] ℝ) (r : ℝ),
       HasFDerivAt (fun ζ => T.back (ℓ.phase ζ)) m ξ →
-      HasFDerivAt (fun ζ => T.back (ℓ.phase ζ)) m' ζ → T.LastCos c₀ ℓ ξ → 0 < r → r ≤ r₀ →
-      ‖ξ - ζ‖ ≤ r → ∀ v, c₀ * |m v - m' v| ≤ C * r ^ γ * ‖v‖ := by
+      HasFDerivAt (fun ζ => T.back (ℓ.phase ζ)) m' ζ → 0 < r → r ≤ r₀ →
+      ‖ξ - ζ‖ ≤ r → ∀ v, |m v - m' v| ≤ C * r ^ γ * ‖v‖ := by
   have hτ := c.τmax_pos
   have hτm := c.τmin_pos
-  obtain ⟨R, hR⟩ := Finite.exists_le fun i : Fin T.k => (T.radius i)⁻¹
+  have hbi := inv_pos.2 hb
+  have hR := inv_pos.2 T.rmin_pos
+  have hΛ := T.Lth_nonneg hb
+  have hCr := T.Creg_nonneg (c := c) hb
+  have hμ := T.mtan_pos (c := c) hb
+  have hμi := inv_pos.2 hμ
   obtain ⟨C₁, hC₁, hchart⟩ := T.flat_chart c ha hb
+  have hC₁0 : 0 < C₁ := by linarith
   -- the constants
-  obtain ⟨N, hN⟩ : ∃ N, N = 2 + 2 * Z * c.τmax := ⟨_, rfl⟩
-  have hN0 : 0 ≤ N := by rw [hN]; positivity
-  obtain ⟨A, hA⟩ : ∃ A, A = 4 * b⁻¹ + 2 * Z + c.τmax * (4 * Z * b⁻¹ + 2 * Z) + 2 * b⁻¹ := ⟨_, rfl⟩
+  obtain ⟨A, hA⟩ : ∃ A, A = 4 * b⁻¹ + 2 * Z + 0 * (4 * Z * b⁻¹ + 2 * Z) + 2 * b⁻¹ := ⟨_, rfl⟩
   have hA0 : 0 < A := by rw [hA]; positivity
   obtain ⟨L, hL⟩ : ∃ L, L = 2 + c.τmax * (2 * b⁻¹) + C₁ := ⟨_, rfl⟩
   have hL0 : 0 < L := by rw [hL]; positivity
-  obtain ⟨C₂, hC₂⟩ : ∃ C₂, C₂ = A * (2 * C₁) ^ γ + |R| * N * L + C₁ * (2 * b⁻¹) +
-    C₁ * (|R| * L) := ⟨_, rfl⟩
-  have hC₂0 : 0 ≤ C₂ := by rw [hC₂]; positivity
-  obtain ⟨r₀, hr₀⟩ : ∃ r₀, r₀ = min ((2 * C₁)⁻¹) (c.τmin / (2 * L)) := ⟨_, rfl⟩
-  have r1 : r₀ ≤ (2 * C₁)⁻¹ := hr₀ ▸ min_le_left _ _
-  have r2 : r₀ ≤ c.τmin / (2 * L) := hr₀ ▸ min_le_right _ _
-  refine ⟨1 + C₂, r₀, by linarith, by rw [hr₀]; positivity, r1.trans ?_, ?_⟩
-  · rw [one_div]; exact inv_anti₀ two_pos (by linarith)
-  rintro P ℓ rfl rfl rfl rfl rfl hT h ξ hξ ζ hζ m m' c₀ r hm hm' hcos hr hrr hd v
+  obtain ⟨E, hE⟩ : ∃ E, E = C₁ + 2 * (T.rmin⁻¹ * L + 2 * b⁻¹) + 2 * Z + 2 * T.Creg c b := ⟨_, rfl⟩
+  have hE0 : 0 < E := by rw [hE]; positivity
+  obtain ⟨Q, hQ⟩ : ∃ Q, Q = (T.mtan c b)⁻¹ * (1 + c.τmax + T.Lth b) +
+    (T.mtan c b)⁻¹ * (T.mtan c b)⁻¹ *
+      (1 + 2 * T.rmin⁻¹ * (1 + c.τmax * (2 + c.τmax + T.Lth b))) := ⟨_, rfl⟩
+  have hQ0 : 0 < Q := by rw [hQ]; positivity
+  obtain ⟨C₂, hC₂⟩ : ∃ C₂, C₂ = 2 * A * (1 + (T.mtan c b)⁻¹) + 2 * (2 * b⁻¹ + Q * E) := ⟨_, rfl⟩
+  have hC₂0 : 0 < C₂ := by rw [hC₂]; positivity
+  refine ⟨1 + C₂, 1 / 2, by linarith, by norm_num, le_rfl, ?_⟩
+  rintro P ℓ rfl rfl rfl rfl rfl hT h ξ hξ ζ hζ m m' r hm hm' hr hrr hd v
   have hg := h.std.isGen.graph
   have hs := hg.smallLeaf P.a_pos.le
-  have hrC : C₁ * r ≤ 1 / 2 := by
-    have := mul_le_mul_of_nonneg_left (hrr.trans r1) (by linarith : 0 ≤ C₁)
-    refine this.trans (le_of_eq ?_); field_simp
-  have hrL : L * r ≤ P.τmin / 2 := by
-    have := mul_le_mul_of_nonneg_left (hrr.trans r2) hL0.le
-    refine this.trans (le_of_eq ?_); field_simp
-  have hr1 : r ≤ 1 := by nlinarith
-  have hrγ : r ≤ r ^ P.γ := Real.self_le_rpow_of_le_one hr.le hr1 (by linarith [P.γ_lt])
+  have hr1 : r ≤ 1 := by linarith
+  have hγ1 : P.γ ≤ 1 := by linarith [P.γ_lt]
+  have hrγ : r ≤ r ^ P.γ := Real.self_le_rpow_of_le_one hr.le hr1 hγ1
   have hrγ0 : 0 ≤ r ^ P.γ := hr.le.trans hrγ
-  have hback := (hchart P ℓ rfl rfl rfl hT h ξ hξ ζ hζ).1
-  have hb1 := hback.trans (mul_le_mul_of_nonneg_left hd (by linarith : 0 ≤ C₁))
+  have h2γ : (2 * r) ^ P.γ ≤ 2 * r ^ P.γ := by
+    rw [Real.mul_rpow two_pos.le hr.le]
+    refine mul_le_mul_of_nonneg_right ?_ hrγ0
+    calc (2 : ℝ) ^ P.γ ≤ 2 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le one_le_two hγ1
+      _ = 2 := Real.rpow_one 2
+  have hback := ((hchart P ℓ rfl rfl rfl hT h ξ hξ ζ hζ).1).trans
+    (mul_le_mul_of_nonneg_left hd hC₁0.le)
   have t1 := (h.hasPast hT).back_le hT hξ
   have t2 := (h.hasPast hT).back_le hT hζ
-  have t3 := P.sf_pos.trans_le (h.flat_point hT hξ).1
-  have t4 := P.sf_pos.trans_le (h.flat_point hT hζ).1
+  have t3 : P.τmin / 4 ≤ T.back (ℓ.phase ξ) :=
+    P.toTableConst.four_sf ▸ by linarith [(h.flat_point hT hξ).1]
+  have t4 : P.τmin / 4 ≤ T.back (ℓ.phase ζ) :=
+    P.toTableConst.four_sf ▸ by linarith [(h.flat_point hT hζ).1]
+  have t30 : 0 ≤ T.back (ℓ.phase ξ) := by linarith
+  have t40 : 0 ≤ T.back (ℓ.phase ζ) := by linarith
   -- the last collision points
   have hp1 : ‖ℓ.pos ξ - ℓ.pos ζ‖ ≤ 2 * r := (hs.norm_pos_sub_le hζ hξ).trans (by linarith)
   have hv1 : ‖ℓ.vel ξ - ℓ.vel ζ‖ ≤ 2 * P.b⁻¹ * r := (hs.norm_vel_sub_le hζ hξ).trans
-    (mul_le_mul_of_nonneg_left hd (by have := P.b_pos; positivity))
+    (mul_le_mul_of_nonneg_left hd (by positivity))
   have hq : ‖(T.lastCol ℓ ξ).1 - (T.lastCol ℓ ζ).1‖ ≤ L * r := by
     have e : (T.lastCol ℓ ξ).1 - (T.lastCol ℓ ζ).1 = (ℓ.pos ξ - ℓ.pos ζ) -
         T.back (ℓ.phase ξ) • (ℓ.vel ξ - ℓ.vel ζ) -
@@ -144,98 +185,119 @@ theorem back_grad (T : Table) (c : TableConst) {a b Z γ : ℝ} (ha : 0 < a) (hb
     rw [e]
     refine (norm_sub_le _ _).trans ((add_le_add (norm_sub_le _ _) le_rfl).trans ?_)
     rw [norm_smul, norm_smul, ℓ.norm_vel, mul_one, Real.norm_eq_abs, Real.norm_eq_abs,
-      abs_of_pos t3, hL]
+      abs_of_nonneg t30, hL]
     have := mul_le_mul t1 hv1 (norm_nonneg _) hτ.le
     linarith
-  obtain ⟨-, i, z, hi, -⟩ := (h.base hT hξ).1
-  obtain ⟨-, j, w, hj, -⟩ := (h.base hT hζ).1
-  change ‖(T.lastCol ℓ ξ).1 - T.ctr i z‖ = T.radius i at hi
-  change ‖(T.lastCol ℓ ζ).1 - T.ctr j w‖ = T.radius j at hj
-  have hne : (i, z) = (j, w) := by
-    by_contra hne
-    have k1 := hT.const.sep.far hi hne
-    have k2 := norm_add_le ((T.lastCol ℓ ξ).1 - (T.lastCol ℓ ζ).1) ((T.lastCol ℓ ζ).1 - T.ctr j w)
-    rw [sub_add_sub_cancel, hj] at k2
-    linarith
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj hne
+  obtain ⟨i, z, n, p, X, hcol, hreg⟩ := h.pastReg hT
+  have c1 := hcol ξ hξ
+  have c2 := hcol ζ hζ
+  have hΘ := hreg ξ hξ ζ hζ
   have hR0 := T.radius_pos i
-  have hRi : (T.radius i)⁻¹ ≤ |R| := (hR i).trans (le_abs_self R)
-  have hRi' : 1 ≤ |R| * T.radius i := by
-    have := mul_le_mul_of_nonneg_right hRi hR0.le
-    rwa [inv_mul_cancel₀ hR0.ne'] at this
-  have k1 := h.back_deriv hT hξ hm hi v
-  have k2 := h.back_deriv hT hζ hm' hj v
-  have k3 := hcos i z hi
-  obtain ⟨y, hy⟩ : ∃ y, y = (T.lastCol ℓ ξ).1 - T.ctr i z := ⟨_, rfl⟩
-  obtain ⟨y', hy'⟩ : ∃ y', y' = (T.lastCol ℓ ζ).1 - T.ctr i z := ⟨_, rfl⟩
-  have hyy : ‖y - y'‖ ≤ L * r := by rw [hy, hy', sub_sub_sub_cancel_right]; exact hq
-  rw [← hy] at k1 k3 hi
-  rw [← hy'] at k2 hj
-  obtain ⟨d, hdd⟩ : ∃ d, d = ℓ.dtube (ξ, -T.back (ℓ.phase ξ)) (v, 0) := ⟨_, rfl⟩
-  obtain ⟨d', hdd'⟩ : ∃ d', d' = ℓ.dtube (ζ, -T.back (ℓ.phase ζ)) (v, 0) := ⟨_, rfl⟩
-  rw [← hdd] at k1
-  rw [← hdd'] at k2
+  have hRi : (T.radius i)⁻¹ ≤ T.rmin⁻¹ := inv_anti₀ T.rmin_pos (T.rmin_le i)
+  have hRi0 := inv_pos.2 hR0
+  -- the bound of all the variations
+  obtain ⟨e, he⟩ : ∃ e, e = E * r ^ P.γ := ⟨_, rfl⟩
+  have he0 : 0 ≤ e := by rw [he]; positivity
+  have hnn : ‖n ξ - n ζ‖ ≤ T.rmin⁻¹ * L * r := by
+    have e1 : n ξ - n ζ = (T.radius i)⁻¹ • ((T.lastCol ℓ ξ).1 - (T.lastCol ℓ ζ).1) := by
+      rw [← sub_sub_sub_cancel_right (T.lastCol ℓ ξ).1 (T.lastCol ℓ ζ).1 (T.ctr i z), c1.point, c2.point, ← smul_sub,
+        inv_smul_smul₀ hR0.ne']
+    rw [e1, norm_smul, Real.norm_eq_abs, abs_of_pos hRi0, mul_assoc]
+    exact mul_le_mul hRi hq (norm_nonneg _) hR.le
+  have hkk : |⟪ℓ.vel ξ, n ξ⟫ - ⟪ℓ.vel ζ, n ζ⟫| ≤ ‖n ξ - n ζ‖ + ‖ℓ.vel ξ - ℓ.vel ζ‖ := by
+    have e1 : ⟪ℓ.vel ξ, n ξ⟫ - ⟪ℓ.vel ζ, n ζ⟫ = ⟪ℓ.vel ξ, n ξ - n ζ⟫ + ⟪ℓ.vel ξ - ℓ.vel ζ, n ζ⟫ := by
+      rw [inner_sub_left, inner_sub_right]; ring
+    rw [e1]
+    refine (abs_add_le _ _).trans (add_le_add ((abs_real_inner_le_norm _ _).trans_eq ?_)
+      ((abs_real_inner_le_norm _ _).trans_eq ?_))
+    · rw [ℓ.norm_vel, one_mul]
+    · rw [c2.norm_n, mul_one]
+  have hηη : ‖etaOut (n ξ) (p ξ) - etaOut (n ζ) (p ζ)‖ ≤
+      2 * (‖n ξ - n ζ‖ + ‖ℓ.vel ξ - ℓ.vel ζ‖) := by
+    rw [c1.etaOut_eq, c2.etaOut_eq]
+    have e1 : n ξ - ⟪ℓ.vel ξ, n ξ⟫ • ℓ.vel ξ - (n ζ - ⟪ℓ.vel ζ, n ζ⟫ • ℓ.vel ζ) = (n ξ - n ζ) -
+        (⟪ℓ.vel ξ, n ξ⟫ - ⟪ℓ.vel ζ, n ζ⟫) • ℓ.vel ξ - ⟪ℓ.vel ζ, n ζ⟫ • (ℓ.vel ξ - ℓ.vel ζ) := by
+      module
+    have k : |⟪ℓ.vel ζ, n ζ⟫| ≤ 1 := by
+      have := abs_real_inner_le_norm (ℓ.vel ζ) (n ζ)
+      rwa [ℓ.norm_vel, c2.norm_n, mul_one] at this
+    rw [e1]
+    refine (norm_sub_le _ _).trans ((add_le_add (norm_sub_le _ _) le_rfl).trans ?_)
+    rw [norm_smul, norm_smul, ℓ.norm_vel, mul_one, Real.norm_eq_abs, Real.norm_eq_abs]
+    linarith [mul_le_mul_of_nonneg_right k (norm_nonneg (ℓ.vel ξ - ℓ.vel ζ))]
+  have hgr : ‖n ξ - n ζ‖ + ‖ℓ.vel ξ - ℓ.vel ζ‖ ≤ (T.rmin⁻¹ * L + 2 * P.b⁻¹) * r ^ P.γ := by
+    have k := mul_le_mul_of_nonneg_left hrγ
+      (by positivity : 0 ≤ T.rmin⁻¹ * L + 2 * P.b⁻¹)
+    linarith
+  have hg0 : 0 ≤ (T.rmin⁻¹ * L + 2 * P.b⁻¹) * r ^ P.γ := by positivity
+  have w1 : 0 ≤ C₁ * r ^ P.γ := by positivity
+  have w2 : 0 ≤ P.Z * r ^ P.γ := by positivity
+  have w3 : 0 ≤ T.Creg P.toTableConst P.b * r ^ P.γ := by positivity
+  have hee : e = C₁ * r ^ P.γ + 2 * ((T.rmin⁻¹ * L + 2 * P.b⁻¹) * r ^ P.γ) + 2 * (P.Z * r ^ P.γ) +
+      2 * (T.Creg P.toTableConst P.b * r ^ P.γ) := by rw [he, hE]; ring
+  have hTT : ∀ w, ‖thetaZero (T.radius i)⁻¹ (n ξ) (p ξ) (X ξ) w -
+      thetaZero (T.radius i)⁻¹ (n ζ) (p ζ) (X ζ) w‖ ≤ e * ‖w‖ := fun w => by
+    refine (norm_apply_le_opN (thetaZero (T.radius i)⁻¹ (n ξ) (p ξ) (X ξ) -
+      thetaZero (T.radius i)⁻¹ (n ζ) (p ζ) (X ζ)) w).trans
+        (mul_le_mul_of_nonneg_right (hΘ.trans ?_) (norm_nonneg _))
+    have k1 : ‖ℓ.pos ξ - ℓ.pos ζ‖ ^ P.γ ≤ 2 * r ^ P.γ :=
+      (Real.rpow_le_rpow (norm_nonneg _) hp1 P.γ_pos.le).trans h2γ
+    have k2 : P.νs P.a ^ P.γ ≤ 1 := (P.toTableConst.νs_rpow_lt_one P.a_pos P.γ_pos).le
+    have k3 : P.Z * P.νs P.a ^ P.γ * ‖ℓ.pos ξ - ℓ.pos ζ‖ ^ P.γ ≤ P.Z * 1 * (2 * r ^ P.γ) := by
+      gcongr
+    have k4 : T.Creg P.toTableConst P.b * ‖ℓ.pos ξ - ℓ.pos ζ‖ ≤
+        T.Creg P.toTableConst P.b * (2 * r ^ P.γ) := by gcongr; linarith
+    linarith
+  have htt := norm_tangVec_sub_le hμ (c1.le_tangFac hT t3 t1) (c2.le_tangFac hT t4 t2) hΛ hRi0.le t30
+    t40 t2 t1 c1.norm_n c1.norm_p c2.norm_n c2.norm_p c1.cos_pos c2.cos_pos c1.nonneg c2.nonneg
+    c2.norm_theta0_le (by rw [c1.cos_eq, c2.cos_eq]; linarith)
+    (hback.trans (by linarith [mul_le_mul_of_nonneg_left hrγ hC₁0.le])) (by linarith) hTT
+  have ht1 := (norm_tangVec_le hμ (c1.le_tangFac hT t3 t1) t30 c1.norm_n c1.norm_p
+    c1.theta0_nonneg).2
+  obtain ⟨x, hx⟩ : ∃ x, x = tangVec (T.radius i)⁻¹ (n ξ) (p ξ) (T.back (ℓ.phase ξ)) (X ξ) := ⟨_, rfl⟩
+  obtain ⟨y, hy⟩ : ∃ y, y = tangVec (T.radius i)⁻¹ (n ζ) (p ζ) (T.back (ℓ.phase ζ)) (X ζ) := ⟨_, rfl⟩
+  rw [c1.back_deriv hT h hξ hm v, c2.back_deriv hT h hζ hm' v, ← hx, ← hy]
+  rw [← hx, ← hy] at htt
+  rw [← hx] at ht1
+  have hxy : ‖x - y‖ ≤ Q * E * r ^ P.γ := by
+    refine htt.trans ?_
+    rw [mul_assoc Q, ← he]
+    refine mul_le_mul_of_nonneg_right ?_ he0
+    rw [hQ]
+    gcongr
+  -- the variation of `D𝐆`
+  have hdp : ∀ η, ℓ.dtube (η, 0) (v, 0) = ℓ.dpos η v := fun η => by
+    simp [StdGraph.dtube_apply]
   have hv0 := norm_nonneg v
-  have hd' : ‖d'‖ ≤ N * ‖v‖ := by
-    rw [hdd', hN]
-    exact h.norm_dtube_le hζ (by rw [abs_neg, abs_of_pos t4]; exact t2) v
-  have hdd2 : ‖d - d'‖ ≤ A * (2 * C₁) ^ P.γ * r ^ P.γ * ‖v‖ := by
-    have k := hg.norm_dtube_sub_le P.a_pos.le (x := (ξ, -T.back (ℓ.phase ξ)))
-      (x₀ := (ζ, -T.back (ℓ.phase ζ))) (r := C₁ * r) (U := P.τmax) hξ hζ (by positivity) hrC
-      (hd.trans (le_mul_of_one_le_left hr.le hC₁))
-      (by rw [neg_sub_neg, abs_sub_comm]; exact hb1)
-      (by rw [abs_neg, abs_of_pos t4]; exact t2)
-    rw [← hA, ← mul_assoc, Real.mul_rpow (by positivity) hr.le, ← mul_assoc] at k
-    rw [hdd, hdd', ← sub_apply]
-    refine (ContinuousLinearMap.le_of_opNorm_le _ k _).trans (le_of_eq ?_)
+  have d1 : ‖ℓ.dpos ζ v‖ ≤ 2 * ‖v‖ := by
+    have k := h.norm_dtube_le hζ (r := 0) (U := 0) (by simp) v
+    rw [hdp] at k
+    linarith
+  have d2 : ‖ℓ.dpos ξ v - ℓ.dpos ζ v‖ ≤ 2 * A * r ^ P.γ * ‖v‖ := by
+    have k := hg.norm_dtube_sub_le P.a_pos.le (x := (ξ, 0)) (x₀ := (ζ, 0)) (r := r) (U := 0)
+      hξ hζ hr hrr hd (by simp [hr.le]) (by simp)
+    rw [← hA] at k
+    rw [← hdp ξ, ← hdp ζ, ← sub_apply]
+    refine (ContinuousLinearMap.le_of_opNorm_le _ k _).trans ?_
     rw [Prod.norm_mk, norm_zero, max_eq_left hv0]
-  have hm1 := h.back_deriv_le hζ (by linarith) (fun x hx y hy =>
-    (hchart P ℓ rfl rfl rfl hT h x hx y hy).1) hm' v
-  -- the estimate
-  have key : (m v - m' v) * ⟪ℓ.vel ξ, y⟫ = ⟪d - d', y⟫ + ⟪d', y - y'⟫ -
-      m' v * (⟪ℓ.vel ξ - ℓ.vel ζ, y⟫ + ⟪ℓ.vel ζ, y - y'⟫) := by
-    simp only [inner_sub_left, inner_sub_right]
-    linear_combination k1 - k2
-  have e1 : |⟪d - d', y⟫| ≤ A * (2 * C₁) ^ P.γ * r ^ P.γ * ‖v‖ * T.radius i :=
-    (abs_real_inner_le_norm _ _).trans (by rw [hi]; gcongr)
-  have e2 : |⟪d', y - y'⟫| ≤ N * ‖v‖ * (L * r) := (abs_real_inner_le_norm _ _).trans
-    (mul_le_mul hd' hyy (norm_nonneg _) (by positivity))
-  have e3 : |⟪ℓ.vel ξ - ℓ.vel ζ, y⟫| ≤ 2 * P.b⁻¹ * r * T.radius i :=
-    (abs_real_inner_le_norm _ _).trans (by rw [hi]; gcongr)
-  have e4 : |⟪ℓ.vel ζ, y - y'⟫| ≤ L * r := (abs_real_inner_le_norm _ _).trans
-    (by rw [ℓ.norm_vel, one_mul]; exact hyy)
-  have hmul : |m v - m' v| * (c₀ * T.radius i) ≤ C₂ * r ^ P.γ * ‖v‖ * T.radius i := by
-    have f1 : |m v - m' v| * (c₀ * T.radius i) ≤ |(m v - m' v) * ⟪ℓ.vel ξ, y⟫| := by
-      rw [abs_mul]
-      exact mul_le_mul_of_nonneg_left (k3.trans (le_abs_self _)) (abs_nonneg _)
-    refine f1.trans ?_
-    rw [key]
-    refine (abs_sub _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
-    rw [abs_mul]
-    have f2 : |m' v| * |⟪ℓ.vel ξ - ℓ.vel ζ, y⟫ + ⟪ℓ.vel ζ, y - y'⟫| ≤
-        C₁ * ‖v‖ * (2 * P.b⁻¹ * r * T.radius i + L * r) :=
-      mul_le_mul hm1 ((abs_add_le _ _).trans (add_le_add e3 e4)) (abs_nonneg _) (by positivity)
-    have hb' := inv_pos.2 P.b_pos
-    have g1 : N * ‖v‖ * (L * r) ≤ |R| * N * L * r ^ P.γ * ‖v‖ * T.radius i := by
-      calc _ = 1 * (N * L * ‖v‖ * r) := by ring
-        _ ≤ (|R| * T.radius i) * (N * L * ‖v‖ * r ^ P.γ) := by gcongr
-        _ = _ := by ring
-    have g2 : C₁ * ‖v‖ * (2 * P.b⁻¹ * r * T.radius i) ≤
-        C₁ * (2 * P.b⁻¹) * r ^ P.γ * ‖v‖ * T.radius i := by
-      calc _ = C₁ * ‖v‖ * (2 * P.b⁻¹) * T.radius i * r := by ring
-        _ ≤ C₁ * ‖v‖ * (2 * P.b⁻¹) * T.radius i * r ^ P.γ := by gcongr
-        _ = _ := by ring
-    have g3 : C₁ * ‖v‖ * (L * r) ≤ C₁ * (|R| * L) * r ^ P.γ * ‖v‖ * T.radius i := by
-      calc _ = 1 * (C₁ * L * ‖v‖ * r) := by ring
-        _ ≤ (|R| * T.radius i) * (C₁ * L * ‖v‖ * r ^ P.γ) := by gcongr
-        _ = _ := by ring
-    rw [hC₂]
+    refine mul_le_mul_of_nonneg_right ?_ hv0
+    linarith [mul_le_mul_of_nonneg_left h2γ hA0.le]
+  have e1 : ⟪ℓ.dpos ξ v, ℓ.vel ξ + x⟫ - ⟪ℓ.dpos ζ v, ℓ.vel ζ + y⟫ =
+      ⟪ℓ.dpos ξ v - ℓ.dpos ζ v, ℓ.vel ξ + x⟫ +
+        ⟪ℓ.dpos ζ v, (ℓ.vel ξ - ℓ.vel ζ) + (x - y)⟫ := by
+    simp only [inner_sub_left, inner_sub_right, inner_add_right]; ring
+  rw [e1]
+  have f1 : ‖ℓ.vel ξ + x‖ ≤ 1 + (T.mtan P.toTableConst P.b)⁻¹ :=
+    (norm_add_le _ _).trans (by rw [ℓ.norm_vel]; linarith)
+  have f2 : ‖(ℓ.vel ξ - ℓ.vel ζ) + (x - y)‖ ≤ (2 * P.b⁻¹ + Q * E) * r ^ P.γ := by
+    refine (norm_add_le _ _).trans ?_
+    have := mul_le_mul_of_nonneg_left hrγ (by positivity : 0 ≤ 2 * P.b⁻¹)
     linarith
-  have h7 : c₀ * |m v - m' v| ≤ C₂ * r ^ P.γ * ‖v‖ := by
-    refine le_of_mul_le_mul_right ?_ hR0
-    linarith
-  refine h7.trans ?_
+  refine (abs_add_le _ _).trans ((add_le_add ((abs_real_inner_le_norm _ _).trans
+    (mul_le_mul d2 f1 (norm_nonneg _) (by positivity))) ((abs_real_inner_le_norm _ _).trans
+    (mul_le_mul d1 f2 (norm_nonneg _) (by positivity)))).trans ?_)
   have : 0 ≤ r ^ P.γ * ‖v‖ := by positivity
+  rw [hC₂]
   linarith
 
 end Table

@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
   the constraints imposed in the paper;
 * `Params.IsGraph P α W`: the conditions of `eq:sp_manif` with cone parameters `(α, b)`;
   `P.Γ` (`α = a`) and `P.Γplus` (`α = a₊`) are the classes `Γ` and `Γ₊`;
-* `P.densities W` = `𝒟(G)`; `StdPair` = the data `((D,G),ρ)`; `P.IsGenStdPair`, `P.IsStdPair`,
+* `P.densities W`: the densities with `𝔠(ℓ) ≤ 𝔠`; `StdPair` = the data `((D,G),ρ)`; `P.IsGenStdPair`, `P.IsStdPair`,
   `P.IsInitialPair` (`def:standard-pairs`); `P.logHolder ℓ` = `𝔠(ℓ)` in `[0,∞]`, `P.lc ℓ` = the
   same number in `ℝ`;
 * `StdPair.ρbar` = the extension of `ρ` to `closure D`; `StdPair.meas` = `μ_ℓ`.
@@ -406,8 +406,8 @@ namespace Params
 
 variable (P : Params)
 
-/-- The class `𝒟(G)` of densities: `ρ ∈ 𝒞⁰(D, (0,∞))`, `∫_D ρ = 1` and
-`ρ(ξ)/ρ(ζ) ≤ exp(𝔠 ‖𝐆(ξ) - 𝐆(ζ)‖^γ)` on `D`. -/
+/-- The densities of the standard pairs on the graph of `G`: `ρ ∈ 𝒞⁰(D, (0,∞))`, `∫_D ρ = 1` and
+`ρ(ξ)/ρ(ζ) ≤ exp(𝔠 ‖𝐆(ξ) - 𝐆(ζ)‖^γ)` on `D`, that is `𝔠(ℓ) ≤ 𝔠`. The paper does not name this class. -/
 def densities (W : StdGraph) : Set (E2 → ℝ) :=
   {ρ | ContinuousOn ρ W.D ∧ (∀ ξ ∈ W.D, 0 < ρ ξ) ∧
     (∀ ξ ∈ W.D, ∀ ζ ∈ W.D, ρ ξ / ρ ζ ≤ Real.exp (P.c * ‖W.pos ξ - W.pos ζ‖ ^ P.γ)) ∧
@@ -429,11 +429,11 @@ structure IsGenStdPair (ℓ : StdPair) : Prop where
 /-- **Paper `def:standard-pairs` (partial: as for `Params.Γ`, `𝔾(D) ⊂ Ω₀` is not included)**
 A standard pair is a generalized standard pair
 (`Params.IsGenStdPair`) with `𝔠(ℓ) ≤ 𝔠`; see `isStdPair_iff` for the equivalent form
-`ρ ∈ 𝒟(G)`. Initial-standard pairs are `Params.IsInitialPair`. -/
+`ρ ∈ P.densities G`. Initial-standard pairs are `Params.IsInitialPair`. -/
 structure IsStdPair (ℓ : StdPair) : Prop extends P.IsGenStdPair ℓ where
   logHolder_le : P.logHolder ℓ ≤ ENNReal.ofReal P.c
 
-/-- Initial-standard pair: `(D,G) ∈ Γ₊` and `ρ ∈ 𝒟(G)`. -/
+/-- Initial-standard pair: `(D,G) ∈ Γ₊` and `ρ ∈ P.densities G`, that is `𝔠(ℓ) ≤ 𝔠`. -/
 structure IsInitialPair (ℓ : StdPair) : Prop where
   graph : P.IsGraph P.aplus ℓ.toStdGraph
   density : ℓ.ρ ∈ P.densities ℓ.toStdGraph
@@ -626,7 +626,7 @@ lemma IsStdPair.ρ_le (h : P.IsStdPair ℓ) {z w : E2} (hz : z ∈ ℓ.D) (hw : 
   have := h.ρbar_le (subset_closure hz) (subset_closure hw)
   rwa [h.toIsGenStdPair.ρbar_eq hz, h.toIsGenStdPair.ρbar_eq hw] at this
 
-/-- `ℓ` is a standard pair iff `(D,G) ∈ Γ` and `ρ ∈ 𝒟(G)`. -/
+/-- `ℓ` is a standard pair iff `(D,G) ∈ Γ` and `ρ ∈ P.densities G`. -/
 theorem isStdPair_iff :
     P.IsStdPair ℓ ↔ ℓ.toStdGraph ∈ P.Γ ∧ ℓ.ρ ∈ P.densities ℓ.toStdGraph := by
   constructor

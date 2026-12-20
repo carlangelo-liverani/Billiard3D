@@ -347,6 +347,102 @@ private lemma SChain.cone_aux {χ D κ c₀ A : ℝ} (hχ0 : 0 < χ) (hD : 0 ≤
       rw [Step.trailFrom_cons_not_good (show ¬ Step.Good c₀ (Step.hit _ _ _ _ _ _) from hg)]
       exact this
 
+lemma Step.trailFrom_of_good {c₀ : ℝ} {l : List Step} (h : ∃ e ∈ l, e.Good c₀) (k : ℕ) :
+    Step.trailFrom c₀ k l = Step.trail c₀ l := by
+  classical
+  have key : ∀ (l : List Step), (∃ e ∈ l, e.Good c₀) → ∀ k k',
+      Step.trailFrom c₀ k l = Step.trailFrom c₀ k' l := by
+    intro l
+    induction l with
+    | nil => rintro ⟨e, he, -⟩; simp at he
+    | cons e l ih =>
+      rintro ⟨e', he', hg⟩ k k'
+      by_cases h : e.Good c₀
+      · rw [Step.trailFrom_cons_good h, Step.trailFrom_cons_good h]
+      · rw [Step.trailFrom_cons_not_good h, Step.trailFrom_cons_not_good h]
+        rcases List.mem_cons.1 he' with rfl | he'
+        · exact absurd hg h
+        · exact ih ⟨e', he', hg⟩ _ _
+  exact key l h k 0
+
+/-- The induction of `SChain.cone_aux` from the parameter `0`: the parameter stays `0` until the
+first good collision, which gives `A`. Hence, if one of the collisions is good, the bound at the end
+does not need any cone parameter at the beginning. -/
+private lemma SChain.cone_zero {χ D κ c₀ A : ℝ} (hχ0 : 0 < χ) (hD : 0 ≤ D)
+    (hχ : χ * (1 + D) ≤ 1) (hκ : 0 ≤ κ) (hA0 : 0 ≤ A)
+    (hA : A ≤ χ * min (κ / 2 * c₀) (1 / 4)) {l : List Step} {x x' y y' : E × E}
+    (hc : SChain l x x' y y') :
+    (∃ e ∈ l, e.Good c₀) → ‖x.2‖ = 1 → ‖x'.2‖ = 1 → |fl x x'| ≤ fm x x' →
+      (∀ e ∈ l, e.dur ≤ D) → (∀ e ∈ l, e.CurvGE κ) →
+      χ ^ Step.trail c₀ l * A * ‖y'.1 - y.1‖ ^ 2
+        + 3 / 4 * Step.lastLag l * ‖y'.2 - y.2‖ ^ 2 ≤ fm y y' := by
+  have hA4 : A ≤ χ / 4 := by
+    have := mul_le_mul_of_nonneg_left (min_le_right (κ / 2 * c₀) (1 / 4)) hχ0.le
+    linarith
+  -- the statement for an arbitrary initial value of the lag
+  have key : ∀ {l : List Step} {x x' y y' : E × E}, SChain l x x' y y' →
+      ∀ β : ℝ, (∃ e ∈ l, e.Good c₀) → ‖x.2‖ = 1 → ‖x'.2‖ = 1 → |fl x x'| ≤ fm x x' →
+      (∀ e ∈ l, e.dur ≤ D) → (∀ e ∈ l, e.CurvGE κ) →
+      χ ^ Step.trailFrom c₀ 0 l * A * ‖y'.1 - y.1‖ ^ 2
+        + 3 / 4 * Step.lastLagFrom β l * ‖y'.2 - y.2‖ ^ 2 ≤ fm y y' := by
+    intro l x x' y y' hc
+    induction hc with
+    | nil => rintro β ⟨e, he, -⟩; simp at he
+    | @free l x x' y y' s hs _ ih =>
+      rintro β ⟨e, he, hg⟩ hp hp' hm hd hcv
+      have he' : e ∈ l := by
+        rcases List.mem_cons.1 he with rfl | he
+        · exact absurd hg (fun h => h)
+        · exact he
+      have hm' : |fl (flow0 s x) (flow0 s x')| ≤ fm (flow0 s x) (flow0 s x') := by
+        rw [fl_flow0 s x x' hp hp', fm_flow0]
+        nlinarith [mul_nonneg hs (sq_nonneg ‖x'.2 - x.2‖)]
+      have := ih s ⟨e, he', hg⟩ hp hp' hm' (fun e he => hd e (List.mem_cons_of_mem _ he))
+        (fun e he => hcv e (List.mem_cons_of_mem _ he))
+      rw [Step.trailFrom_cons_not_good (show ¬ Step.Good c₀ (Step.free s) from fun h => h),
+        Step.trailFrom_of_good ⟨e, he', hg⟩]
+      exact this
+    | @hit l x x' y y' c r hr h h' s hs hs' hl ih =>
+      rintro β ⟨e, he, hg'⟩ hp hp' hm hd hcv
+      have hsD : s ≤ D := hd _ List.mem_cons_self
+      have hκr : κ ≤ r⁻¹ := hcv _ List.mem_cons_self
+      have hP := h.norm_pout hr hp
+      have hP' := h'.norm_pout hr hp'
+      have hm' := h.monotone_inv hr h' hp hp' hs hs' hm
+      have hlag : 0 ≤ s - (h.τ + h'.τ) / 2 := by linarith
+      have hcos : 0 ≤ -⟪x.2, h.normal⟫ := neg_nonneg.mpr h.inner_normal_nonpos
+      have hcos' : 0 ≤ -⟪x'.2, h'.normal⟫ := neg_nonneg.mpr h'.inner_normal_nonpos
+      have hr0 : 0 ≤ r⁻¹ := inv_nonneg.mpr hr.le
+      have hd' : ∀ e ∈ l, e.dur ≤ D := fun e he => hd e (List.mem_cons_of_mem _ he)
+      have hcv' : ∀ e ∈ l, e.CurvGE κ := fun e he => hcv e (List.mem_cons_of_mem _ he)
+      by_cases hg : c₀ ≤ -⟪x.2, h.normal⟫
+      · have hmin : min (κ / 2 * c₀) (1 / 4)
+            ≤ 0 + r⁻¹ / 2 * (-⟪x.2, h.normal⟫ + -⟪x'.2, h'.normal⟫) := by
+          have q0 := min_le_left (κ / 2 * c₀) (1 / 4)
+          have q1 := mul_le_mul_of_nonneg_left hg hκ
+          have q2 := mul_le_mul_of_nonneg_right hκr hcos
+          have q3 := mul_nonneg hr0 hcos'
+          nlinarith
+        have step := h.secantBlock_step hr h' hp hp' (a := 0) (a₁ := A) hs hs' hsD
+          hχ0 hχ hm (by rw [zero_mul]; exact (abs_nonneg _).trans hm) hA0 hA4
+          (hA.trans (mul_le_mul_of_nonneg_left hmin hχ0.le))
+        have step' : χ ^ 0 * A * ‖(h'.state s).1 - (h.state s).1‖ ^ 2
+            + 3 / 4 * (s - (h.τ + h'.τ) / 2) * ‖(h'.state s).2 - (h.state s).2‖ ^ 2 ≤
+            fm (h.state s) (h'.state s) := by
+          rw [pow_zero, one_mul]; exact step
+        have := SChain.cone_aux hχ0 hD hχ hκ hA0 hA hl 0 _ hP hP' hm' hlag hd' hcv' step'
+        rw [Step.trailFrom_cons_good (show Step.Good c₀ (Step.hit _ _ _ _ _ _) from hg)]
+        exact this
+      · have he' : e ∈ l := by
+          rcases List.mem_cons.1 he with rfl | he
+          · exact absurd hg' hg
+          · exact he
+        have := ih (s - (h.τ + h'.τ) / 2) ⟨e, he', hg'⟩ hP hP' hm' hd' hcv'
+        rw [Step.trailFrom_cons_not_good (show ¬ Step.Good c₀ (Step.hit _ _ _ _ _ _) from hg),
+          Step.trailFrom_of_good ⟨e, he', hg'⟩]
+        exact this
+  exact key hc 0
+
 /-! ## The proposition -/
 
 /-- Towards Paper `cor:secant-block` (full version: `Table.secant_block_flow`), for two points `x, x'` with a common itinerary `l`
@@ -399,30 +495,12 @@ theorem SChain.secant_block {l : List Step} {x x' y y' : E × E} (hc : SChain l 
   rw [e1, e2] at main
   nlinarith
 
-lemma Step.trailFrom_of_good {c₀ : ℝ} {l : List Step} (h : ∃ e ∈ l, e.Good c₀) (k : ℕ) :
-    Step.trailFrom c₀ k l = Step.trail c₀ l := by
-  classical
-  have key : ∀ (l : List Step), (∃ e ∈ l, e.Good c₀) → ∀ k k',
-      Step.trailFrom c₀ k l = Step.trailFrom c₀ k' l := by
-    intro l
-    induction l with
-    | nil => rintro ⟨e, he, -⟩; simp at he
-    | cons e l ih =>
-      rintro ⟨e', he', hg⟩ k k'
-      by_cases h : e.Good c₀
-      · rw [Step.trailFrom_cons_good h, Step.trailFrom_cons_good h]
-      · rw [Step.trailFrom_cons_not_good h, Step.trailFrom_cons_not_good h]
-        rcases List.mem_cons.1 he' with rfl | he'
-        · exact absurd hg h
-        · exact ih ⟨e', he', hg⟩ _ _
-  exact key l h k 0
-
 /-- The last claim of Paper `cor:secant-block` for two points: if one of the collisions is good,
 the cone parameter at the end does not depend on the one at the beginning. -/
 theorem SChain.secant_block_good {l : List Step} {x x' y y' : E × E} (hc : SChain l x x' y y')
     {τmax κ cosφ₀ a t δ₀ : ℝ} {N : ℕ} (hτmax : 0 < τmax) (hκ : 0 ≤ κ) (hφ : 0 ≤ cosφ₀)
-    (hp : ‖x.2‖ = 1) (hp' : ‖x'.2‖ = 1) (hm : |fl x x'| ≤ fm x x') (ha : 0 < a)
-    (hcone : a * ‖x'.1 - x.1‖ ^ 2 ≤ fm x x')
+    (hp : ‖x.2‖ = 1) (hp' : ‖x'.2‖ = 1) (hm : |fl x x'| ≤ fm x x') (_ha : 0 ≤ a)
+    (_hcone : a * ‖x'.1 - x.1‖ ^ 2 ≤ fm x x')
     (hdur : ∀ e ∈ l, e.dur ≤ 2 * τmax) (hcurv : ∀ e ∈ l, e.CurvGE κ)
     (hN : Step.trail cosφ₀ l ≤ N) (hδ : t - δ₀ ≤ Step.lastLag l) (hg : ∃ e ∈ l, e.Good cosφ₀) :
     |fl y y'| ≤ fm y y' ∧
@@ -441,23 +519,11 @@ theorem SChain.secant_block_good {l : List Step} {x x' y y' : E × E} (hc : SCha
   have hA0 : 0 ≤ A := by
     rw [hAdef]
     exact mul_nonneg hχ0.le (le_min (mul_nonneg (by linarith) hφ) (by norm_num))
-  have hχ1' : χ < 1 := by nlinarith [mul_pos hχ0 hτmax]
-  obtain ⟨k, hk⟩ : ∃ k : ℕ, χ ^ k * A ≤ a := by
-    have := ((tendsto_pow_atTop_nhds_zero_of_lt_one hχ0.le hχ1').mul_const A)
-    rw [zero_mul] at this
-    obtain ⟨k, hk⟩ := (this.eventually (gt_mem_nhds ha)).exists
-    exact ⟨k, hk.le⟩
-  have start : χ ^ k * A * ‖x'.1 - x.1‖ ^ 2 + 3 / 4 * 0 * ‖x'.2 - x.2‖ ^ 2 ≤ fm x x' := by
-    have := mul_le_mul_of_nonneg_right hk (sq_nonneg ‖x'.1 - x.1‖)
-    rw [mul_zero, zero_mul, add_zero]
-    linarith
-  have main := SChain.cone_aux (c₀ := cosφ₀) hχ0 (by linarith : (0 : ℝ) ≤ 2 * τmax) hχ hκ hA0
-    hAdef.le hc k 0 hp hp' hm le_rfl hdur hcurv start
+  have main := SChain.cone_zero (c₀ := cosφ₀) hχ0 (by linarith : (0 : ℝ) ≤ 2 * τmax) hχ hκ hA0
+    hAdef.le hc hg hp hp' hm hdur hcurv
   have hpow : χ ^ N ≤ χ ^ Step.trail cosφ₀ l := pow_le_pow_of_le_one hχ0.le hχ1 hN
   have q1 := mul_le_mul_of_nonneg_right hpow (mul_nonneg hA0 (sq_nonneg ‖y'.1 - y.1‖))
   have q2 := mul_le_mul_of_nonneg_right hδ (sq_nonneg ‖y'.2 - y.2‖)
-  have e2 : Step.lastLagFrom 0 l = Step.lastLag l := rfl
-  rw [Step.trailFrom_of_good hg, e2] at main
   nlinarith
 
 /-- Towards Paper `cor:secant-block` (full version: `Table.secant_block_flow`), for a set `W`: if `W` satisfies the local cone condition with

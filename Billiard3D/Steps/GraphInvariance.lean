@@ -2,6 +2,7 @@ module
 
 public import Billiard3D.Steps.CollisionPoint
 public import Billiard3D.Steps.ImageGraph
+public import Billiard3D.Steps.RefChart
 public import Billiard3D.Coupling.CurvatureGap
 
 /-!
@@ -432,7 +433,14 @@ lemma colPt_all (hcb : ∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) :
     rw [(one_obstacle_b h.const h.gen h.small₀ h.step hcol).1]
     exact ⟨h.subset hξ, k ξ hξ⟩
 
-include h hξ₀ hR
+end StarStep
+
+variable {K : ℝ}
+
+namespace ChartStep
+
+variable {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ : E2} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K)
+include h
 
 /-- The differential of `𝔾_1 = Φ_t ∘ 𝔾 ∘ Υ` at `ζ ∈ D_1`, in terms of that of `Φ_t ∘ 𝔾`. -/
 lemma imGraph_dphase (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) {L : E2 →L[ℝ] E3 × E3}
@@ -440,50 +448,46 @@ lemma imGraph_dphase (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) {L : E2 
     (w : E2) :
     ((T.imGraph ℓ.toStdGraph t R ξ₀ Ds).dpos ζ w, (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).dvel ζ w) =
       L (fderiv ℝ (T.Ups ℓ.toStdGraph t R ξ₀ Ds) ζ w) := by
-  obtain ⟨-, hopen, hY⟩ := h.diffeo hξ₀ hR
-  have h1 := StdGraph.hasFDerivAt_phase (h.contDiffAt_imGraph hξ₀ hR hζ)
+  obtain ⟨-, hopen, hY⟩ := h.diffeo
+  have h1 := StdGraph.hasFDerivAt_phase (h.contDiffAt_imGraph hζ)
   have h2 := hL.comp ζ ((hY ζ hζ).differentiableAt one_ne_zero).hasFDerivAt
   have h3 := h1.congr_of_eventuallyEq
     (f₁ := (fun ξ => T.flow t (ℓ.phase ξ)) ∘ T.Ups ℓ.toStdGraph t R ξ₀ Ds) (by
-      filter_upwards [hopen.mem_nhds hζ] with x hx using (h.imGraph_phase hξ₀ hR hx).symm)
+      filter_upwards [hopen.mem_nhds hζ] with x hx using (h.imGraph_phase hx).symm)
   exact congrArg (fun A : E2 →L[ℝ] E3 × E3 => A w) (h3.unique h2)
 
-end StarStep
+end ChartStep
 
-/-- **Paper `eq:sXO`** The curvature of the image. Let `ζ ∈ D_1 = 𝓕^u_G(D_*)` and `ξ = Υ(ζ)`. If the
-points of `D_*` collide (which is the case as soon as one point of `D_*` does),
-`B_{G_1}(ζ) = 𝐔_s(Θ)`, `s = t - τ(ξ)`, with `Θ = 𝐊(𝐔_τ(B_G(ξ)))` (`Table.curvT`, see
-`thetaOp_eq_Kop`). If they do not collide, `B_{G_1}(ζ) = 𝐔_t(B_G(ξ))`. -/
-theorem image_curvature (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ : E2}
-    (hξ₀ : ξ₀ ∈ Ds) (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀)
-    (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) {ξ : E2}
+/-- `image_curvature`, in the charts of `ChartStep`. -/
+theorem ChartStep.image_curvature {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ : E2}
+    (h : T.ChartStep P ℓ t i z Ds ξ₀ R K) (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) {ξ : E2}
     (hξ : ξ = T.Ups ℓ.toStdGraph t R ξ₀ Ds ζ) :
     ((∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) → ∀ u, (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).B ζ u =
       Uop (t - T.tauAt ℓ.toStdGraph i z ξ) (T.curvT ℓ.toStdGraph i z ξ) u) ∧
     ((∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t) → ∀ u, (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).B ζ u =
       Uop t (ℓ.B ξ : E3 →ₗ[ℝ] E3) u) := by
   have hmem : ξ ∈ Ds := by rw [hξ]; exact StarStep.Ups_mem hζ
-  have hG := h.gen.graph.contDiffAt_of_mem (h.subset hmem)
-  have hv := h.imGraph_vel hξ₀ hR hζ
+  have hG := h.st.gen.graph.contDiffAt_of_mem (h.st.subset hmem)
+  have hv := h.imGraph_vel hζ
   rw [← hξ] at hv
-  have ht := h.t_nonneg
+  have ht := h.st.t_nonneg
   constructor
   · intro hcb
-    have hcol := h.colPt_all hcb
+    have hcol := h.st.colPt_all hcb
     have hc := hcol ξ hmem
-    obtain ⟨L, hL, hLv⟩ := ColPt.hasFDerivAt_im h.isOpen hmem hcol hG
+    obtain ⟨L, hL, hLv⟩ := ColPt.hasFDerivAt_im h.st.isOpen hmem hcol hG
     have hK : T.curvT ℓ.toStdGraph i z ξ = Kop (T.radius i)⁻¹ (T.nAt ℓ.toStdGraph i z ξ) (ℓ.vel ξ)
         (Uop (T.tauAt ℓ.toStdGraph i z ξ) (ℓ.B ξ : E3 →ₗ[ℝ] E3)) :=
       thetaOp_eq_Kop hc.norm_n (ℓ.norm_vel ξ) hc.inner_neg.ne _ _
     have hτt : T.tauAt ℓ.toStdGraph i z ξ ≤ t := by linarith [hc.s_nonneg]
     have hev := fun v => B_evol_of_nonneg (B := (ℓ.B ξ : E3 →ₗ[ℝ] E3)) hc.norm_n hc.inner_neg
       (inv_pos.2 (T.radius_pos i)).le hc.tau_nonneg hτt
-      (h.gen.graph.B_nonneg' P.a_pos.le hc.mem) v
+      (h.st.gen.graph.B_nonneg' P.a_pos.le hc.mem) v
     refine StdGraph.B_eq_of_transport ?_ fun w => ?_
     · rw [hv, hc.imVel_eq, hK]
       exact Uop_apply_of_eq_zero (Kop_apply_pout hc.norm_n hc.inner_neg.ne _
         (Uop_apply_of_eq_zero (ℓ.B_vel ξ)))
-    · have e := h.imGraph_dphase hξ₀ hR hζ (hξ ▸ hL) w
+    · have e := h.imGraph_dphase hζ (hξ ▸ hL) w
       rw [hLv] at e
       rw [show (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).dpos ζ w = _ from congrArg Prod.fst e,
         show (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).dvel ζ w = _ from congrArg Prod.snd e, hK]
@@ -493,18 +497,31 @@ theorem image_curvature (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[ℝ] E
   · intro hno
     have hfl : ∀ ξ ∈ Ds, T.flow t (ℓ.phase ξ) = flow0 t (ℓ.phase ξ) := fun ξ hξ =>
       flow_eq_flow0 (hno ξ hξ)
-    obtain ⟨L, hL, hLv⟩ := hasFDerivAt_im_free h.isOpen hmem hfl hG
+    obtain ⟨L, hL, hLv⟩ := hasFDerivAt_im_free h.st.isOpen hmem hfl hG
     have hu := isUnit_one_add_smul (B := (ℓ.B ξ : E3 →ₗ[ℝ] E3)) ht
-      (h.gen.graph.B_nonneg' P.a_pos.le (h.subset hmem))
+      (h.st.gen.graph.B_nonneg' P.a_pos.le (h.st.subset hmem))
     refine StdGraph.B_eq_of_transport ?_ fun w => ?_
     · have : T.imVel ℓ.toStdGraph t ξ = ℓ.vel ξ := by rw [imVel, hfl ξ hmem]; rfl
       rw [hv, this]
       exact Uop_apply_of_eq_zero (ℓ.B_vel ξ)
-    · have e := h.imGraph_dphase hξ₀ hR hζ (hξ ▸ hL) w
+    · have e := h.imGraph_dphase hζ (hξ ▸ hL) w
       rw [hLv] at e
       rw [show (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).dpos ζ w = _ from congrArg Prod.fst e,
         show (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).dvel ζ w = _ from congrArg Prod.snd e]
       exact (Uop_apply_add hu _).symm
+
+/-- **Paper `eq:sXO`** The curvature of the image. Let `ζ ∈ D_1 = 𝓕^u_G(D_*)` and `ξ = Υ(ζ)`. If the
+points of `D_*` collide (which is the case as soon as one point of `D_*` does),
+`B_{G_1}(ζ) = 𝐔_s(Θ)`, `s = t - τ(ξ)`, with `Θ = 𝐊(𝐔_τ(B_G(ξ)))` (`Table.curvT`, see
+`thetaOp_eq_Kop`). If they do not collide, `B_{G_1}(ζ) = 𝐔_t(B_G(ξ))`. -/
+theorem image_curvature {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ : E2}
+    (h : T.RefStep P ℓ t i z Ds ξ₀ R) (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) {ξ : E2}
+    (hξ : ξ = T.Ups ℓ.toStdGraph t R ξ₀ Ds ζ) :
+    ((∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) → ∀ u, (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).B ζ u =
+      Uop (t - T.tauAt ℓ.toStdGraph i z ξ) (T.curvT ℓ.toStdGraph i z ξ) u) ∧
+    ((∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t) → ∀ u, (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).B ζ u =
+      Uop t (ℓ.B ξ : E3 →ₗ[ℝ] E3) u) :=
+  h.chartStep.image_curvature hζ hξ
 
 /-! ## Paper `lem:graph_regularity` -/
 
@@ -554,8 +571,8 @@ theorem Omega0_reg (h : T.StarStep P ℓ t i z Ds)
 /-- The bounds for the curvature of the image: `‖B_{G_1}‖ ≤ 4/τmin` and
 `‖B_{G_1}(ζ)-B_{G_1}(ζ')‖ ≤ ν_*^γ Z d^γ + C d`, on the whole `D_1 = 𝓕^u_G(D_*)`. No smallness of `d`
 is needed here. -/
-lemma StarStep.norm_imGraph_B (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ ζ' : E2}
-    (hξ₀ : ξ₀ ∈ Ds) (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀)
+lemma ChartStep.norm_imGraph_B {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ ζ' : E2}
+    (h : T.ChartStep P ℓ t i z Ds ξ₀ R K)
     (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) (hζ' : ζ' ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) {d : ℝ}
     (hd : d = ‖(T.imGraph ℓ.toStdGraph t R ξ₀ Ds).pos ζ -
       (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).pos ζ'‖) :
@@ -569,10 +586,10 @@ lemma StarStep.norm_imGraph_B (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[
   have hm : ξ ∈ Ds := by rw [hξ]; exact StarStep.Ups_mem hζ
   have hm' : ξ' ∈ Ds := by rw [hξ']; exact StarStep.Ups_mem hζ'
   rw [StarStep.imGraph_pos hζ, StarStep.imGraph_pos hζ', ← hξ, ← hξ'] at hd
-  obtain ⟨i1, i2⟩ := image_curvature h hξ₀ hR hζ hξ
-  obtain ⟨j1, j2⟩ := image_curvature h hξ₀ hR hζ' hξ'
-  obtain ⟨b1, b2⟩ := BG_contr h hm hm'
-  have hsep := h.sep hm hm'
+  obtain ⟨i1, i2⟩ := h.image_curvature hζ hξ
+  obtain ⟨j1, j2⟩ := h.image_curvature hζ' hξ'
+  obtain ⟨b1, b2⟩ := BG_contr h.st hm hm'
+  have hsep := h.st.sep hm hm'
   rw [← hd] at b2 hsep
   have hd0 : 0 ≤ d := hd ▸ norm_nonneg _
   have hC := T.Ccurv_nonneg (c := P.toTableConst) P.b_pos
@@ -588,32 +605,32 @@ lemma StarStep.norm_imGraph_B (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[
     exact (mul_le_mul_of_nonneg_right hσ (norm_nonneg _)).trans
       (resolvent_le (by linarith) hY u).2
   by_cases hcb : ∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t
-  · have hcol := h.colPt_all hcb
+  · have hcol := h.st.colPt_all hcb
     have c1 := hcol ξ hm
     have c1' := hcol ξ' hm'
     constructor
     · refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u => ?_
       rw [i1 hcb]
-      exact bd c1.le_s (c1.curvT_props hα h.gen.graph).2 u
+      exact bd c1.le_s (c1.curvT_props hα h.st.gen.graph).2 u
     · refine ContinuousLinearMap.opNorm_le_bound _ hrhs fun u => ?_
       rw [_root_.sub_apply, i1 hcb, j1 hcb]
-      refine (c1.norm_curv_sub_le hα h.gen.graph h.const c1' hd.symm hsep u).trans
+      refine (c1.norm_curv_sub_le hα h.st.gen.graph h.st.const c1' hd.symm hsep u).trans
         (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
       linarith
   · have hno : ∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t := fun ξ hξ hc => hcb ⟨ξ, hξ, hc⟩
-    have B0 := h.gen.graph.B_nonneg' hα (h.subset hm)
-    have B0' := h.gen.graph.B_nonneg' hα (h.subset hm')
+    have B0 := h.st.gen.graph.B_nonneg' hα (h.st.subset hm)
+    have B0' := h.st.gen.graph.B_nonneg' hα (h.st.subset hm')
     constructor
     · refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u => ?_
       rw [i2 hno]
-      exact bd (Y := (ℓ.B ξ : E3 →ₗ[ℝ] E3)) h.step.le_t B0 u
+      exact bd (Y := (ℓ.B ξ : E3 →ₗ[ℝ] E3)) h.st.step.le_t B0 u
     · refine ContinuousLinearMap.opNorm_le_bound _ hrhs fun u => ?_
       rw [_root_.sub_apply, i2 hno, j2 hno]
       have k := opN_Uop_sub_le (Y := (ℓ.B ξ : E3 →ₗ[ℝ] E3)) (Y' := (ℓ.B ξ' : E3 →ₗ[ℝ] E3))
-        h.t_nonneg h.t_nonneg B0 B0'
-        (StdGraph.B_symm (h.gen.graph.contDiffAt_of_mem (h.subset hm'))) (inv_pos.2 P.b_pos).le
-        (h.gen.graph.norm_B_apply_le hα (h.subset hm))
-        (h.gen.graph.norm_B_apply_le hα (h.subset hm'))
+        h.st.t_nonneg h.st.t_nonneg B0 B0'
+        (StdGraph.B_symm (h.st.gen.graph.contDiffAt_of_mem (h.st.subset hm'))) (inv_pos.2 P.b_pos).le
+        (h.st.gen.graph.norm_B_apply_le hα (h.st.subset hm))
+        (h.st.gen.graph.norm_B_apply_le hα (h.st.subset hm'))
       rw [sub_self, abs_zero, mul_zero, add_zero] at k
       have e : opN ((ℓ.B ξ : E3 →ₗ[ℝ] E3) - (ℓ.B ξ' : E3 →ₗ[ℝ] E3)) ≤ ‖ℓ.B ξ - ℓ.B ξ'‖ :=
         opN_le (norm_nonneg _) fun v => (ℓ.B ξ - ℓ.B ξ').le_opNorm v
@@ -622,20 +639,9 @@ lemma StarStep.norm_imGraph_B (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[
       have := mul_nonneg hC hd0
       linarith
 
-/-- **Paper `lem:graph_regularity`** (curvature of the image). Let `Z_♭ = T.Zflat c a b γ > 0`, which
-depends only on the table, on the cone parameters `a, b` and on the exponent `γ` (fixed in the paper), and
-neither on `Z` nor on `δ`. Let `Z ≥ Z_♭`, `ℓ` a generalized standard pair of the table `T`, `t` an
-admissible step for `ℓ`, `D_*` as in Paper `sec:graph`, and `δ ≤ T.δgr c a b` (the threshold of the paper
-`sec:graph`, which does not depend on `Z`); these hypotheses are in `T.StarStep P ℓ t i z Ds`, and
-`‖B_G‖_{𝒞^γ(D)} ≤ Z` is part of `(D,G) ∈ Γ`. Let `(D_1, G_1)` be the new graph in the chart based at
-`ξ₀ ∈ D_*`, restricted to a set `D_1 ⊂ 𝓕^u_G(D_*)` on which `‖𝐆_1 - q_{G_1}‖ < δ`. Then
-`‖B_{G_1}‖_{𝒞^γ(D_1)} ≤ Z`.
-
-The paper assumes also that `ℓ` is a descendant of a ready initial-standard pair, that `D_1` is open and
-that `0 ∈ D_1`: this is not needed. -/
-theorem graph_regularity (hZ : T.Zflat P.toTableConst P.a P.b P.γ ≤ P.Z)
-    (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (hξ₀ : ξ₀ ∈ Ds)
-    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀) {W₁ : StdGraph} {D₁ : Set E2}
+/-- `graph_regularity`, in the charts of `ChartStep`. -/
+theorem ChartStep.graph_regularity (hZ : T.Zflat P.toTableConst P.a P.b P.γ ≤ P.Z)
+    {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K) {W₁ : StdGraph} {D₁ : Set E2}
     (hD₁ : D₁ ⊆ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds)
     (hW₁ : W₁ = { T.imGraph ℓ.toStdGraph t R ξ₀ Ds with D := D₁ })
     (hsize : ∀ ζ ∈ D₁, ‖W₁.pos ζ - W₁.center‖ < P.δ) :
@@ -650,7 +656,7 @@ theorem graph_regularity (hZ : T.Zflat P.toTableConst P.a P.b P.γ ≤ P.Z)
   refine (StdGraph.holderNorm_le_iff P.Z_pos.le).2 ⟨(P.τmin / 4)⁻¹,
     P.νs P.a ^ P.γ * P.Z + T.Ccurv P.toTableConst P.b, by positivity, by positivity,
     Zflat_spec P.a_pos P.γ_pos hZ, fun ζ hζ => ?_, fun ζ hζ ζ' hζ' => ?_⟩
-  · exact (h.norm_imGraph_B hξ₀ hR (hD₁ hζ) (hD₁ hζ) rfl).1
+  · exact (h.norm_imGraph_B (hD₁ hζ) (hD₁ hζ) rfl).1
   · obtain ⟨d, hd⟩ : ∃ d, d = ‖(T.imGraph ℓ.toStdGraph t R ξ₀ Ds).pos ζ -
         (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).pos ζ'‖ := ⟨_, rfl⟩
     have hd0 : 0 ≤ d := hd ▸ norm_nonneg _
@@ -658,8 +664,8 @@ theorem graph_regularity (hZ : T.Zflat P.toTableConst P.a P.b P.γ ≤ P.Z)
       have e1 : d < P.δ + P.δ := by
         rw [hd, ← sub_sub_sub_cancel_right _ _ (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).center]
         exact (norm_sub_le _ _).trans_lt (add_lt_add (hsize ζ hζ) (hsize ζ' hζ'))
-      linarith [h.const.two_δ_le i]
-    have k := (h.norm_imGraph_B hξ₀ hR (hD₁ hζ) (hD₁ hζ') hd).2
+      linarith [h.st.const.two_δ_le i]
+    have k := (h.norm_imGraph_B (hD₁ hζ) (hD₁ hζ') hd).2
     show ‖(T.imGraph ℓ.toStdGraph t R ξ₀ Ds).B ζ - (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).B ζ'‖ ≤
       _ * ‖(T.imGraph ℓ.toStdGraph t R ξ₀ Ds).pos ζ -
         (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).pos ζ'‖ ^ P.γ
@@ -669,6 +675,26 @@ theorem graph_regularity (hZ : T.Zflat P.toTableConst P.a P.b P.γ ≤ P.Z)
     rcases hd0.eq_or_lt with h0 | h0
     · rw [← h0, Real.zero_rpow one_ne_zero, Real.zero_rpow P.γ_pos.ne']
     · exact Real.rpow_le_rpow_of_exponent_ge h0 hd1 (by linarith [P.γ_lt])
+
+/-- **Paper `lem:graph_regularity`** (curvature of the image). Let `Z_♭ = T.Zflat c a b γ > 0`, which
+depends only on the table, on the cone parameters `a, b` and on the exponent `γ` (fixed in the paper), and
+neither on `Z` nor on `δ`. Let `Z ≥ Z_♭`, `ℓ` a generalized standard pair of the table `T`, `t` an
+admissible step for `ℓ`, `D_*` as in Paper `sec:graph`, and `δ ≤ T.δref c a b` (the threshold of the paper
+`sec:graph`, which does not depend on `Z`); these hypotheses are in `T.RefStep P ℓ t i z Ds ξ₀ R`, and
+`‖B_G‖_{𝒞^γ(D)} ≤ Z` is part of `(D,G) ∈ Γ`. Let `(D_1, G_1)` be the new graph in the chart based at
+any `ξ₀ ∈ D`, restricted to a set `D_1 ⊂ 𝓕^u_G(D_*)` on which `‖𝐆_1 - q_{G_1}‖ < δ`. Then
+`‖B_{G_1}‖_{𝒞^γ(D_1)} ≤ Z`.
+
+The paper assumes also that `ℓ` is a descendant of a ready initial-standard pair, that `D_1` is open and
+that `0 ∈ D_1`: this is not needed. -/
+theorem graph_regularity (hZ : T.Zflat P.toTableConst P.a P.b P.γ ≤ P.Z)
+    {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (h : T.RefStep P ℓ t i z Ds ξ₀ R) {W₁ : StdGraph} {D₁ : Set E2}
+    (hD₁ : D₁ ⊆ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds)
+    (hW₁ : W₁ = { T.imGraph ℓ.toStdGraph t R ξ₀ Ds with D := D₁ })
+    (hsize : ∀ ζ ∈ D₁, ‖W₁.pos ζ - W₁.center‖ < P.δ) :
+    0 < T.Zflat P.toTableConst P.a P.b P.γ ∧
+      W₁.holderNorm P.γ W₁.B ≤ ENNReal.ofReal P.Z :=
+  h.chartStep.graph_regularity hZ hD₁ hW₁ hsize
 
 end Step
 

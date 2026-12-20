@@ -27,11 +27,6 @@ namespace Table
 variable {T : Table} {P : Params} {ℓ : StdPair} {t : ℝ} {i : Fin T.k} {z : Fin 3 → ℤ}
   {Ds : Set E2} {ξ ξ' ξ₀ : E2} {R : E3 ≃ₗᵢ[ℝ] E3}
 
-/-- A reference chart satisfies the hypotheses of `ChartStep`, with `K = T.Cref c b`. -/
-lemma RefStep.chartStep (h : T.RefStep P ℓ t i z Ds ξ₀ R) :
-    T.ChartStep P ℓ t i z Ds ξ₀ R (T.Cref P.toTableConst P.b) :=
-  ⟨h.st, h.rot, fun _ hξ => h.near hξ, h.small_ref⟩
-
 /-- `ν ‖U‖ ≤ ‖π R⁻¹ U‖` for `U ⟂ p(t,ξ)`. -/
 lemma ChartStep.norm_le_proj {K : ℝ} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K) (hξ : ξ ∈ Ds) {U : E3}
     (hU : ⟪U, T.imVel ℓ.toStdGraph t ξ⟫ = 0) : P.νe P.a * ‖U‖ ≤ ‖projE (R.symm U)‖ := by

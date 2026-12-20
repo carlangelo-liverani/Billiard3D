@@ -79,7 +79,8 @@ lemma Evolution.bdry_le {w : WParams} {k₀ : ℕ} {C₁ W : ℝ} {𝒜 : ℕ �
     rw [← ENNReal.ofReal_one]
     exact ENNReal.ofReal_le_ofReal (pow_le_one₀ (by norm_num) (by norm_num))
 
-/-- **The couples of all the levels** (Paper `prop:persistence`, without the Hölder constant of `𝔮'_k`).
+/-- **Paper `lem:pers-couples`** The couples of all the levels (Paper `prop:persistence`, without the Hölder
+constant of `𝔮'_k`, Paper `𝔮̄_k`).
 The constants `C`, `D`, `C_P` and `ϑ` do not depend on `η` and `e` (Paper: `ē`). -/
 theorem couples_seq (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀) : ∃ C ≥ 1, ∃ D ≥ D₀, ∃ δ₀ > 0, ∀ P : Params,
     P.SameBut P₀ → P.δ ≤ δ₀ → T.Adm P → ∃ CP ≥ 1, ∃ η₀ > 0, ∃ e₀ > 0, ∀ η e, 0 ≤ η → η ≤ η₀ →
@@ -96,8 +97,7 @@ theorem couples_seq (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
         (P.Hk D M e k) M M'), K 0 = K₀ ∧
       (∀ k, T.Gen P (𝒜 k) (𝒜 (k + 1)) (π k) (Y k)) ∧
       (∀ k, T.Gen P (𝒜' k) (𝒜' (k + 1)) (π' k) (Y' k)) ∧
-      (∀ k, (K (k + 1)).Cos (P.ek e (k + 1)) ∧
-        (K (k + 1)).Edge (P.ek e (k + 1) ^ (2 * P.bet))) ∧
+      (∀ k, (K (k + 1)).Edge (P.ek e (k + 1) ^ (2 * P.bet))) ∧
       ∀ k, (K k).Dens (2 * G) ∧
         (K k).Follows (K (k + 1)) (π k) (Y k) (π' k) (Y' k) ∧
         massOf (𝒜 k) (𝒜' k) (K k).q ≤ massOf (𝒜 (k + 1)) (𝒜' (k + 1)) (K (k + 1)).q +
@@ -148,7 +148,7 @@ theorem couples_seq (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
       (D * P.Hk D M e k) (P.Hk D M e k) M M' // Good k K}),
       ∃ K₁ : {K : T.Couples P (𝒜 (k + 1)) (𝒜' (k + 1)) (P.ek e (k + 1)) (P.hk C e η (k + 1))
         (D * P.Hk D M e (k + 1)) (P.Hk D M e (k + 1)) M M' // Good (k + 1) K},
-        (K₁.1.Cos (P.ek e (k + 1)) ∧ K₁.1.Edge (P.ek e (k + 1) ^ (2 * P.bet))) ∧
+        K₁.1.Edge (P.ek e (k + 1) ^ (2 * P.bet)) ∧
         K.1.Follows K₁.1 (π k) (Y k) (π' k) (Y' k) ∧
         massOf (𝒜 k) (𝒜' k) K.1.q ≤ massOf (𝒜 (k + 1)) (𝒜' (k + 1)) K₁.1.q +
           ENNReal.ofReal ((κ + D * P.cA D * C ^ P.γ + D + 1) * (P.th ^ k * (η + e ^ P.bet)) *
@@ -160,7 +160,7 @@ theorem couples_seq (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
     have hSk0 := hS.ek_small (k := k) hC0
     have hle : P.ek e (k + 1) ≤ P.ek e k := by
       rw [P.ek_succ]; exact mul_le_of_le_one_left hek.le P.lm'_lt_one.le
-    obtain ⟨K₁, a1, a2, a5, a3, a4⟩ := hstep P hP hδ hT _ _ _ _ _ _ _ _ (hG1 k) (hG2 k) (hE.family k)
+    obtain ⟨K₁, a1, a2, a3, a4⟩ := hstep P hP hδ hT _ _ _ _ _ _ _ _ (hG1 k) (hG2 k) (hE.family k)
       (P.ek e k) (P.hk C e η k) (P.Hk D M e k) M M' (Real.exp (s * (1 - P.th ^ k)) * G) W
       (P.ek e (k + 1)) (P.hk C e η (k + 1)) (P.Hk D M e (k + 1)) K hek hSk0.e_le
       (P.hk_nonneg hC0 he hη) (P.Hk_nonneg hD0 hM he) hM hM' (by positivity) hW hK1
@@ -179,7 +179,7 @@ theorem couples_seq (T : Table) (P₀ : Params) {D₀ : ℝ} (hD₀ : 1 ≤ D₀
         rw [pow_succ]; ring
       rw [e1, hs1]
       linarith
-    refine ⟨⟨K₁, (hGood _ _).2 hdens⟩, ⟨a5, a2⟩, a3, a4.trans (add_le_add le_rfl ?_)⟩
+    refine ⟨⟨K₁, (hGood _ _).2 hdens⟩, a2, a3, a4.trans (add_le_add le_rfl ?_)⟩
     -- the loss
     have hMW : 0 ≤ (M + M') * W := by positivity
     have hε := hS.epsStar_le (k := k) hC0 hD0 hM

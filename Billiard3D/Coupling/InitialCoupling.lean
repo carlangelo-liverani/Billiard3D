@@ -36,7 +36,8 @@ lemma partner_map_etaV (T : Table) (P : Params) : ∃ C, 1 ≤ C ∧ ∀ ℓ ℓ
       (∀ ξ ∈ S, ℓ.ρ ξ ≤ M) → 0 < m → (∀ ξ ∈ ℓ'.D, m ≤ ℓ'.ρ ξ) → ∀ A : Set E2,
       ℓ.chartMeas {ξ ∈ S | V ξ ∈ A} ≤ ENNReal.ofReal (C * (M / m)) * ℓ'.chartMeas A := by
   obtain ⟨hC, h⟩ := (partner_map T P.toTableConst P.a_pos P.b_pos).choose_spec.choose_spec.2
-  exact ⟨_, hC, fun ℓ ℓ' hT => h P ℓ ℓ' rfl rfl rfl hT⟩
+  exact ⟨_, hC, fun ℓ ℓ' hT hℓ hℓ' S V u M m hS hV hg hd =>
+    ((h P ℓ ℓ' rfl rfl rfl hT hℓ hℓ').2 S V u hS hV hg hd).2 M m⟩
 
 /-- **Paper `def:initial`** `(ℓ,ℓ',𝔮_0)` is an initial coupling, with constants `K₀`, `η`, `e` (Paper: `ē`).
 The function `𝔮_0` is given in the chart of `ℓ`, as a function `q` on `D`, and the partner of the point
@@ -62,9 +63,6 @@ structure IsInitialCoupling (T : Table) (P : Params) (K₀ η e : ℝ) (ℓ ℓ'
     ‖T.xf P.sf ℓ.toStdGraph ξ - T.xf P.sf ℓ'.toStdGraph (V ξ)‖ ≤ e ^ (2 * P.bet)
   push : ∀ A : Set E2, MeasurableSet A → ℓ.chartMeas {ξ ∈ ℓ.D | 0 < q ξ ∧ V ξ ∈ A} ≤
     ENNReal.ofReal K₀ * ℓ'.chartMeas A
-  /-- (iv) -/
-  diam : ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, 0 < q ξ → 0 < q ζ →
-    ‖T.xf P.sf ℓ.toStdGraph ξ - T.xf P.sf ℓ.toStdGraph ζ‖ ≤ T.etaV P
 
 namespace IsInitialCoupling
 

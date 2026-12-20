@@ -49,7 +49,7 @@ def back (T : Table) (x : E3 × E3) : ℝ := T.tau1 (x.1, -x.2)
 /-- `π_♭(x)`: the point of the orbit of `x` at the time `s` after the last collision. -/
 def piFlat (T : Table) (s : ℝ) (x : E3 × E3) : E3 × E3 := flow0 (s - T.back x) x
 
-/-- "Pair" in the paper §9: a standard pair of the table that is a descendant of a ready initial-standard
+/-- **Paper `def:matdesc`** An heir: a standard pair of the table that is a descendant of a ready initial-standard
 pair, and whose points have collided at least once after the starting time of the ancestor. -/
 structure IsPair (T : Table) (P : Params) (ℓ : StdPair) : Prop where
   std : P.IsStdPairOf T ℓ

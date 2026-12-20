@@ -99,7 +99,7 @@ theorem secant_block {W : Set (E3 × E3)} (hWΩ : W ⊆ T.Omega) {a b t δ₀ : 
 
 /-- The last claim of Paper `cor:secant-block`, with the constants of `c`: after `M + 1` collisions the
 cone parameter is `a₊ = χ^M a₀`. -/
-theorem secant_block_good {W : Set (E3 × E3)} (hWΩ : W ⊆ T.Omega) {a b t δ₀ : ℝ} (ha : 0 < a)
+theorem secant_block_good {W : Set (E3 × E3)} (hWΩ : W ⊆ T.Omega) {a b t δ₀ : ℝ} (ha : 0 ≤ a)
     (hb : 0 ≤ b) (hW : LocalCone a b W)
     (hitin : ∀ x ∈ W, ∀ x' ∈ W, ∃ n, c.M ≤ n ∧ T.SameItinN (n + 1) t x x')
     (hδ : ∀ x ∈ W, T.NoColAfter δ₀ t x) :
@@ -133,13 +133,13 @@ structure IsGenStdPairOf (P : Params) (T : Table) (ℓ : StdPair) : Prop
 
 /-- **Paper `def:standard-pairs`** A standard pair of the table `T`: a generalized standard pair
 (`Params.IsGenStdPairOf`: `(D,G) ∈ Γ`, `ρ > 0`, `∫_D ρ = 1`, `𝔠(ℓ) < ∞`) with `𝔠(ℓ) ≤ 𝔠`;
-equivalently `(D,G) ∈ Γ` and `ρ ∈ 𝒟(G)` (`Params.isStdPairOf_iff`). Initial-standard pairs,
-`(D,G) ∈ Γ₊` and `ρ ∈ 𝒟(G)`, are `Params.IsInitialPairOf`. -/
+equivalently `(D,G) ∈ Γ` and `ρ ∈ P.densities G` (`Params.isStdPairOf_iff`). Initial-standard pairs, with
+moreover `(D,G) ∈ Γ₊`, are `Params.IsInitialPairOf`. -/
 structure IsStdPairOf (P : Params) (T : Table) (ℓ : StdPair) : Prop extends P.IsStdPair ℓ where
   inConfig : ℓ.InConfig T
 
 /-- An initial-standard pair of the table `T` (Paper `def:standard-pairs`): `(D,G) ∈ Γ₊`,
-`ρ ∈ 𝒟(G)`. -/
+`ρ ∈ P.densities G`, that is `𝔠(ℓ) ≤ 𝔠`. -/
 structure IsInitialPairOf (P : Params) (T : Table) (ℓ : StdPair) : Prop
     extends P.IsInitialPair ℓ where
   inConfig : ℓ.InConfig T
@@ -154,7 +154,7 @@ lemma IsGenStdPairOf.mem_Γ (h : P.IsGenStdPairOf T ℓ) : ℓ.toStdGraph ∈ P.
 lemma IsStdPairOf.isGen (h : P.IsStdPairOf T ℓ) : P.IsGenStdPairOf T ℓ :=
   ⟨h.toIsGenStdPair, h.inConfig⟩
 
-/-- `ℓ` is a standard pair iff `(D,G) ∈ Γ` and `ρ ∈ 𝒟(G)`. -/
+/-- `ℓ` is a standard pair iff `(D,G) ∈ Γ` and `ρ ∈ P.densities G`. -/
 theorem isStdPairOf_iff :
     P.IsStdPairOf T ℓ ↔ ℓ.toStdGraph ∈ P.ΓOf T ∧ ℓ.ρ ∈ P.densities ℓ.toStdGraph := by
   constructor
@@ -164,7 +164,7 @@ theorem isStdPairOf_iff :
   · rintro ⟨⟨h1, h2⟩, h3⟩
     exact ⟨isStdPair_iff.2 ⟨h1, h3⟩, h2⟩
 
-/-- `ℓ` is an initial-standard pair iff `(D,G) ∈ Γ₊` and `ρ ∈ 𝒟(G)`. -/
+/-- `ℓ` is an initial-standard pair iff `(D,G) ∈ Γ₊` and `ρ ∈ P.densities G`. -/
 theorem isInitialPairOf_iff :
     P.IsInitialPairOf T ℓ ↔ ℓ.toStdGraph ∈ P.ΓplusOf T ∧ ℓ.ρ ∈ P.densities ℓ.toStdGraph :=
   ⟨fun h => ⟨⟨h.graph, h.inConfig⟩, h.density⟩, fun h => ⟨⟨h.1.1, h.2⟩, h.1.2⟩⟩

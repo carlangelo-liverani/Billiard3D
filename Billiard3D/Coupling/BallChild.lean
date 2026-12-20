@@ -130,7 +130,7 @@ lemma RefStep.norm_imPos_sub_le (h : T.RefStep P ℓ t i z Ds ξ₀ R)
     (hδ : P.δ ≤ T.δsq P.toTableConst P.a P.b) {ξ ξ' : E2} (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) :
     ‖T.imPos ℓ.toStdGraph t ξ' - T.imPos ℓ.toStdGraph t ξ‖ ≤
       4 / 3 * ‖T.Fu ℓ.toStdGraph t R ξ₀ ξ' - T.Fu ℓ.toStdGraph t R ξ₀ ξ‖ := by
-  have k1 := h.proj_bound hξ hξ'
+  have k1 := h.chartStep.proj_bound hξ hξ'
   have k3 := small_sq' hδ
   have k4 : T.Cref P.toTableConst P.b ^ 2 * P.δ ≤ 1 / 4 := by
     have e0 : 0 ≤ T.Cref P.toTableConst P.b * √P.δ :=
@@ -225,7 +225,7 @@ theorem ball_child {T : Table} {P : Params} (hT : T.Adm P) {ℓ₀ ℓ : StdPair
       G_zero := by rw [hW]; exact hG0
       grad_zero := by rw [hW]; exact hG1
       dist_lt' := ⟨P.δ / 2, half_lt_self P.δ_pos, hdist⟩
-      holder_B := (graph_regularity hT.Z_ge h hξ₀ hR hsub hW fun ζ hζ =>
+      holder_B := ((h.chartStep hξ₀ hR).graph_regularity hT.Z_ge hsub hW fun ζ hζ =>
         (hdist ζ (eD ▸ hζ)).trans_lt (half_lt_self P.δ_pos)).2
       cone := eW ▸ (history h.const h.small₀ h₀ hr₀ (hd.child hchild)).2 }
   have hlog : P.logHolder ℓ' ≤ ENNReal.ofReal P.c := by

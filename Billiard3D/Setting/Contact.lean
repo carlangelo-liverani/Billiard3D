@@ -9,7 +9,7 @@ public import Billiard3D.Setting.FlatSection
 statement is proved for the flow `Table.flow` itself, over a time with any number of collisions:
 if the orbit of `x ∈ Ω` on `[0,t]` has no tangential contact and `Φ_t x` is not on the boundary
 of an obstacle, then `Φ_t` is differentiable at `x` (as a map of `E3 × E3`) and its differential
-maps `V(x) = {⟪δq,p⟫ = 0, ⟪δp,p⟫ = 0}` into `V(Φ_t x)` (`Table.flow_contact`).
+maps `V(x) = {⟪δq,p⟫ = 0, ⟪δp,p⟫ = 0}` onto `V(Φ_t x)` (`Table.flow_contact`).
 
 ## Steps
 
@@ -282,8 +282,7 @@ lemma pos_of_contact {x : E3 × E3} (hx : x ∈ T.Omega) {u : ℝ} (hu : 0 ≤ u
 lemma flow_contact_free {t : ℝ} {x : E3 × E3} (hx : x ∈ T.Omega)
     (hn : ¬ T.ColBy x t) (htang : ∀ s, 0 ≤ s → s ≤ t → ¬ T.TangState (T.flow s x)) :
     (∀ᶠ y in 𝓝 x, T.Settled 0 t y) ∧ ∃ L : E3 × E3 →L[ℝ] E3 × E3, HasFDerivAt (T.flow t) L x ∧
-      ∀ δ : E3 × E3, ⟪δ.1, x.2⟫ = 0 → ⟪δ.2, x.2⟫ = 0 →
-        ⟪(L δ).1, (T.flow t x).2⟫ = 0 ∧ ⟪(L δ).2, (T.flow t x).2⟫ = 0 := by
+      L '' contactV x.2 = contactV (T.flow t x).2 := by
   have hcl : T.ClearOff ∅ x t := by
     intro i z _ u hu0 hut hsph
     have hnu : ¬ T.ColBy x u := fun h => hn (h.mono hut)
@@ -292,19 +291,24 @@ lemma flow_contact_free {t : ℝ} {x : E3 × E3} (hx : x ∈ T.Omega)
     exact htang u hu0 hut
   have hev := eventually_flow_free hcl
   refine ⟨hev.mono fun y hy => hy.1, _,
-    (hasFDerivAt_flow0 t x).congr_of_eventuallyEq (hev.mono fun y hy => hy.2), fun δ h1 h2 => ?_⟩
+    (hasFDerivAt_flow0 t x).congr_of_eventuallyEq (hev.mono fun y hy => hy.2), ?_⟩
   rw [flow_eq_flow0 hn]
-  refine ⟨?_, h2⟩
-  show ⟪δ.1 + t • δ.2, x.2⟫ = 0
-  rw [inner_add_left, real_inner_smul_left, h1, h2, mul_zero, add_zero]
+  refine Set.Subset.antisymm ?_ fun δ hδ => ?_
+  · rintro _ ⟨δ, ⟨h1, h2⟩, rfl⟩
+    refine ⟨?_, h2⟩
+    show ⟪δ.1 + t • δ.2, x.2⟫ = 0
+    rw [inner_add_left, real_inner_smul_left, h1, h2, mul_zero, add_zero]
+  · obtain ⟨h1, h2⟩ : ⟪δ.1, x.2⟫ = 0 ∧ ⟪δ.2, x.2⟫ = 0 := hδ
+    refine ⟨(δ.1 - t • δ.2, δ.2), ⟨?_, h2⟩, Prod.ext (sub_add_cancel _ _) rfl⟩
+    show ⟪δ.1 - t • δ.2, x.2⟫ = 0
+    rw [inner_sub_left, real_inner_smul_left, h1, h2, mul_zero, sub_zero]
 
 /-- Induction on the number of collisions. -/
 lemma flow_contact_aux (n : ℕ) : ∀ {t : ℝ} {x : E3 × E3}, x ∈ T.Omega → 0 ≤ t →
     T.Settled n t x → (∀ s, 0 ≤ s → s ≤ t → ¬ T.TangState (T.flow s x)) →
     (∀ i z, ‖(T.flow t x).1 - T.ctr i z‖ ≠ T.radius i) →
     (∀ᶠ y in 𝓝 x, T.Settled n t y) ∧ ∃ L : E3 × E3 →L[ℝ] E3 × E3, HasFDerivAt (T.flow t) L x ∧
-      ∀ δ : E3 × E3, ⟪δ.1, x.2⟫ = 0 → ⟪δ.2, x.2⟫ = 0 →
-        ⟪(L δ).1, (T.flow t x).2⟫ = 0 ∧ ⟪(L δ).2, (T.flow t x).2⟫ = 0 := by
+      L '' contactV x.2 = contactV (T.flow t x).2 := by
   induction n with
   | zero => exact fun hx ht hS htang _ => flow_contact_free hx hS htang
   | succ n ih =>
@@ -389,7 +393,7 @@ lemma flow_contact_aux (n : ℕ) : ∀ {t : ℝ} {x : E3 × E3}, x ∈ T.Omega �
       rw [flow_eq_flowN hy.1] at hy2
       have := Settled.one_add hs hy.1 hy2
       rwa [add_sub_cancel] at this
-    refine ⟨hevS, L2.comp (fderiv ℝ (flowOne (T.ctr i z) (T.radius i) s) x), ?_, fun δ h1 h2 => ?_⟩
+    refine ⟨hevS, L2.comp (fderiv ℝ (flowOne (T.ctr i z) (T.radius i) s) x), ?_, ?_⟩
     · refine (hL2.comp x hL1).congr_of_eventuallyEq ?_
       filter_upwards [hevS] with y hy
       have e : t = s + (t - s) := by ring
@@ -397,13 +401,14 @@ lemma flow_contact_aux (n : ℕ) : ∀ {t : ℝ} {x : E3 × E3}, x ∈ T.Omega �
       have := flow_add hs hts ⟨n + 1, hy⟩
       rw [← e] at this
       exact this
-    · obtain ⟨c1, c2⟩ := dPhiOne_contact ((hit hcol).norm_normal hr) hin.ne (T.radius i)⁻¹
-        (hit hcol).τ s h1 h2
-      have hp : (T.flow s x).2 = reflOp (hit hcol).normal x.2 := by rw [hxs]; rfl
-      have := hc2 (fderiv ℝ (flowOne (T.ctr i z) (T.radius i) s) x δ)
-        (by rw [k2, hp]; exact c1) (by rw [k2, hp]; exact c2)
-      rw [hadd _ hts le_rfl, add_sub_cancel] at this
-      exact this
+    · have hp : (T.flow s x).2 = reflOp (hit hcol).normal x.2 := by rw [hxs]; rfl
+      have e1 : fderiv ℝ (flowOne (T.ctr i z) (T.radius i) s) x '' contactV x.2 =
+          contactV (T.flow s x).2 := by
+        rw [hp, ← dPhiOne_image_contactV ((hit hcol).norm_normal hr) hin.ne (T.radius i)⁻¹
+          (hit hcol).τ s]
+        exact Set.image_congr fun δ _ => k2 δ
+      rw [hadd _ hts le_rfl, add_sub_cancel] at hc2
+      rw [ContinuousLinearMap.coe_comp, Set.image_comp, e1, hc2]
 
 /-- **Paper `eq:contact`** The contact form is invariant under the billiard flow. Let `x = (q,p)`
 be a state of the phase space `Ω` (so `‖p‖ = 1`) and `t ≥ 0`. Assume that the orbit of `x` has
@@ -411,34 +416,28 @@ finitely many collisions up to time `t` (`hS`; automatic under finite horizon, s
 `Table.flow_contact_of_finiteHorizon`), that it has no tangential contact with an obstacle
 during `[0,t]` (`htang`), and that at time `t` it is not on the boundary of an obstacle, that is,
 `t` is not a collision time (`hend`). Then `Φ_t`, as a map of `E3 × E3`, is differentiable at
-`x`, and for every tangent vector `δ = (δq, δp)` with `⟪δq, p⟫ = 0` and `⟪δp, p⟫ = 0`, its
-image `(δq(t), δp(t)) = dΦ_t δ` satisfies `⟪δq(t), p(t)⟫ = 0` and `⟪δp(t), p(t)⟫ = 0`, where
-`p(t)` is the velocity of `Φ_t x`. -/
+`x`, and `dΦ_t V(x) = V(Φ_t x)`, where `V(q,p) = {(δq,δp) : ⟪δq,p⟫ = 0, ⟪δp,p⟫ = 0}` is
+`contactV p`. -/
 theorem flow_contact {t : ℝ} {x : E3 × E3} (hx : x ∈ T.Omega) (ht : 0 ≤ t)
     (hS : ∃ n, T.Settled n t x)
     (htang : ∀ s, 0 ≤ s → s ≤ t → ¬ T.TangState (T.flow s x))
     (hend : ∀ i z, ‖(T.flow t x).1 - T.ctr i z‖ ≠ T.radius i) :
-    DifferentiableAt ℝ (T.flow t) x ∧ ∀ δ : E3 × E3, ⟪δ.1, x.2⟫ = 0 → ⟪δ.2, x.2⟫ = 0 →
-      ⟪(fderiv ℝ (T.flow t) x δ).1, (T.flow t x).2⟫ = 0 ∧
-        ⟪(fderiv ℝ (T.flow t) x δ).2, (T.flow t x).2⟫ = 0 := by
+    DifferentiableAt ℝ (T.flow t) x ∧
+      fderiv ℝ (T.flow t) x '' contactV x.2 = contactV (T.flow t x).2 := by
   obtain ⟨n, hn⟩ := hS
   obtain ⟨-, L, hL, hc⟩ := flow_contact_aux n hx ht hn htang hend
-  refine ⟨hL.differentiableAt, fun δ h1 h2 => ?_⟩
-  rw [hL.fderiv]
-  exact hc δ h1 h2
+  exact ⟨hL.differentiableAt, by rw [hL.fderiv]; exact hc⟩
 
 /-- **Paper `eq:contact`** The same under finite horizon, where every orbit has finitely many
 collisions in finite time: for `x = (q,p) ∈ Ω` and `t ≥ 0`, if the orbit of `x` has no tangential
 contact during `[0,t]` and is not on the boundary of an obstacle at time `t`, then `Φ_t` is
-differentiable at `x` and `⟪δq, p⟫ = 0`, `⟪δp, p⟫ = 0` imply `⟪δq(t), p(t)⟫ = 0`,
-`⟪δp(t), p(t)⟫ = 0` for `(δq(t), δp(t)) = dΦ_t (δq, δp)`. -/
+differentiable at `x` and `dΦ_t V(x) = V(Φ_t x)`. -/
 theorem flow_contact_of_finiteHorizon (hT : T.FiniteHorizon) {t : ℝ} {x : E3 × E3}
     (hx : x ∈ T.Omega) (ht : 0 ≤ t)
     (htang : ∀ s, 0 ≤ s → s ≤ t → ¬ T.TangState (T.flow s x))
     (hend : ∀ i z, ‖(T.flow t x).1 - T.ctr i z‖ ≠ T.radius i) :
-    DifferentiableAt ℝ (T.flow t) x ∧ ∀ δ : E3 × E3, ⟪δ.1, x.2⟫ = 0 → ⟪δ.2, x.2⟫ = 0 →
-      ⟪(fderiv ℝ (T.flow t) x δ).1, (T.flow t x).2⟫ = 0 ∧
-        ⟪(fderiv ℝ (T.flow t) x δ).2, (T.flow t x).2⟫ = 0 :=
+    DifferentiableAt ℝ (T.flow t) x ∧
+      fderiv ℝ (T.flow t) x '' contactV x.2 = contactV (T.flow t x).2 :=
   flow_contact hx ht (exists_settled hT hx.2.1 t) htang hend
 
 end Table

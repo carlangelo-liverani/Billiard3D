@@ -26,6 +26,7 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `def:good-partner` | proved | `Billiard3D.Table.GoodPartner` |
 | `def:initial` | proved | `Billiard3D.Table.IsInitialCoupling` |
 | `def:local-cone` | proved | `Billiard3D.LocalCone` |
+| `def:matdesc` | proved | `Billiard3D.Table.IsPair` |
 | `def:mild-tangency` | proved | `Billiard3D.Table.mild_tangency` |
 | `def:monotone` | proved | `Billiard3D.IsMonotoneSet` |
 | `def:no-slits` | proved | `Billiard3D.NoSlits` |
@@ -43,6 +44,7 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `eq:BG-def` | proved | `Billiard3D.StdGraph.B` |
 | `eq:Bbound` | proved | `Billiard3D.cones_matrices` |
 | `eq:CLT-cov` | proved | `Billiard3D.Table.covM` |
+| `eq:CLT-dec` | proved | `Billiard3D.Table.Setup.cov_decay` |
 | `eq:CLT-rev` | proved | `Billiard3D.Table.PosVar.neg_corr` |
 | `eq:CLT-var` | proved | `Billiard3D.Table.Setup.var_le` |
 | `eq:CLT-zero` | proved | `Billiard3D.Table.Setup.two_sided_zero` |
@@ -54,11 +56,12 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `eq:bound` | proved | `Billiard3D.U_bound`, `Billiard3D.norm_le_norm_proj`, `Billiard3D.inner_Kop`, `Billiard3D.Kop_bound`, `Billiard3D.Uop_nonneg` |
 | `eq:boundary` | proved | `Billiard3D.StdPair.layer` |
 | `eq:chart-compare` | proved | `Billiard3D.Table.RefStep.chart_compare` |
+| `eq:child-weight` | proved | `Billiard3D.Table.SideStep.child_weight_le` |
 | `eq:coll` | proved | `Billiard3D.Table.IsCol` (partial), `Billiard3D.Table.post`, `Billiard3D.Table.flow`, `Billiard3D.colVel` |
 | `eq:collder` | proved | `Billiard3D.reflOp`, `Billiard3D.projOp`, `Billiard3D.curvOp`, `Billiard3D.Hit.fderiv_colPoint`, `Billiard3D.Hit.fderiv_colVel` |
 | `eq:cone_def` | proved | `Billiard3D.InfCone` |
 | `eq:constraints` | proved | `Billiard3D.StdGraph.constraints` |
-| `eq:contact` | proved | `Billiard3D.Table.flow_contact`, `Billiard3D.Table.flow_contact_of_finiteHorizon`, `Billiard3D.dPhiOne_contact` (partial) |
+| `eq:contact` | proved | `Billiard3D.Table.flow_contact`, `Billiard3D.Table.flow_contact_of_finiteHorizon`, `Billiard3D.dPhiOne_image_contactV` (partial) |
 | `eq:crofton` | proved | `Billiard3D.Params.IsGenStdPair.crofton` |
 | `eq:crossing` | proved | `Billiard3D.IsUnitNormal.crossing` |
 | `eq:crushing` | proved | `Billiard3D.Table.crushing_law` |
@@ -70,6 +73,7 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `eq:dqp-prop` | proved | `Billiard3D.StdGraph.dqp_prop` |
 | `eq:eta-piu` | proved | `Billiard3D.eta_plus` |
 | `eq:etaG` | proved | `Billiard3D.StdGraph.phase` |
+| `eq:flat-cone` | proved | `Billiard3D.Table.IsPair.flat_cone` |
 | `eq:g-bound` | proved | `Billiard3D.Hit.secantCone_g_bound` |
 | `eq:good-mass` | proved | `Billiard3D.Table.good_mass` |
 | `eq:h-lip` | proved | `Billiard3D.h_lip` (partial), `Billiard3D.Table.h_lip_pair` |
@@ -88,9 +92,11 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `eq:new-idea` | proved | `Billiard3D.WParams.pairW`, `Billiard3D.Coll.W` |
 | `eq:no-collision-global-cones` | proved | `Billiard3D.ItinChain.fm_le`, `Billiard3D.fm_flow0`, `Billiard3D.fl_flow0` |
 | `eq:no_collisions` | proved | `Billiard3D.Table.flow`, `Billiard3D.Table.flow_eq_flow0` |
+| `eq:old-new` | proved | `Billiard3D.Table.pOld` (part 1/3), `Billiard3D.Table.pOldDir` (part 2/3), `Billiard3D.Table.pNew` (part 3/3) |
 | `eq:one-cut-W` | proved | `Billiard3D.Table.one_cut` |
+| `eq:per-sing` | proved | `Billiard3D.Table.muFlat_near_singS` |
 | `eq:piece-equi` | proved | `Billiard3D.Table.piece_equi` |
-| `eq:proj` | proved | `Billiard3D.Table.expansion` |
+| `eq:proj` | proved | `Billiard3D.Table.expansion`, `Billiard3D.Table.ref_chart` |
 | `eq:q-two` | proved | `Billiard3D.Table.flow_of_colBy` (partial), `Billiard3D.Table.flow_eq_hit_state`, `Billiard3D.flowOne` |
 | `eq:qperp` | proved | `Billiard3D.norm_tanPerp_ge` (partial), `Billiard3D.Table.qperp_ge` |
 | `eq:reg-gap` | proved | `Billiard3D.reg_gap` |
@@ -135,9 +141,9 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `lem:dir-projection` | proved | `Billiard3D.Table.dir_projection` |
 | `lem:distances` | proved | `Billiard3D.distances_free` (partial), `Billiard3D.Hit.distances` (partial), `Billiard3D.ItinChain.distances` |
 | `lem:domains` | proved | `Billiard3D.domains` |
-| `lem:expansion` | proved | `Billiard3D.Table.expansion` |
+| `lem:expansion` | proved | `Billiard3D.Table.expansion`, `Billiard3D.Table.ref_chart` |
 | `lem:extension` | proved | `Billiard3D.Table.extension` |
-| `lem:free-directions` | proved | `Billiard3D.Table.free_directions` (partial), `Billiard3D.Table.RefStep.free_directions` |
+| `lem:free-directions` | proved | `Billiard3D.Table.free_directions` (partial), `Billiard3D.Table.RefStep.free_directions`, `Billiard3D.Table.ChartStep.free_directions_pt` |
 | `lem:graph_regularity` | proved | `Billiard3D.Table.graph_regularity` |
 | `lem:grow` | proved | `Billiard3D.grow` |
 | `lem:history` | proved | `Billiard3D.Table.history` |
@@ -148,12 +154,12 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `lem:level-curves` | proved | `Billiard3D.Table.RefStep.level_curves`, `Billiard3D.Table.level_curves` (partial) |
 | `lem:local-to-inf` | proved | `Billiard3D.local_to_inf` |
 | `lem:logcos` | proved | `Billiard3D.Table.logcos_piece`, `Billiard3D.Table.logcos` (partial) |
-| `lem:loss` | proved | `Billiard3D.loss` |
+| `lem:loss` | proved | `Billiard3D.loss_sets` |
 | `lem:mismatch` | proved | `Billiard3D.mismatch` |
 | `lem:monotone-inv` | proved | `Billiard3D.ItinChain.monotone_inv`, `Billiard3D.monotone_inv_image`, `Billiard3D.Hit.inner_state_le` (partial), `Billiard3D.Hit.monotone_inv` (partial), `Billiard3D.Table.SameItin` (partial), `Billiard3D.Table.SameItin.itinChain` (partial) |
 | `lem:near-tangency` | proved | `Billiard3D.Table.near_tangency` |
 | `lem:normal-map` | proved | `Billiard3D.Hit.normal_map` (partial), `Billiard3D.Table.normal_map_pair` |
-| `lem:old-boundary` | proved | `Billiard3D.Table.colliding_side`, `Billiard3D.Table.SideStep.side_bound`, `Billiard3D.Table.missing_side`, `Billiard3D.Table.FT_side` |
+| `lem:old-boundary` | proved | `Billiard3D.Table.old_boundary_colliding` (part 1/2), `Billiard3D.Table.old_boundary_free` (part 2/2) |
 | `lem:one-collision` | proved | `Billiard3D.one_collision_pairs`, `Billiard3D.one_collision` (partial), `Billiard3D.taylor_state` |
 | `lem:one-obstacle` | proved | `Billiard3D.Table.one_obstacle` |
 | `lem:p=Bq` | proved | `Billiard3D.StdGraph.p_eq_Bq` |
@@ -165,6 +171,8 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `lem:per-step` | proved | `Billiard3D.Polygon.step` |
 | `lem:per-var` | proved | `Billiard3D.Polygon.exists_polygon` |
 | `lem:periodic` | proved | `Billiard3D.Table.exists_periodic_of_double` (part 1/2), `Billiard3D.Table.exists_three_periodic_of_double` (part 2/2) |
+| `lem:pers-couples` | proved | `Billiard3D.Table.couples_seq` |
+| `lem:pers-second` | proved | `Billiard3D.Table.couples_dual` |
 | `lem:phit_differential` | proved | `Billiard3D.projOp_comp_reflOp` (part 3/6), `Billiard3D.perpOp_comp_reflOp` (part 4/6), `Billiard3D.perpOp_comp_projOp` (part 5/6), `Billiard3D.projAdjOp_projOp_eq` (part 6/6), `Billiard3D.n_coord` (part 2/6), `Billiard3D.eta_plus` (part 1/6) |
 | `lem:reg-balls` | proved | `Billiard3D.Table.RegBalls`, `Billiard3D.Table.reg_balls` |
 | `lem:regular` | proved | `Billiard3D.Table.regular` |

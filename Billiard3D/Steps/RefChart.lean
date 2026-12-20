@@ -18,7 +18,9 @@ to `D_c`, to `D_f` or to `{h = 0}`, whatever `D_*` is. Here the base point `ξ�
 * `Table.ref_chart`: the results of `sec:graph` in this chart, except `0 ∈ D_1`, `G_1(0) = 0`,
   `∇G_1(0) = 0`.
 
-The proofs are those of `ImageGraph.lean`: the base point enters only through `RefStep.near`.
+The proofs are those of `ImageGraph.lean`: the base point enters only through the bound of the momenta in
+`Table.ChartStep`, which holds for `RefStep` (`RefStep.chartStep`) and, if `ξ₀ ∈ D_*`, with the threshold of
+`Table.StarStep` (`StarStep.chartStep`).
 -/
 
 @[expose] public section
@@ -111,65 +113,49 @@ theorem norm_imVel_sub_le_ref (hP : T.IsConst P.toTableConst) (hℓ : P.IsGenStd
   rw [e, Cref]
   linarith
 
-/-! ## The chart based at a point of `D` -/
+/-! ## Charts with a base point near the image -/
 
-/-- **Paper `def:chart`** (the maps `𝓕^u_G`, `𝓕^s_G` of the chart are `Table.Fu`, `Table.Fs`.) The
-hypotheses for the chart based at `ξ₀`: those of Paper `sec:graph` (`Table.StarStep`), with the
-threshold `T.δref c a b` for `δ`, a base point `ξ₀ ∈ D` (not necessarily in `D_*`) and an isometry
-`R` with `R e₃ = p(t,ξ₀)`. The paper's reference chart (`sec:tang_boundary`) is `ξ₀ = 0`. -/
-structure RefStep (T : Table) (P : Params) (ℓ : StdPair) (t : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ)
-    (Ds : Set E2) (ξ₀ : E2) (R : E3 ≃ₗᵢ[ℝ] E3) : Prop where
+/-- The setting of Paper `sec:graph`, with a chart based at any point `ξ₀` (also outside `D_*`) such that
+`‖p(t,ξ) - p(t,ξ₀)‖ ≤ K δ^{1/2}` on `D_*`, and `K² δ ≤ 1 - ν_*`. -/
+structure ChartStep (T : Table) (P : Params) (ℓ : StdPair) (t : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ)
+    (Ds : Set E2) (ξ₀ : E2) (R : E3 ≃ₗᵢ[ℝ] E3) (K : ℝ) : Prop where
   st : T.StarStep P ℓ t i z Ds
-  small : P.δ ≤ T.δref P.toTableConst P.a P.b
-  base : ξ₀ ∈ ℓ.D
   rot : R e3 = T.imVel ℓ.toStdGraph t ξ₀
+  near : ∀ ξ ∈ Ds, ‖T.imVel ℓ.toStdGraph t ξ - T.imVel ℓ.toStdGraph t ξ₀‖ ≤ K * √P.δ
+  small : K ^ 2 * P.δ ≤ 1 - P.νs P.a
 
-/-- A reference chart exists. -/
-lemma StarStep.exists_refStep (h : T.StarStep P ℓ t i z Ds)
-    (hδ : P.δ ≤ T.δref P.toTableConst P.a P.b) {ξ₀ : E2} (hξ₀ : ξ₀ ∈ ℓ.D) :
-    ∃ R, T.RefStep P ℓ t i z Ds ξ₀ R := by
-  obtain ⟨R, hR⟩ := exists_rot (norm_flow_snd (h.gen.mem_Omega h.step.not_colNow hξ₀) h.t_nonneg)
-  exact ⟨R, h, hδ, hξ₀, hR⟩
+/-- If `ξ₀ ∈ D_*` the bound holds with `K = C_p`. -/
+lemma StarStep.chartStep {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
+    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀) :
+    T.ChartStep P ℓ t i z Ds ξ₀ R (T.Cp P.toTableConst P.b) :=
+  ⟨h, hR, fun _ hξ => h.norm_imVel_sub_le hξ hξ₀, T.small_gr P.δ_pos h.small⟩
 
-namespace RefStep
+namespace ChartStep
 
-variable {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ ζ' : E2} (h : T.RefStep P ℓ t i z Ds ξ₀ R)
+variable {K : ℝ} {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ ζ' : E2} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K)
 include h
 
-lemma norm_base : ‖T.imVel ℓ.toStdGraph t ξ₀‖ = 1 :=
-  norm_flow_snd (h.st.gen.mem_Omega h.st.step.not_colNow h.base) h.st.t_nonneg
+lemma near' (hξ : ξ ∈ Ds) : ‖T.imVel ℓ.toStdGraph t ξ - R e3‖ ≤ K * √P.δ := h.rot ▸ h.near ξ hξ
 
-/-- The only property of the base point that is used: `‖p(t,ξ) - p_{G_1}‖ ≤ C_ref δ^{1/2}` on
-`D_*`. -/
-lemma near (hξ : ξ ∈ Ds) : ‖T.imVel ℓ.toStdGraph t ξ - T.imVel ℓ.toStdGraph t ξ₀‖ ≤
-    T.Cref P.toTableConst P.b * √P.δ := by
-  rcases h.st.star with ⟨hN, -⟩ | ⟨-, e⟩
-  · exact norm_imVel_sub_le_ref h.st.const h.st.gen h.st.small₀ h.st.step hN (h.st.subset hξ) h.base
-  · exact (h.st.norm_imVel_sub_le hξ (by rw [e]; exact h.base)).trans
-      (mul_le_mul_of_nonneg_right (Cp_le_Cref P.b_pos) (Real.sqrt_nonneg _))
-
-lemma near' (hξ : ξ ∈ Ds) : ‖T.imVel ℓ.toStdGraph t ξ₀ - T.imVel ℓ.toStdGraph t ξ‖ ≤
-    T.Cref P.toTableConst P.b * √P.δ := by rw [norm_sub_rev]; exact h.near hξ
-
-/-- `C_ref² δ ≤ 1 - ν_*`. -/
-lemma small_ref : T.Cref P.toTableConst P.b ^ 2 * P.δ ≤ 1 - P.νs P.a := by
-  have h1 := h.small.trans (min_le_right _ _)
-  rw [le_div_iff₀ (by positivity)] at h1
-  linarith [P.δ_pos]
-
-lemma small_sq : (T.Cref P.toTableConst P.b * √P.δ) ^ 2 ≤ 1 - P.νs P.a := by
+lemma near_sq (hξ : ξ ∈ Ds) : ‖T.imVel ℓ.toStdGraph t ξ - R e3‖ ^ 2 ≤ 1 - P.νs P.a := by
+  refine (pow_le_pow_left₀ (norm_nonneg _) (h.near' hξ) 2).trans ?_
   rw [mul_pow, Real.sq_sqrt P.δ_pos.le]
-  exact h.small_ref
+  exact h.small
 
-/-- `eq:proj`, with the constant `C_ref²`. -/
+lemma half_le_inner (hξ : ξ ∈ Ds) : 1 / 2 ≤ ⟪R e3, T.imVel ℓ.toStdGraph t ξ⟫ := by
+  have h1 := @norm_sub_sq_real _ _ _ (T.imVel ℓ.toStdGraph t ξ) (R e3)
+  rw [h.st.norm_imVel hξ, R.norm_map, norm_e3, real_inner_comm] at h1
+  have h2 := h.near_sq hξ
+  have h3 := P.νs_pos P.a_pos
+  linarith
+
+/-- `eq:proj`, with the constant `K²`. -/
 lemma proj_bound (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) :
-    (1 - T.Cref P.toTableConst P.b ^ 2 * P.δ) ^ (1 / 2 : ℝ) *
+    (1 - K ^ 2 * P.δ) ^ (1 / 2 : ℝ) *
         ‖T.imPos ℓ.toStdGraph t ξ' - T.imPos ℓ.toStdGraph t ξ‖ ≤
       ‖T.Fu ℓ.toStdGraph t R ξ₀ ξ' - T.Fu ℓ.toStdGraph t R ξ₀ ξ‖ := by
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = T.imPos ℓ.toStdGraph t ξ' - T.imPos ℓ.toStdGraph t ξ := ⟨_, rfl⟩
-  obtain ⟨η, hη⟩ : ∃ η, η = T.Cref P.toTableConst P.b * √P.δ := ⟨_, rfl⟩
-  have hη0 : 0 ≤ η := by
-    rw [hη]; exact mul_nonneg (T.Cref_nonneg P.b_pos) (Real.sqrt_nonneg _)
+  obtain ⟨η, hη⟩ : ∃ η, η = K * √P.δ := ⟨_, rfl⟩
   have e : T.Fu ℓ.toStdGraph t R ξ₀ ξ' - T.Fu ℓ.toStdGraph t R ξ₀ ξ = projE (R.symm Δ) := by
     rw [Fu, Fu, ← map_sub, ← map_sub, hΔ, sub_sub_sub_cancel_right]
   have hm := (abs_fl_le_fm_iff _ _).1 (h.st.monotone_image _ ⟨_, ⟨ξ, hξ, rfl⟩, rfl⟩
@@ -179,7 +165,7 @@ lemma proj_bound (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) :
   rw [← hΔ] at hm
   have key : ∀ ζ ∈ Ds, |⟪Δ, T.imVel ℓ.toStdGraph t ζ - T.imVel ℓ.toStdGraph t ξ₀⟫| ≤ ‖Δ‖ * η :=
     fun ζ hζ => (abs_real_inner_le_norm _ _).trans
-      (mul_le_mul_of_nonneg_left (hη ▸ h.near hζ) (norm_nonneg _))
+      (mul_le_mul_of_nonneg_left (hη ▸ h.near ζ hζ) (norm_nonneg _))
   have k1 := abs_le.1 (key ξ hξ)
   have k2 := abs_le.1 (key ξ' hξ')
   rw [inner_sub_right] at k1 k2
@@ -188,11 +174,11 @@ lemma proj_bound (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) :
   have k3 : ((R.symm Δ) 2) ^ 2 ≤ (‖Δ‖ * η) ^ 2 := by
     rw [e2]
     exact sq_le_sq' (by linarith) (by linarith)
-  have e3' : T.Cref P.toTableConst P.b ^ 2 * P.δ = η ^ 2 := by
+  have e3' : K ^ 2 * P.δ = η ^ 2 := by
     rw [hη, mul_pow, Real.sq_sqrt P.δ_pos.le]
   have h1 : 0 ≤ 1 - η ^ 2 := by
-    have := h.small_sq
-    rw [← hη] at this
+    have := h.small
+    rw [e3'] at this
     linarith [P.νs_pos P.a_pos]
   rw [e, ← hΔ, e3', ← Real.sqrt_eq_rpow]
   refine le_of_sq_le_sq ?_ (norm_nonneg _)
@@ -208,9 +194,9 @@ lemma expansion_bound (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) :
   have h1 := h.proj_bound hξ hξ'
   have h2 := (separation_star h.st.const h.st.gen h.st.small₀ h.st.step h.st.star).2 ξ hξ ξ' hξ'
   have h3 := (ℓ.norm_sub_le_norm_pos_sub ξ ξ').trans h2
-  have h4 : P.νe P.a ≤ (1 - T.Cref P.toTableConst P.b ^ 2 * P.δ) ^ (1 / 2 : ℝ) := by
+  have h4 : P.νe P.a ≤ (1 - K ^ 2 * P.δ) ^ (1 / 2 : ℝ) := by
     rw [← Real.sqrt_eq_rpow]
-    exact Real.sqrt_le_sqrt (by linarith [h.small_ref])
+    exact Real.sqrt_le_sqrt (by linarith [h.small])
   have h5 : P.νe P.a * P.νe P.a = P.νs P.a := Real.mul_self_sqrt hν.le
   rw [← h5] at h3
   rw [inv_mul_le_iff₀ hνe]
@@ -246,13 +232,8 @@ lemma symm_imVel_pos (hξ : ξ ∈ Ds) : 0 < (R.symm (T.imVel ℓ.toStdGraph t �
   have e : (R.symm (T.imVel ℓ.toStdGraph t ξ)) 2 =
       ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ := by
     rw [← inner_e3, ← R.inner_map_map, h.rot, R.apply_symm_apply]
-  have h1 := @norm_sub_sq_real _ _ _ (T.imVel ℓ.toStdGraph t ξ₀) (T.imVel ℓ.toStdGraph t ξ)
-  rw [h.st.norm_imVel hξ, h.norm_base] at h1
-  have h2 := pow_le_pow_left₀ (norm_nonneg _) (h.near' hξ) 2
-  have h3 := h.small_sq
-  have h4 := P.νs_pos P.a_pos
-  rw [e]
-  linarith
+  rw [e, ← h.rot]
+  linarith [h.half_le_inner hξ]
 
 /-- The tangent vectors of the graph of `G_1` are orthogonal to the momenta (Paper `eq:contact`):
 with `R⁻¹ p(t,Υ(ζ)) = (w, s)`, `w = -s ∇G_1(ζ)`. -/
@@ -377,6 +358,81 @@ lemma contDiffAt_imGraph (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) :
   have h3 := h2.contDiffAt (hopen.mem_nhds hζ)
   rwa [one_add_one_eq_two] at h3
 
+end ChartStep
+
+/-! ## The chart based at a point of `D` -/
+
+/-- **Paper `def:chart`** (the maps `𝓕^u_G`, `𝓕^s_G` of the chart are `Table.Fu`, `Table.Fs`.) The
+hypotheses for the chart based at `ξ₀`: those of Paper `sec:graph` (`Table.StarStep`), with the
+threshold `T.δref c a b` for `δ`, a base point `ξ₀ ∈ D` (not necessarily in `D_*`) and an isometry
+`R` with `R e₃ = p(t,ξ₀)`. The paper's reference chart (`sec:tang_boundary`) is `ξ₀ = 0`. -/
+structure RefStep (T : Table) (P : Params) (ℓ : StdPair) (t : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ)
+    (Ds : Set E2) (ξ₀ : E2) (R : E3 ≃ₗᵢ[ℝ] E3) : Prop where
+  st : T.StarStep P ℓ t i z Ds
+  small : P.δ ≤ T.δref P.toTableConst P.a P.b
+  base : ξ₀ ∈ ℓ.D
+  rot : R e3 = T.imVel ℓ.toStdGraph t ξ₀
+
+/-- A reference chart exists. -/
+lemma StarStep.exists_refStep (h : T.StarStep P ℓ t i z Ds)
+    (hδ : P.δ ≤ T.δref P.toTableConst P.a P.b) {ξ₀ : E2} (hξ₀ : ξ₀ ∈ ℓ.D) :
+    ∃ R, T.RefStep P ℓ t i z Ds ξ₀ R := by
+  obtain ⟨R, hR⟩ := exists_rot (norm_flow_snd (h.gen.mem_Omega h.step.not_colNow hξ₀) h.t_nonneg)
+  exact ⟨R, h, hδ, hξ₀, hR⟩
+
+namespace RefStep
+
+variable {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ ζ ζ' : E2} (h : T.RefStep P ℓ t i z Ds ξ₀ R)
+include h
+
+/-- The only property of the base point that is used: `‖p(t,ξ) - p_{G_1}‖ ≤ C_ref δ^{1/2}` on
+`D_*`. -/
+lemma near (hξ : ξ ∈ Ds) : ‖T.imVel ℓ.toStdGraph t ξ - T.imVel ℓ.toStdGraph t ξ₀‖ ≤
+    T.Cref P.toTableConst P.b * √P.δ := by
+  rcases h.st.star with ⟨hN, -⟩ | ⟨-, e⟩
+  · exact norm_imVel_sub_le_ref h.st.const h.st.gen h.st.small₀ h.st.step hN (h.st.subset hξ) h.base
+  · exact (h.st.norm_imVel_sub_le hξ (by rw [e]; exact h.base)).trans
+      (mul_le_mul_of_nonneg_right (Cp_le_Cref P.b_pos) (Real.sqrt_nonneg _))
+
+/-- `C_ref² δ ≤ 1 - ν_*`. -/
+lemma small_ref : T.Cref P.toTableConst P.b ^ 2 * P.δ ≤ 1 - P.νs P.a := by
+  have h1 := h.small.trans (min_le_right _ _)
+  rw [le_div_iff₀ (by positivity)] at h1
+  linarith [P.δ_pos]
+
+/-- A reference chart satisfies the hypotheses of `ChartStep`, with `K = T.Cref c b`. -/
+lemma chartStep : T.ChartStep P ℓ t i z Ds ξ₀ R (T.Cref P.toTableConst P.b) :=
+  ⟨h.st, h.rot, fun _ hξ => h.near hξ, h.small_ref⟩
+
+/-- `lem:expansion`. -/
+lemma expansion_bound (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) :
+    (P.νe P.a)⁻¹ * ‖ξ' - ξ‖ ≤
+      ‖T.Fu ℓ.toStdGraph t R ξ₀ ξ' - T.Fu ℓ.toStdGraph t R ξ₀ ξ‖ :=
+  h.chartStep.expansion_bound hξ hξ'
+
+/-- `𝓕^u_G` is injective on `D_*`, `D_1` is open and `Υ` is `𝒞¹` on `D_1`. -/
+lemma diffeo : InjOn (T.Fu ℓ.toStdGraph t R ξ₀) Ds ∧ IsOpen (T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) ∧
+    ∀ ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds, ContDiffAt ℝ 1 (T.Ups ℓ.toStdGraph t R ξ₀ Ds) ζ :=
+  h.chartStep.diffeo
+
+lemma Ups_Fu (hξ : ξ ∈ Ds) :
+    T.Ups ℓ.toStdGraph t R ξ₀ Ds (T.Fu ℓ.toStdGraph t R ξ₀ ξ) = ξ := h.chartStep.Ups_Fu hξ
+
+/-- `Υ` is Lipschitz on `D_1` with constant `ν`. -/
+lemma Ups_lip (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds)
+    (hζ' : ζ' ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) :
+    ‖T.Ups ℓ.toStdGraph t R ξ₀ Ds ζ - T.Ups ℓ.toStdGraph t R ξ₀ Ds ζ'‖ ≤ P.νe P.a * ‖ζ - ζ'‖ :=
+  h.chartStep.Ups_lip hζ hζ'
+
+/-- `𝔾_1 = Φ_t ∘ 𝔾 ∘ Υ` on `D_1`. -/
+lemma imGraph_phase (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) :
+    (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).phase ζ =
+      T.flow t (ℓ.phase (T.Ups ℓ.toStdGraph t R ξ₀ Ds ζ)) := h.chartStep.imGraph_phase hζ
+
+/-- `G_1` is `𝒞²` on `D_1`. -/
+lemma contDiffAt_imGraph (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) :
+    ContDiffAt ℝ 2 (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).G ζ := h.chartStep.contDiffAt_imGraph hζ
+
 lemma Ups_image : T.Ups ℓ.toStdGraph t R ξ₀ Ds '' (T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) = Ds := by
   ext ξ
   constructor
@@ -482,8 +538,9 @@ a positive threshold that depends only on the table, `a` and `b`; `ℓ` a genera
 `t` an admissible step, `D_*` as in the paper, and let the chart be based at **any** `ξ₀ ∈ D`
 (`Table.RefStep`), in particular at `ξ₀ = 0`. Then, with `F = 𝓕^u_G`, `D_1 = F(D_*)`, `Υ`, `G_1`,
 `ρ_1` as in Paper `sec:graph`:
-* `‖F(ξ')-F(ξ)‖ ≥ ν⁻¹ ‖ξ'-ξ‖` on `D_*` (`lem:expansion`), with the same `ν ∈ (0,1)`, and
-  `‖F(ξ')-F(ξ)‖ ≥ (1-Cδ)^{1/2} ‖q(t,ξ')-q(t,ξ)‖` (`eq:proj`);
+* `‖F(ξ')-F(ξ)‖ ≥ ν⁻¹ ‖ξ'-ξ‖` on `D_*` (**Paper `lem:expansion`**, here for any base point), with the same `ν ∈ (0,1)`, and
+  `‖F(ξ')-F(ξ)‖ ≥ (1-Cδ)^{1/2} ‖q(t,ξ')-q(t,ξ)‖`
+  (**Paper `eq:proj`**);
 * `F` is a `𝒞¹` diffeomorphism of `D_*` onto the open set `D_1`, with inverse `Υ`, and
   `‖Υ(ζ)-Υ(ζ')‖ ≤ ν ‖ζ-ζ'‖`;
 * `G_1 ∈ 𝒞²(D_1)`, `𝔾_1 = Φ_t ∘ 𝔾 ∘ Υ` on `D_1`;
@@ -506,7 +563,7 @@ theorem ref_chart {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (h : T.RefStep P ℓ t
   subst hℓ₁ hF hY
   obtain ⟨hinj, hopen, hY⟩ := h.diffeo
   exact ⟨⟨δref_pos P.a_pos P.b_pos, P.νe_pos P.a_pos, P.νe_lt_one P.a_pos⟩,
-    fun ξ hξ ξ' hξ' => ⟨h.expansion_bound hξ hξ', h.proj_bound hξ hξ'⟩,
+    fun ξ hξ ξ' hξ' => ⟨h.expansion_bound hξ hξ', h.chartStep.proj_bound hξ hξ'⟩,
     ⟨rfl, hopen, hinj, fun ξ hξ => (h.st.contDiffAt_Fu hξ).contDiffWithinAt,
       fun ζ hζ => (hY ζ hζ).contDiffWithinAt, fun ζ hζ => StarStep.Ups_mem hζ,
       fun ξ hξ => h.Ups_Fu hξ, fun ζ hζ => StarStep.Fu_Ups hζ, fun ζ hζ ζ' hζ' => h.Ups_lip hζ hζ'⟩,

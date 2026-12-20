@@ -28,7 +28,7 @@ noncomputable section
 namespace Billiard3D
 
 /-- The constants fixed in the paper before `lem:scheme`, and the integers given by it. The paper has
-`ε_⋆ = 1/64`, `ϑ_c = max{ϑ,1/2}^{N_c} ≤ 1/2`, `0 < p_c = m_η ≤ 1/2`, `r₀, β₁, β₂ ≥ 1`. -/
+`ε_⋆ = 1/64`, `ϑ_c = max{ϑ,1/2}^{N_c} ≤ 1/2`, `0 < p_c ≤ 1/2`, `r₀ ≥ 0`, `β₁ ≥ 1`, `β₂ ≥ 0`. -/
 structure SchemeConst where
   pc : ℝ
   εs : ℝ

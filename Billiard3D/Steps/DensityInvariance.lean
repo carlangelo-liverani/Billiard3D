@@ -146,26 +146,26 @@ lemma abs_det_fderiv_Fu {W : StdGraph} {L : E2 →L[ℝ] E3 × E3}
 /-- The formula for `J` in Paper `lem:jacobian`, collision:
 `J = cos φ |det D𝓕^u_G| = (1+‖∇G‖²)^{1/2} ⟪p₊,p_{G_1}⟫ det(Id+τB_G) det(Id+sΘ₀)
 (cos φ + 2κs⟪η₊,v⟫)`, `v = (Id+sΘ₀)⁻¹η₊`, `p_{G_1} = p(t,ξ₀)`. -/
-theorem jacobian_collision (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
-    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀) (hcb : ∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) (hξ : ξ ∈ Ds) :
+theorem jacobian_collision {K : ℝ} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K)
+    (hcb : ∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) (hξ : ξ ∈ Ds) :
     T.cosAt ℓ.toStdGraph i z ξ * |(fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) ξ).det| =
       (ℓ.N ξ)⁻¹ * ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ *
         |LinearMap.det (1 + T.tauAt ℓ.toStdGraph i z ξ • (ℓ.B ξ : E3 →ₗ[ℝ] E3))| *
         |LinearMap.det (1 + (t - T.tauAt ℓ.toStdGraph i z ξ) • T.curvT0 ℓ.toStdGraph i z ξ)| *
         tangFac (T.radius i)⁻¹ (T.nAt ℓ.toStdGraph i z ξ) (ℓ.vel ξ)
           (t - T.tauAt ℓ.toStdGraph i z ξ) (T.curvX ℓ.toStdGraph i z ξ) := by
-  have hcol := h.colPt_all hcb
+  have hcol := h.st.colPt_all hcb
   have c1 := hcol ξ hξ
   have hα := P.a_pos.le
   have hr := inv_pos.2 (T.radius_pos i)
-  have hW := h.gen.graph
+  have hW := h.st.gen.graph
   have hB0 := hW.B_nonneg' hα c1.mem
   have hu := isUnit_one_add_smul (B := (ℓ.B ξ : E3 →ₗ[ℝ] E3)) c1.tau_nonneg hB0
   obtain ⟨x1, x2, x3⟩ := c1.curvX_props hα hW
   have hk : 0 < -⟪ℓ.vel ξ, T.nAt ℓ.toStdGraph i z ξ⟫ := by rw [c1.cos_eq]; exact c1.cos_pos
   have hT0 := thetaZero_nonneg (X := T.curvX ℓ.toStdGraph i z ξ) c1.norm_n (ℓ.norm_vel ξ) hr.le hk x2
   have hu0 := isUnit_one_add_smul c1.s_nonneg hT0
-  obtain ⟨L, hL, hLv⟩ := ColPt.hasFDerivAt_im h.isOpen hξ hcol (hW.contDiffAt_of_mem c1.mem)
+  obtain ⟨L, hL, hLv⟩ := ColPt.hasFDerivAt_im h.st.isOpen hξ hcol (hW.contDiffAt_of_mem c1.mem)
   have hX0 : T.curvX ℓ.toStdGraph i z ξ (ℓ.vel ξ) = 0 := Uop_apply_of_eq_zero (ℓ.B_vel ξ)
   obtain ⟨M, hM⟩ : ∃ M : E3 →ₗ[ℝ] E3, M =
       (1 + (t - T.tauAt ℓ.toStdGraph i z ξ) • T.curvT ℓ.toStdGraph i z ξ) *
@@ -195,11 +195,11 @@ theorem jacobian_collision (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ D
       refine (dPhiOne_contact c1.norm_n c1.inner_neg.ne _ _ _ (ℓ.inner_dpos_vel ξ v) ?_).1
       change ⟪ℓ.B ξ (ℓ.dpos ξ v), ℓ.vel ξ⟫ = 0
       rw [StdGraph.B_symm (hW.contDiffAt_of_mem c1.mem), ℓ.B_vel, inner_zero_right])
-    (h.norm_imVel hξ)
+    (h.st.norm_imVel hξ)
   have eu : (R.symm (T.imVel ℓ.toStdGraph t ξ)) 2 =
       ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ := by
-    rw [← inner_e3, ← R.inner_map_map, hR, R.apply_symm_apply]
-  have hupos := h.symm_imVel_pos hξ₀ hR hξ
+    rw [← inner_e3, ← R.inner_map_map, h.rot, R.apply_symm_apply]
+  have hupos := h.symm_imVel_pos hξ
   have hdM : |LinearMap.det M| =
       |LinearMap.det (1 + (t - T.tauAt ℓ.toStdGraph i z ξ) • T.curvT ℓ.toStdGraph i z ξ)| *
         |LinearMap.det (1 + T.tauAt ℓ.toStdGraph i z ξ • (ℓ.B ξ : E3 →ₗ[ℝ] E3))| := by
@@ -234,18 +234,18 @@ theorem jacobian_collision (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ D
 
 /-- The formula for `J` in Paper `lem:jacobian`, no collision:
 `J = |det D𝓕^u_G| = (1+‖∇G‖²)^{1/2} ⟪p,p_{G_1}⟫ det(Id+tB_G)`. -/
-theorem jacobian_free (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
-    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀) (hno : ∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t)
+theorem jacobian_free {K : ℝ} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K)
+    (hno : ∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t)
     (hξ : ξ ∈ Ds) :
     T.imVel ℓ.toStdGraph t ξ = ℓ.vel ξ ∧
     |(fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) ξ).det| =
       (ℓ.N ξ)⁻¹ * ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ *
         |LinearMap.det (1 + t • (ℓ.B ξ : E3 →ₗ[ℝ] E3))| := by
-  have hW := h.gen.graph
+  have hW := h.st.gen.graph
   have hfl : ∀ ξ ∈ Ds, T.flow t (ℓ.phase ξ) = flow0 t (ℓ.phase ξ) := fun ξ hξ =>
     flow_eq_flow0 (hno ξ hξ)
-  have hG := hW.contDiffAt_of_mem (h.subset hξ)
-  obtain ⟨L, hL, hLv⟩ := hasFDerivAt_im_free h.isOpen hξ hfl hG
+  have hG := hW.contDiffAt_of_mem (h.st.subset hξ)
+  obtain ⟨L, hL, hLv⟩ := hasFDerivAt_im_free h.st.isOpen hξ hfl hG
   have hv : T.imVel ℓ.toStdGraph t ξ = ℓ.vel ξ := by rw [imVel, hfl ξ hξ]; rfl
   refine ⟨hv, ?_⟩
   have key := abs_det_fderiv_Fu (R := R) (ξ₀ := ξ₀) hL (M := 1 + t • (ℓ.B ξ : E3 →ₗ[ℝ] E3))
@@ -258,33 +258,31 @@ theorem jacobian_free (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
       change ⟪ℓ.dpos ξ v + t • ℓ.B ξ (ℓ.dpos ξ v), ℓ.vel ξ⟫ = 0
       rw [inner_add_left, ℓ.inner_dpos_vel, real_inner_smul_left, StdGraph.B_symm hG, ℓ.B_vel,
         inner_zero_right, mul_zero, add_zero])
-    (h.norm_imVel hξ)
+    (h.st.norm_imVel hξ)
   have eu : (R.symm (T.imVel ℓ.toStdGraph t ξ)) 2 =
       ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ := by
-    rw [← inner_e3, ← R.inner_map_map, hR, R.apply_symm_apply]
-  rw [key, abs_of_pos (h.symm_imVel_pos hξ₀ hR hξ), eu]
+    rw [← inner_e3, ← R.inner_map_map, h.rot, R.apply_symm_apply]
+  rw [key, abs_of_pos (h.symm_imVel_pos hξ), eu]
 
 /-! ## The variation of the factors -/
 
 /-- `⟪p(t,ξ₀), p(t,ξ)⟫ ≥ 1/2`. -/
-lemma StarStep.inner_imVel_ge (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds) (hξ : ξ ∈ Ds) :
-    1 / 2 ≤ ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ := by
-  have h1 := @norm_sub_sq_real _ _ _ (T.imVel ℓ.toStdGraph t ξ₀) (T.imVel ℓ.toStdGraph t ξ)
-  rw [h.norm_imVel hξ, h.norm_imVel hξ₀] at h1
-  have h2 := pow_le_pow_left₀ (norm_nonneg _) (h.norm_imVel_sub_le hξ₀ hξ) 2
-  have h3 := h.small_sq
-  have h4 := P.νs_pos P.a_pos
-  linarith
+lemma ChartStep.inner_imVel_ge {K : ℝ} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K) (hξ : ξ ∈ Ds) :
+    1 / 2 ≤ ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ := h.rot ▸ h.half_le_inner hξ
+
+lemma ChartStep.norm_base {K : ℝ} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K) :
+    ‖T.imVel ℓ.toStdGraph t ξ₀‖ = 1 := by rw [← h.rot, R.norm_map, norm_e3]
 
 /-- The variations of the first two factors. -/
-lemma StarStep.log_fac12 (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds) (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds)
+lemma ChartStep.log_fac12 {K : ℝ} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K)
+    (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds)
     {e : ℝ} (h1 : ‖ℓ.vel ξ - ℓ.vel ξ'‖ ≤ e)
     (h2 : ‖T.imVel ℓ.toStdGraph t ξ - T.imVel ℓ.toStdGraph t ξ'‖ ≤ e) :
     |Real.log (ℓ.N ξ)⁻¹ - Real.log (ℓ.N ξ')⁻¹| ≤ 2 * e ∧
     |Real.log ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ -
       Real.log ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ'⟫| ≤ 2 * e := by
-  have n1 := (h.gen.graph.smallLeaf P.a_pos.le).N_gt (h.subset hξ)
-  have n2 := (h.gen.graph.smallLeaf P.a_pos.le).N_gt (h.subset hξ')
+  have n1 := (h.st.gen.graph.smallLeaf P.a_pos.le).N_gt (h.st.subset hξ)
+  have n2 := (h.st.gen.graph.smallLeaf P.a_pos.le).N_gt (h.st.subset hξ')
   constructor
   · rw [Real.log_inv, Real.log_inv, ← neg_sub', abs_neg]
     refine (abs_log_sub_le (by norm_num : (0 : ℝ) < 1 / 2) (by linarith) (by linarith)).trans ?_
@@ -294,13 +292,13 @@ lemma StarStep.log_fac12 (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
       rw [LinearIsometryEquiv.norm_map, norm_e3, one_mul]
       exact h1
     linarith
-  · refine (abs_log_sub_le (by norm_num : (0 : ℝ) < 1 / 2) (h.inner_imVel_ge hξ₀ hξ)
-      (h.inner_imVel_ge hξ₀ hξ')).trans ?_
+  · refine (abs_log_sub_le (by norm_num : (0 : ℝ) < 1 / 2) (h.inner_imVel_ge hξ)
+      (h.inner_imVel_ge hξ')).trans ?_
     have : |⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ -
         ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ'⟫| ≤ e := by
       rw [← inner_sub_right]
       refine (abs_real_inner_le_norm _ _).trans ?_
-      rw [h.norm_imVel hξ₀, one_mul]
+      rw [h.norm_base, one_mul]
       exact h2
     linarith
 
@@ -329,13 +327,9 @@ private lemma abs_add3 {a₁ a₂ a₃ b₁ b₂ b₃ c₁ c₂ c₃ : ℝ} (h1 
   rw [abs_le] at *
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
 
-/-- **Paper `lem:jacobian`** Let `δ ≤ T.δgr c a b` (a threshold which depends only on the table and on
-the cone; it is in `T.StarStep P ℓ t i z Ds`), and let `𝓕^u_G` be written in the chart based at
-`ξ₀ ∈ D_*`. Let `J = cos φ |det D𝓕^u_G|` if the points of `D_*` collide, and `J = |det D𝓕^u_G|`
-otherwise. For all `ξ, ξ' ∈ D_*` with `d = ‖q(t,ξ)-q(t,ξ')‖ ≤ 1`, `J > 0` and
-`|ln J(ξ) - ln J(ξ')| ≤ C (1+Z) d^γ`, where `C = T.Cjac c b` depends only on the table and on `b`. -/
-theorem jacobian (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
-    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀) (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) {d : ℝ}
+/-- `jacobian`, in the charts of `ChartStep`. -/
+theorem ChartStep.jacobian {K : ℝ} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K)
+    (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) {d : ℝ}
     (hd : d = ‖T.imPos ℓ.toStdGraph t ξ - T.imPos ℓ.toStdGraph t ξ'‖) (hd1 : d ≤ 1) {J : E2 → ℝ}
     (hJ : ((∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) ∧ J = fun ξ => T.cosAt ℓ.toStdGraph i z ξ *
         |(fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) ξ).det|) ∨
@@ -349,8 +343,8 @@ theorem jacobian (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
   have hτM := P.τmax_pos
   have hrm := T.rmin_pos
   have hZ := P.Z_pos
-  have hW := h.gen.graph
-  have hsep := h.sep hξ hξ'
+  have hW := h.st.gen.graph
+  have hsep := h.st.sep hξ hξ'
   rw [← hd] at hsep
   have hd0 : 0 ≤ d := hd ▸ norm_nonneg _
   have hg0 := T.Cgap_nonneg (c := P.toTableConst) P.b_pos
@@ -373,7 +367,7 @@ theorem jacobian (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
   have hdγ0 := Real.rpow_nonneg hd0 P.γ
   have heb : e ≤ (1 + (P.b⁻¹ + T.Cgap P.toTableConst P.b + T.Creg P.toTableConst P.b)) *
       ((1 + P.Z) * d ^ P.γ) := by
-    obtain ⟨b1, -⟩ := BG_contr h hξ hξ'
+    obtain ⟨b1, -⟩ := BG_contr h.st hξ hξ'
     have b2 := b1.trans (mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow (norm_nonneg _) hsep P.γ_pos.le) P.Z_pos.le)
     rw [← hβ] at b2
@@ -393,33 +387,33 @@ theorem jacobian (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
     rw [Cjac]
     linarith
   have v1 : ‖ℓ.vel ξ - ℓ.vel ξ'‖ ≤ e := by
-    have := (norm_vel_sub_le_inv hα hW (h.subset hξ) (h.subset hξ')).trans
+    have := (norm_vel_sub_le_inv hα hW (h.st.subset hξ) (h.st.subset hξ')).trans
       (mul_le_mul_of_nonneg_left hsep hb.le)
     rw [he]; linarith
-  have B0 := hW.B_nonneg' hα (h.subset hξ)
-  have B0' := hW.B_nonneg' hα (h.subset hξ')
+  have B0 := hW.B_nonneg' hα (h.st.subset hξ)
+  have B0' := hW.B_nonneg' hα (h.st.subset hξ')
   have BB : ∀ w, ‖(ℓ.B ξ : E3 →ₗ[ℝ] E3) w - (ℓ.B ξ' : E3 →ₗ[ℝ] E3) w‖ ≤ e * ‖w‖ := fun w => by
     have k := (ℓ.B ξ - ℓ.B ξ').le_opNorm w
     rw [← hβ] at k
     refine k.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
     rw [he]; linarith
-  have Bb' := hW.norm_B_apply_le hα (h.subset hξ')
+  have Bb' := hW.norm_B_apply_le hα (h.st.subset hξ')
   have npos : ∀ ζ, 0 < (ℓ.N ζ)⁻¹ := fun ζ => inv_pos.2 (ℓ.N_pos ζ)
   have ipos : ∀ ζ ∈ Ds, 0 < ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ζ⟫ := fun ζ hζ => by
-    linarith [h.inner_imVel_ge hξ₀ hζ]
+    linarith [h.inner_imVel_ge hζ]
   rcases hJ with ⟨hcb, rfl⟩ | ⟨hno, rfl⟩
   · -- collision
-    have hcol := h.colPt_all hcb
+    have hcol := h.st.colPt_all hcb
     have c1 := hcol ξ hξ
     have c1' := hcol ξ' hξ'
     have hr := inv_pos.2 (T.radius_pos i)
     have hrr : (T.radius i)⁻¹ ≤ T.rmin⁻¹ := inv_anti₀ hrm (T.rmin_le i)
     have hrk : P.κ ≤ (T.radius i)⁻¹ := by
-      have := inv_anti₀ (T.radius_pos i) (h.const.radius_le i)
+      have := inv_anti₀ (T.radius_pos i) (h.st.const.radius_le i)
       rwa [inv_inv] at this
-    obtain ⟨g1, g2, g3, g4, g5⟩ := c1.gaps h.const hα hW c1' hd.symm hsep
+    obtain ⟨g1, g2, g3, g4, g5⟩ := c1.gaps h.st.const hα hW c1' hd.symm hsep
     have le_e : T.Cgap P.toTableConst P.b * d ≤ e := by rw [he]; linarith
-    obtain ⟨l1, l2⟩ := h.log_fac12 hξ₀ hξ hξ' v1 (g4.trans le_e)
+    obtain ⟨l1, l2⟩ := h.log_fac12 hξ hξ' v1 (g4.trans le_e)
     obtain ⟨-, x2, x3⟩ := c1.curvX_props hα hW
     obtain ⟨-, x2', x3'⟩ := c1'.curvX_props hα hW
     have hk : 0 < -⟪ℓ.vel ξ, T.nAt ℓ.toStdGraph i z ξ⟫ := by rw [c1.cos_eq]; exact c1.cos_pos
@@ -433,8 +427,8 @@ theorem jacobian (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
     have Tb' := fun w => hΛ (norm_thetaZero_le c1'.norm_n (ℓ.norm_vel ξ') hr.le x3' w)
     have TT : ∀ w, ‖T.curvT0 ℓ.toStdGraph i z ξ w - T.curvT0 ℓ.toStdGraph i z ξ' w‖ ≤ e * ‖w‖ :=
       fun w => by
-        have k1 := c1.opN_curvX_sub_le hα hW h.const c1' hd.symm hsep
-        have k2 := c1.opN_curvT0_sub_le hα hW h.const c1' hd.symm hsep
+        have k1 := c1.opN_curvX_sub_le hα hW h.st.const c1' hd.symm hsep
+        have k2 := c1.opN_curvT0_sub_le hα hW h.st.const c1' hd.symm hsep
         rw [← hβ] at k1
         refine (norm_apply_le_opN (T.curvT0 ℓ.toStdGraph i z ξ - T.curvT0 ℓ.toStdGraph i z ξ')
           w).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
@@ -470,7 +464,7 @@ theorem jacobian (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
     have l5' := l5.trans (div_le_div_of_nonneg_right f3 hm.le)
     have q5 := hm.trans_le f1
     have q5' := hm.trans_le f1'
-    simp only [jacobian_collision h hξ₀ hR hcb hξ, jacobian_collision h hξ₀ hR hcb hξ']
+    simp only [jacobian_collision h hcb hξ, jacobian_collision h hcb hξ']
     have q1 := npos ξ
     have q1' := npos ξ'
     have q2 := ipos ξ hξ
@@ -484,14 +478,14 @@ theorem jacobian (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
     rw [Cfac]
     ring
   · -- no collision
-    obtain ⟨j1, j2⟩ := jacobian_free h hξ₀ hR hno hξ
-    obtain ⟨j1', j2'⟩ := jacobian_free h hξ₀ hR hno hξ'
-    obtain ⟨l1, l2⟩ := h.log_fac12 hξ₀ hξ hξ' v1 (by rw [j1, j1']; exact v1)
-    have ht := h.t_nonneg
+    obtain ⟨j1, j2⟩ := jacobian_free h hno hξ
+    obtain ⟨j1', j2'⟩ := jacobian_free h hno hξ'
+    obtain ⟨l1, l2⟩ := h.log_fac12 hξ hξ' v1 (by rw [j1, j1']; exact v1)
+    have ht := h.st.t_nonneg
     obtain ⟨p3, p3', l3⟩ := abs_log_det_sub_le (Y := (ℓ.B ξ : E3 →ₗ[ℝ] E3))
       (Y' := (ℓ.B ξ' : E3 →ₗ[ℝ] E3)) ht ht B0 B0' (by positivity : 0 ≤ P.τmax * e) (fun w => by
         rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_nonneg ht, mul_assoc]
-        exact mul_le_mul h.step.t_le (BB w) (norm_nonneg _) hτM.le)
+        exact mul_le_mul h.st.step.t_le (BB w) (norm_nonneg _) hτM.le)
     have q1 := npos ξ
     have q1' := npos ξ'
     have q2 := ipos ξ hξ
@@ -503,6 +497,22 @@ theorem jacobian (h : T.StarStep P ℓ t i z Ds) (hξ₀ : ξ₀ ∈ Ds)
     refine (abs_add3 l1 l2 l3).trans ?_
     have := mul_le_mul_of_nonneg_right hC4 he0
     linarith
+
+/-- **Paper `lem:jacobian`** Let `δ ≤ T.δref c a b` (a threshold which depends only on the table and on
+the cone; it is in `T.RefStep P ℓ t i z Ds ξ₀ R`), and let `𝓕^u_G` be written in the chart based at
+any `ξ₀ ∈ D`. Let `J = cos φ |det D𝓕^u_G|` if the points of `D_*` collide, and `J = |det D𝓕^u_G|`
+otherwise. For all `ξ, ξ' ∈ D_*` with `d = ‖q(t,ξ)-q(t,ξ')‖ ≤ 1`, `J > 0` and
+`|ln J(ξ) - ln J(ξ')| ≤ C (1+Z) d^γ`, where `C = T.Cjac c b` depends only on the table and on `b`. -/
+theorem jacobian (h : T.RefStep P ℓ t i z Ds ξ₀ R)
+    (hξ : ξ ∈ Ds) (hξ' : ξ' ∈ Ds) {d : ℝ}
+    (hd : d = ‖T.imPos ℓ.toStdGraph t ξ - T.imPos ℓ.toStdGraph t ξ'‖) (hd1 : d ≤ 1) {J : E2 → ℝ}
+    (hJ : ((∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) ∧ J = fun ξ => T.cosAt ℓ.toStdGraph i z ξ *
+        |(fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) ξ).det|) ∨
+      ((∀ ξ ∈ Ds, ¬ T.ColBy (ℓ.phase ξ) t) ∧ J = fun ξ =>
+        |(fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) ξ).det|)) :
+    0 < J ξ ∧ |Real.log (J ξ) - Real.log (J ξ')| ≤
+      T.Cjac P.toTableConst P.b * (1 + P.Z) * d ^ P.γ :=
+  h.chartStep.jacobian hξ hξ' hd hd1 hJ
 
 end Step
 

@@ -1,24 +1,17 @@
 module
 
-public import Billiard3D.WStep.ChildCuts
+public import Billiard3D.WStep.ChildFunctionals
 
 /-!
-# The colliding side (Paper `lem:old-boundary` (first bound), with the new boundary of Paper `lem:child-weight`)
+# The colliding side (Paper `lem:old-boundary` (first bound))
 
-Let the step be of type N and `D_* = D_c`. For each child `U` the boundary functionals of `ℓ_U` are written
-on `∂V_U ⊂ closure D_c`, `V_U = Υ(U)`, in the chart of `ℓ_U` (`StarStep.child_weight`), which is based at a
-point of `D_c`. A change of chart is needed only for the cuts (`SideStep.sum_new`).
-
-General lemmas, for any side `D_*`:
-
-* `SideStep.child_data`: the chart of the child `U`, the extension `F_U` and the standard pair `ℓ_U`.
-* `lintegral_frontier_split`: `∂V = (∂V ∩ ∂D_*) ∪ (∂V ∩ D_*)`.
-* `ChartExt.norm_ratio_le`: bounds for `‖DF t̂‖ / |det DF|` pass from `D_*` to its closure.
-
-The colliding side:
+Let the step be of type N and `D_* = D_c`. For each child `U` the weights `P_U^{old}`, `P_{U,u}^{old}` are
+integrals on `∂V_U ∩ ∂D_c ⊂ A^c`, `V_U = Υ(U)`, in the chart of `ℓ_U` (`ChildFunctionals.lean`), which is based
+at a point of `D_c`. Hence no change of chart is needed here.
 
 * `RefStep.crushing_bdry`, `RefStep.aligned_bdry`: the crushing law and the alignment at the points of `A^c`.
-* `SideStep.colliding_sum`: the estimate, with explicit errors.
+* `SideStep.old_colliding_sum`: the estimate, with explicit errors.
+* `old_boundary_colliding`: Paper `lem:old-boundary`, first bound.
 * `colliding_side`: the sum of `p_U W(ℓ_U)` over the children that come from `D_c`.
 -/
 
@@ -31,74 +24,10 @@ noncomputable section
 
 namespace Billiard3D
 
-/-! ## General lemmas -/
-
-/-- If `V ⊂ D_*` is open, then `∂V = (∂V ∩ ∂D_*) ∪ (∂V ∩ D_*)`. -/
-lemma lintegral_frontier_split {V Ds : Set E2} (hV : V ⊆ Ds) (hD : IsOpen Ds) (f : E2 → ℝ≥0∞) :
-    ∫⁻ x in frontier V, f x ∂μH[1] = ∫⁻ x in frontier V ∩ frontier Ds, f x ∂μH[1] +
-      ∫⁻ x in frontier V ∩ Ds, f x ∂μH[1] := by
-  rw [← lintegral_union (isClosed_frontier.measurableSet.inter hD.measurableSet)]
-  · congr 2
-    rw [← inter_union_distrib_left, hD.frontier_eq, sdiff_union_self, eq_comm, inter_eq_left]
-    exact fun x hx => .inl (closure_mono hV (frontier_subset_closure hx))
-  · refine disjoint_left.2 fun x h1 h2 => ?_
-    have := h1.2
-    rw [hD.frontier_eq] at this
-    exact this.2 h2.2
-
 namespace Table
 
 variable {T : Table} {P : Params} {ℓ₀ ℓ : StdPair} {s t : ℝ} {i : Fin T.k} {z : Fin 3 → ℤ} {Ds : Set E2}
   {ξ₀ : E2} {R : E3 ≃ₗᵢ[ℝ] E3} {𝒟 : T.CutData P} {𝒮 : Set (Set E2)}
-
-/-- A bound for `‖DF t̂‖ / |det DF|` on `D_*` passes to `S`. -/
-lemma ChartExt.norm_ratio_le {F : E2 → E2} (hF : T.ChartExt P ℓ t i z Ds ξ₀ R F)
-    (h : T.StarStep P ℓ t i z Ds) {u : E2} {g : ℝ} {x : E2} (hx : x ∈ T.starCl ℓ.toStdGraph t i z Ds)
-    (hle : ∀ y ∈ Ds, ‖fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) y u‖ /
-      |(fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) y).det| ≤ g) :
-    ‖fderiv ℝ F x u‖ / |(fderiv ℝ F x).det| ≤ g := by
-  obtain ⟨q, hq⟩ : ∃ q, q = fderiv ℝ F x u := ⟨_, rfl⟩
-  obtain ⟨v, hv1, hv⟩ : ∃ v : E2, ‖v‖ ≤ 1 ∧ |⟪q, v⟫| = ‖q‖ := by
-    rcases eq_or_ne q 0 with h0 | h0
-    · exact ⟨0, by simp, by simp [h0]⟩
-    · have h1 := norm_ne_zero_iff.2 h0
-      refine ⟨‖q‖⁻¹ • q, by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ h1], ?_⟩
-      rw [real_inner_smul_right, real_inner_self_eq_norm_sq, pow_two, inv_mul_cancel_left₀ h1, abs_norm]
-  have := hF.ratio_le h (u := u) (v := v) hx (g := fun _ => g) continuousAt_const fun y hy =>
-    (div_le_div_of_nonneg_right ((abs_real_inner_le_norm _ _).trans
-      (mul_le_of_le_one_right (norm_nonneg _) hv1)) (abs_nonneg _)).trans (hle y hy)
-  rwa [← hq, hv, hq] at this
-
-/-- The chart of the child `U`, based at `ξ_U = Υ(ζ_U) ∈ D_*`, is a reference chart. -/
-lemma SideStep.child_ref (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮)
-    (U : components 𝒮) : T.Ups ℓ.toStdGraph t R ξ₀ Ds (ch.base U) ∈ Ds ∧
-    T.RefStep P ℓ t i z Ds (T.Ups ℓ.toStdGraph t R ξ₀ Ds (ch.base U)) (ch.rot U) := by
-  have k := (h.child_dom U rfl).2.1 (mem_image_of_mem _ (ch.base_mem U))
-  exact ⟨k, h.ref.st, h.ref.small, h.ref.st.subset k, ch.rot_eq U⟩
-
-/-- The weight of the child `U` in `W(Φ_t ℓ)`: the pair `ℓ_U` can be replaced by a standard pair `ℓ'`, whose
-boundary functionals are computed on `∂V`, `V = Υ(U)`, in the chart of the child. -/
-lemma SideStep.child_data (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮)
-    (w : WParams) (U : components 𝒮) {V : Set E2} (hV : V = T.Ups ℓ.toStdGraph t R ξ₀ Ds '' U)
-    {F : E2 → E2} (hF : T.ChartExt P ℓ t i z Ds
-      (T.Ups ℓ.toStdGraph t R ξ₀ Ds (ch.base U)) (ch.rot U) F) :
-    ∃ ℓ', P.IsGenStdPair ℓ' ∧
-      w.pairW ((sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).pair U) = w.pairW ℓ' ∧
-      ENNReal.ofReal ((sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).p U) *
-          ENNReal.ofReal ℓ'.bdry =
-        ∫⁻ x in frontier V, ENNReal.ofReal (ℓ.ρbar x) *
-          cwt F (Billiard3D.unitNormal (frontier V)) x ∂μH[1] ∧
-      ∀ u : E2, ENNReal.ofReal ((sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).p U) *
-          ENNReal.ofReal (ℓ'.dirBdry u) =
-        ∫⁻ x in frontier V, ENNReal.ofReal (ℓ.ρbar x) *
-          cwtDir F (Billiard3D.unitNormal (frontier V)) u x ∂μH[1] := by
-  obtain ⟨-, ℓ', hs, hg⟩ := children_densities h.hZ h.hc h.hδ h.h₀ h.hr₀ h.hd h.hℓ h.ref h.hS ch U
-  obtain ⟨-, v2, -, v4, v5⟩ := h.child_dom U hV
-  subst hV
-  have hg' := hg.isGen.toIsGenStdPair
-  obtain ⟨k1, k2⟩ := h.ref.st.child_weight v4 v2 v5 (mem_image_of_mem _ (ch.base_mem U))
-    (ch.rot_eq U) hF hs hg'
-  exact ⟨ℓ', hg', (hs.pairW_eq w).symm, k1, k2⟩
 
 /-! ## The pointwise bounds on the boundary of the colliding side -/
 
@@ -169,19 +98,20 @@ def errC (T : Table) (P : Params) (K θ : ℝ) : ℝ :=
   θ + T.Ccr P.toTableConst P.a P.b * (T.Ccos P.toTableConst P.b * √P.δ) +
     K * (T.Cal P.toTableConst P.b (T.Cref P.toTableConst P.b) * (T.Ccos P.toTableConst P.b * √P.δ + P.δ))
 
-/-- The children that come from `D_c`, with explicit errors: Paper `lem:child-weight` (`eq:child-weight`) with `u = v_U`, the
-stretched direction in the chart of the child, then Paper `lem:old-boundary` (first bound) for the old boundary and Paper
-`lem:child-weight` (`eq:new-weight`) for the new one. -/
-theorem SideStep.colliding_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮)
+/-- The first bound of Paper `lem:old-boundary`, with explicit errors; `v_U` is the stretched direction in the chart
+of the child. -/
+theorem SideStep.old_colliding_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮)
     (w : WParams) (hN : T.TypeN ℓ.toStdGraph P.δ t i z) (hDs : Ds = T.Dc ℓ.toStdGraph i z)
-    (hδ : P.δ ≤ T.δcr P.toTableConst P.a P.b) (hδ' : P.δ ≤ T.δtg P.toTableConst P.b)
-    (hδ'' : T.Cp P.toTableConst P.b ^ 2 * P.δ ≤ 1 / 12) {u' : E2} (hu' : ‖u'‖ = 1)
+    (hδ : P.δ ≤ T.δcr P.toTableConst P.a P.b) (hδ' : P.δ ≤ T.δtg P.toTableConst P.b) {u' : E2} (hu' : ‖u'‖ = 1)
     (hu'n : ⟪T.normal₀ ℓ.toStdGraph i z, u'⟫ = 0) {e : ℝ}
-    (he : T.errC P w.Λ (T.thetaD ℓ.toStdGraph i z) ≤ e) :
-    (sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).W w ≤
-      ENNReal.ofReal (P.νe P.a * ℓ.dirBdryOn u' (T.Ac ℓ.toStdGraph i z) +
-        e * ℓ.bdryOn (T.Ac ℓ.toStdGraph i z)) +
-      ENNReal.ofReal ((1 + w.Λ) * (21 / 10)) * T.cutW ℓ t Ds ξ₀ R 𝒮 := by
+    (he : T.errC P w.Λ (T.thetaD ℓ.toStdGraph i z) ≤ e)
+    {V : components 𝒮 → Set E2} (hV : ∀ U, V U = T.Ups ℓ.toStdGraph t R ξ₀ Ds '' U)
+    {F : components 𝒮 → E2 → E2} (hF : ∀ U, T.ChartExt P ℓ t i z Ds
+      (T.Ups ℓ.toStdGraph t R ξ₀ Ds (ch.base U)) (ch.rot U) (F U)) :
+    ∃ v : components 𝒮 → E2, (∀ U, ‖v U‖ = 1) ∧
+      ∑' U, (pOld ℓ Ds (V U) (F U) + ENNReal.ofReal w.Λ * pOldDir ℓ Ds (V U) (F U) (v U)) ≤
+        ENNReal.ofReal (P.νe P.a * ℓ.dirBdryOn u' (T.Ac ℓ.toStdGraph i z) +
+          e * ℓ.bdryOn (T.Ac ℓ.toStdGraph i z)) := by
   classical
   have hg := h.hℓ.isGen
   obtain ⟨K, hK⟩ : ∃ K, K = w.Λ := ⟨_, rfl⟩
@@ -215,31 +145,25 @@ theorem SideStep.colliding_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R �
     exact ⟨hx'.1, fun hD => hx.2 (hDs ▸ ⟨hD, hx'.2⟩)⟩
   obtain ⟨nA, hnA⟩ : ∃ nA, nA = Billiard3D.unitNormal (T.Ac ℓ.toStdGraph i z) := ⟨_, rfl⟩
   have hnA' : IsUnitNormal (T.Ac ℓ.toStdGraph i z) nA := hnA ▸ hA.isUnitNormal
-  obtain ⟨V, hV⟩ : ∃ V : components 𝒮 → Set E2, ∀ U, V U = T.Ups ℓ.toStdGraph t R ξ₀ Ds '' U :=
-    ⟨_, fun _ => rfl⟩
-  choose F hF using fun U => (h.child_ref ch U).2.chartStep.exists_ext
   obtain ⟨f, hf⟩ : ∃ f : E2 → ℝ≥0∞, f = fun x => ENNReal.ofReal (ℓ.ρbar x) *
     ENNReal.ofReal (P.νe P.a * |⟪nA x, u'⟫| + e) := ⟨_, rfl⟩
-  obtain ⟨N, hNd⟩ : ∃ N : components 𝒮 → ℝ≥0∞, N = fun U => ∫⁻ x in frontier (V U) ∩ Ds,
-    ENNReal.ofReal (ℓ.ρbar x) * cwt (F U) (Billiard3D.unitNormal (frontier (V U))) x ∂μH[1] := ⟨_, rfl⟩
   -- one child
-  have key : ∀ U : components 𝒮,
-      ENNReal.ofReal ((sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).p U) *
-        ENNReal.ofReal (w.pairW ((sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).pair U)) ≤
-      ∫⁻ x in frontier (V U) ∩ frontier Ds, f x ∂μH[1] + ENNReal.ofReal (1 + K) * N U := by
+  have key : ∀ U : components 𝒮, ‖T.uStr ℓ.toStdGraph i z (ch.rot U)
+        (T.Ups ℓ.toStdGraph t R ξ₀ Ds (ch.base U))‖ = 1 ∧
+      pOld ℓ Ds (V U) (F U) + ENNReal.ofReal K * pOldDir ℓ Ds (V U) (F U)
+        (T.uStr ℓ.toStdGraph i z (ch.rot U) (T.Ups ℓ.toStdGraph t R ξ₀ Ds (ch.base U))) ≤
+      ∫⁻ x in frontier (V U) ∩ frontier Ds, f x ∂μH[1] := by
     intro U
     obtain ⟨hξU, hU⟩ := h.child_ref ch U
-    obtain ⟨ℓ', g1, g2, g3, g4⟩ := h.child_data ch w U (hV U) (hF U)
     obtain ⟨-, v2, -, v4, v5⟩ := h.child_dom U (hV U)
     obtain ⟨u, hu⟩ : ∃ u, u = T.uStr ℓ.toStdGraph i z (ch.rot U)
       (T.Ups ℓ.toStdGraph t R ξ₀ Ds (ch.base U)) := ⟨_, rfl⟩
     have hu1 : ‖u‖ = 1 := hu ▸ (hU.u_const hδ' hN hDs hξU hξU).1
-    rw [g2]
-    generalize ((sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).p U) = p at g3 g4 ⊢
+    rw [← hu]
+    refine ⟨hu1, ?_⟩
     obtain ⟨nU, hnU⟩ : ∃ nU, nU = Billiard3D.unitNormal (frontier (V U)) := ⟨_, rfl⟩
     have hnU' : IsUnitNormal (frontier (V U)) nU :=
       hnU ▸ isUnitNormal_unitNormal isClosed_frontier.measurableSet v4.curveCovered
-    rw [← hnU] at g3 g4
     have hσS : frontier (V U) ∩ frontier Ds ⊆ T.starCl ℓ.toStdGraph t i z Ds := fun x hx =>
       v5 (frontier_subset_closure hx.1)
     have hσA : frontier (V U) ∩ frontier Ds ⊆ T.Ac ℓ.toStdGraph i z := fun x hx => hbd ⟨hx.2, hσS hx⟩
@@ -248,8 +172,6 @@ theorem SideStep.colliding_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R �
     -- the normals of `∂V` and of `A^c`
     have hae := (hnA'.mono hσA).ae_abs_inner_eq hσm (hA.covered.mono hσA)
       (hnU'.mono inter_subset_left)
-    have hNe : N U = ∫⁻ x in frontier (V U) ∩ Ds,
-        ENNReal.ofReal (ℓ.ρbar x) * cwt (F U) nU x ∂μH[1] := by rw [hNd, hnU]
     have hθ := T.thetaD_nonneg (i := i) (z := z) ℓ.toStdGraph
     have hCal := hU.Cal_nonneg hδ' hN hDs hξU
     have hCc := T.Ccos_nonneg (c := P.toTableConst) (b := P.b)
@@ -275,31 +197,8 @@ theorem SideStep.colliding_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R �
       refine ENNReal.ofReal_le_ofReal ?_
       rw [errC] at he
       linarith
-    have hO : ∫⁻ x in frontier (V U) ∩ frontier Ds, ENNReal.ofReal (ℓ.ρbar x) * cwt (F U) nU x ∂μH[1] +
-        ENNReal.ofReal K * ∫⁻ x in frontier (V U) ∩ frontier Ds,
-          ENNReal.ofReal (ℓ.ρbar x) * cwtDir (F U) nU u x ∂μH[1] ≤
-        ∫⁻ x in frontier (V U) ∩ frontier Ds, f x ∂μH[1] := by
-      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-      exact (le_lintegral_add _ _).trans (lintegral_mono_ae hcw)
-    have hN2 : ∫⁻ x in frontier (V U) ∩ Ds, ENNReal.ofReal (ℓ.ρbar x) * cwtDir (F U) nU u x ∂μH[1] ≤ N U := by
-      rw [hNe]
-      exact lintegral_mono fun x => mul_le_mul_right (cwtDir_le_cwt hu1 x) _
-    have hK0 : 0 ≤ K := by linarith
-    calc ENNReal.ofReal p * ENNReal.ofReal (w.pairW ℓ')
-        ≤ ENNReal.ofReal p * ENNReal.ofReal ℓ'.bdry +
-            ENNReal.ofReal K * (ENNReal.ofReal p * ENNReal.ofReal (ℓ'.dirBdry u)) := by
-          rw [mul_left_comm, ← ENNReal.ofReal_mul hK0, ← mul_add, ← ENNReal.ofReal_add g1.bdry_nonneg
-            (mul_nonneg hK0 (g1.dirBdry_nonneg u)), hK]
-          exact mul_le_mul_right (ENNReal.ofReal_le_ofReal (w.pairW_le_add g1 hu1)) _
-      _ = (∫⁻ x in frontier (V U) ∩ frontier Ds, ENNReal.ofReal (ℓ.ρbar x) * cwt (F U) nU x ∂μH[1] +
-            ENNReal.ofReal K * ∫⁻ x in frontier (V U) ∩ frontier Ds,
-              ENNReal.ofReal (ℓ.ρbar x) * cwtDir (F U) nU u x ∂μH[1]) +
-          (N U + ENNReal.ofReal K * ∫⁻ x in frontier (V U) ∩ Ds,
-              ENNReal.ofReal (ℓ.ρbar x) * cwtDir (F U) nU u x ∂μH[1]) := by
-          rw [g3, g4, lintegral_frontier_split v2 hDo, lintegral_frontier_split v2 hDo, ← hNe]
-          ring
-      _ ≤ ∫⁻ x in frontier (V U) ∩ frontier Ds, f x ∂μH[1] + (N U + ENNReal.ofReal K * N U) := by gcongr
-      _ = _ := by rw [ENNReal.ofReal_add zero_le_one hK0, ENNReal.ofReal_one]; ring
+    rw [pOld, pOldDir, ← hnU, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    exact (le_lintegral_add _ _).trans (lintegral_mono_ae hcw)
   -- the sum
   have hfA : ∫⁻ x in T.Ac ℓ.toStdGraph i z, f x ∂μH[1] =
       ENNReal.ofReal (P.νe P.a * ℓ.dirBdryOn u' (T.Ac ℓ.toStdGraph i z) +
@@ -319,43 +218,16 @@ theorem SideStep.colliding_sum (h : T.SideStep P ℓ₀ s ℓ t i z Ds ξ₀ R �
       have := (hg.ρbar_pos (hA.subset hx)).le
       show 0 ≤ P.νe P.a * (ℓ.ρbar x * |⟪nA x, u'⟫|) + e * ℓ.ρbar x
       positivity
-  have hsum : ∑' U, N U ≤ _ := hNd ▸ h.sum_new ch hV hF
-  have hq : (1 + K) * (2 * (1 - T.Cp P.toTableConst P.b ^ 2 * P.δ) ^ (-(1 / 2) : ℝ)) ≤
-      (1 + K) * (21 / 10) := by
-    obtain ⟨y, hy⟩ : ∃ y, y = 1 - T.Cp P.toTableConst P.b ^ 2 * P.δ := ⟨_, rfl⟩
-    rw [← hy, Real.rpow_neg (by linarith), ← Real.sqrt_eq_rpow]
-    have h1 : 20 / 21 ≤ √y := Real.le_sqrt_of_sq_le (by norm_num; linarith)
-    have h2 : (√y)⁻¹ ≤ 21 / 20 := by
-      rw [inv_le_comm₀ (by linarith) (by norm_num)]; norm_num; linarith
-    exact mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-  calc (sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).W w
-      ≤ ∑' U : components 𝒮, (∫⁻ x in frontier (V U) ∩ frontier Ds, f x ∂μH[1] +
-          ENNReal.ofReal (1 + K) * N U) := tsum_le_tsum key
-    _ = ∑' U : components 𝒮, ∫⁻ x in frontier (V U) ∩ frontier Ds, f x ∂μH[1] +
-          ENNReal.ofReal (1 + K) * ∑' U, N U := by rw [tsum_add, ENNReal.tsum_mul_left]
-    _ ≤ _ := by
-        refine add_le_add (((h.sum_frontier hV f).1.trans (lintegral_mono_set hbd)).trans_eq hfA) ?_
-        refine (mul_le_mul_right hsum _).trans ?_
-        rw [← mul_assoc, ← ENNReal.ofReal_mul (by linarith)]
-        exact mul_le_mul_left (ENNReal.ofReal_le_ofReal hq) _
+  refine ⟨_, fun U => (key U).1, (tsum_le_tsum fun U => (key U).2).trans ?_⟩
+  exact ((h.sum_frontier hV f).1.trans (lintegral_mono_set hbd)).trans_eq hfA
 
-/-- **Paper `lem:old-boundary`** (first bound), together with Paper `lem:child-weight` (`eq:child-weight` and `eq:new-weight`). Let the step be of type
-N, `ν = P.νe P.a` and let `u'` be a unit vector orthogonal to `ς̂_G(0)`. For each `ε > 0` there is `δ₀ > 0`,
-which depends only on the table, on the parameters other than `δ`, on `Λ` and on `ε`, such that, if `δ ≤ δ₀`,
-the sum over the children `U` that come from `D_c` satisfies
-
-`∑_U p_U W(ℓ_U) ≤ ν 𝔓_{u'}(A^c) + ε 𝔓(A^c) + (1 + Λ) (21/10) 𝔓(𝒯)`. -/
-theorem colliding_side (T : Table) (P₀ : Params) (w : WParams) {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ₀ > 0, ∀ P : Params, P.SameBut P₀ → P.δ ≤ δ₀ → ∀ (ℓ₀ ℓ : StdPair) (s t : ℝ) (i : Fin T.k)
-      (z : Fin 3 → ℤ) (ξ₀ : E2) (R : E3 ≃ₗᵢ[ℝ] E3) (𝒟 : T.CutData P) (𝒮 : Set (Set E2))
-      (h : T.SideStep P ℓ₀ s ℓ t i z (T.Dc ℓ.toStdGraph i z) ξ₀ R 𝒟 𝒮)
-      (ch : T.Charts ℓ t (T.Dc ℓ.toStdGraph i z) ξ₀ R 𝒮), T.TypeN ℓ.toStdGraph P.δ t i z →
-      ∀ u' : E2, ‖u'‖ = 1 → ⟪T.normal₀ ℓ.toStdGraph i z, u'⟫ = 0 →
-      (sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).W w ≤
-        ENNReal.ofReal (P.νe P.a * ℓ.dirBdryOn u' (T.Ac ℓ.toStdGraph i z) +
-          ε * ℓ.bdryOn (T.Ac ℓ.toStdGraph i z)) +
-        ENNReal.ofReal ((1 + w.Λ) * (21 / 10)) * T.cutW ℓ t (T.Dc ℓ.toStdGraph i z) ξ₀ R 𝒮 := by
-  obtain ⟨K, hK⟩ : ∃ K, K = w.Λ := ⟨_, rfl⟩
+/-- The conditions on `δ` for the first bound of Paper `lem:old-boundary`: they hold for `δ ≤ δ₀`, and `δ₀` depends
+only on the table, on the parameters other than `δ`, on `K = Λ` and on `ε`. -/
+lemma exists_collSmall (T : Table) (P₀ : Params) (K : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ₀ > 0, ∀ P : Params, P.SameBut P₀ → P.δ ≤ δ₀ →
+      P.δ ≤ T.δcr P.toTableConst P.a P.b ∧ P.δ ≤ T.δtg P.toTableConst P.b ∧
+      (1 - T.Cp P.toTableConst P.b ^ 2 * P.δ) ^ (-(1 / 2) : ℝ) ≤ 21 / 20 ∧
+      ∀ θ ≤ 2 * T.Cn P.toTableConst P.b * (1 + P.Z) * P.δ ^ P.γ, T.errC P K θ ≤ ε := by
   -- the error tends to zero with `δ`
   let g : ℝ → ℝ := fun d => 2 * T.Cn P₀.toTableConst P₀.b * (1 + P₀.Z) * d ^ P₀.γ +
     T.Ccr P₀.toTableConst P₀.a P₀.b * (T.Ccos P₀.toTableConst P₀.b * √d) +
@@ -371,18 +243,73 @@ theorem colliding_side (T : Table) (P₀ : Params) (w : WParams) {ε : ℝ} (hε
   obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.1 (e1.and e2)
   refine ⟨min (r / 2) (min (T.δcr P₀.toTableConst P₀.a P₀.b) (T.δtg P₀.toTableConst P₀.b)),
     lt_min (by linarith) (lt_min (T.δcr_pos P₀.a_pos P₀.b_pos) (T.δtg_pos P₀.b_pos)), ?_⟩
-  rintro P ⟨q1, q2, q3, q4, q5, -⟩ hδ ℓ₀ ℓ s t i z ξ₀ R 𝒟 𝒮 h ch hN u' hu' hu'n
+  rintro P ⟨q1, q2, q3, q4, q5, -⟩ hδ
   have hδ0 := P.δ_pos
   obtain ⟨b1, b2⟩ := hball (y := P.δ) (by
     rw [Real.dist_eq, sub_zero, abs_of_pos hδ0]; linarith [hδ.trans (min_le_left _ _)])
   have d1 := hδ.trans ((min_le_right _ _).trans (min_le_left _ _))
   have d2 := hδ.trans ((min_le_right _ _).trans (min_le_right _ _))
   simp only [g, ← q1, ← q2, ← q3, ← q4, ← q5] at b1 b2 d1 d2
+  refine ⟨d1, d2, ?_, fun θ hθ => ?_⟩
+  · obtain ⟨y, hy⟩ : ∃ y, y = 1 - T.Cp P.toTableConst P.b ^ 2 * P.δ := ⟨_, rfl⟩
+    rw [← hy, Real.rpow_neg (by linarith), ← Real.sqrt_eq_rpow]
+    have h1 : 20 / 21 ≤ √y := Real.le_sqrt_of_sq_le (by norm_num; linarith)
+    rw [inv_le_comm₀ (by linarith) (by norm_num)]; norm_num; linarith
+  · rw [errC]
+    linarith
+
+/-- **Paper `lem:old-boundary`** (part 1 of 2: first bound) Let the step be of type N, `ν = P.νe P.a` and let `u'` be
+a unit vector orthogonal to `ς̂_G(0)`. For each `ε > 0` there is `δ₀ > 0`, which depends only on the table, on the
+parameters other than `δ`, on `Λ` and on `ε`, such that, if `δ ≤ δ₀`, there is a unit vector `v_U` for each child
+`U` that comes from `D_c`, with
+
+`∑_U (P_U^{old} + Λ P_{U,v_U}^{old}) ≤ ν 𝔓_{u'}(A^c) + ε 𝔓(A^c)`. -/
+theorem old_boundary_colliding (T : Table) (P₀ : Params) (w : WParams) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ₀ > 0, ∀ P : Params, P.SameBut P₀ → P.δ ≤ δ₀ → ∀ (ℓ₀ ℓ : StdPair) (s t : ℝ) (i : Fin T.k)
+      (z : Fin 3 → ℤ) (ξ₀ : E2) (R : E3 ≃ₗᵢ[ℝ] E3) (𝒟 : T.CutData P) (𝒮 : Set (Set E2)),
+      T.SideStep P ℓ₀ s ℓ t i z (T.Dc ℓ.toStdGraph i z) ξ₀ R 𝒟 𝒮 →
+      ∀ ch : T.Charts ℓ t (T.Dc ℓ.toStdGraph i z) ξ₀ R 𝒮, T.TypeN ℓ.toStdGraph P.δ t i z →
+      ∀ u' : E2, ‖u'‖ = 1 → ⟪T.normal₀ ℓ.toStdGraph i z, u'⟫ = 0 →
+      ∀ V : components 𝒮 → Set E2,
+      (∀ U, V U = T.Ups ℓ.toStdGraph t R ξ₀ (T.Dc ℓ.toStdGraph i z) '' U) →
+      ∀ F : components 𝒮 → E2 → E2, (∀ U, T.ChartExt P ℓ t i z (T.Dc ℓ.toStdGraph i z)
+        (T.Ups ℓ.toStdGraph t R ξ₀ (T.Dc ℓ.toStdGraph i z) (ch.base U)) (ch.rot U) (F U)) →
+      ∃ v : components 𝒮 → E2, (∀ U, ‖v U‖ = 1) ∧
+        ∑' U, (pOld ℓ (T.Dc ℓ.toStdGraph i z) (V U) (F U) +
+            ENNReal.ofReal w.Λ * pOldDir ℓ (T.Dc ℓ.toStdGraph i z) (V U) (F U) (v U)) ≤
+          ENNReal.ofReal (P.νe P.a * ℓ.dirBdryOn u' (T.Ac ℓ.toStdGraph i z) +
+            ε * ℓ.bdryOn (T.Ac ℓ.toStdGraph i z)) := by
+  obtain ⟨δ₀, hδ₀, hall⟩ := T.exists_collSmall P₀ w.Λ hε
+  refine ⟨δ₀, hδ₀, fun P hP hδ ℓ₀ ℓ s t i z ξ₀ R 𝒟 𝒮 h ch hN u' hu' hu'n V hV F hF => ?_⟩
+  obtain ⟨d1, d2, -, d4⟩ := hall P hP hδ
   have hNT := ((types h.ref.st.const h.ref.st.gen h.ref.st.small₀ h.ref.st.step).2 hN).1
-  have hθ := (theta_delta h.ref.st.const h.ref.st.gen hNT d2).2.2
-  refine h.colliding_sum ch w hN rfl d1 d2 b2.le hu' hu'n ?_
-  rw [errC, ← hK]
-  linarith
+  exact h.old_colliding_sum ch w hN rfl d1 d2 hu' hu'n
+    (d4 _ (theta_delta h.ref.st.const h.ref.st.gen hNT d2).2.2) hV hF
+
+/-- The first bound of Paper `lem:old-boundary`, together with Paper `lem:child-weight`. Let the step be of type N, `ν = P.νe P.a` and let `u'` be a unit vector orthogonal to `ς̂_G(0)`. For each `ε > 0` there is `δ₀ > 0`,
+which depends only on the table, on the parameters other than `δ`, on `Λ` and on `ε`, such that, if `δ ≤ δ₀`,
+the sum over the children `U` that come from `D_c` satisfies
+
+`∑_U p_U W(ℓ_U) ≤ ν 𝔓_{u'}(A^c) + ε 𝔓(A^c) + (1 + Λ) (21/10) 𝔓(𝒯)`. -/
+theorem colliding_side (T : Table) (P₀ : Params) (w : WParams) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ₀ > 0, ∀ P : Params, P.SameBut P₀ → P.δ ≤ δ₀ → ∀ (ℓ₀ ℓ : StdPair) (s t : ℝ) (i : Fin T.k)
+      (z : Fin 3 → ℤ) (ξ₀ : E2) (R : E3 ≃ₗᵢ[ℝ] E3) (𝒟 : T.CutData P) (𝒮 : Set (Set E2))
+      (h : T.SideStep P ℓ₀ s ℓ t i z (T.Dc ℓ.toStdGraph i z) ξ₀ R 𝒟 𝒮)
+      (ch : T.Charts ℓ t (T.Dc ℓ.toStdGraph i z) ξ₀ R 𝒮), T.TypeN ℓ.toStdGraph P.δ t i z →
+      ∀ u' : E2, ‖u'‖ = 1 → ⟪T.normal₀ ℓ.toStdGraph i z, u'⟫ = 0 →
+      (sideColl h.ref (h.hδ.trans (min_le_left _ _)) h.hS ch).W w ≤
+        ENNReal.ofReal (P.νe P.a * ℓ.dirBdryOn u' (T.Ac ℓ.toStdGraph i z) +
+          ε * ℓ.bdryOn (T.Ac ℓ.toStdGraph i z)) +
+        ENNReal.ofReal ((1 + w.Λ) * (21 / 10)) * T.cutW ℓ t (T.Dc ℓ.toStdGraph i z) ξ₀ R 𝒮 := by
+  obtain ⟨δ₁, hδ₁, hall⟩ := T.exists_collSmall P₀ w.Λ hε
+  obtain ⟨δ₂, hδ₂, hold⟩ := T.old_boundary_colliding P₀ w hε
+  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun P hP hδ ℓ₀ ℓ s t i z ξ₀ R 𝒟 𝒮 h ch hN u' hu' hu'n => ?_⟩
+  obtain ⟨V, hV⟩ : ∃ V : components 𝒮 → Set E2, ∀ U, V U = T.Ups ℓ.toStdGraph t R ξ₀
+    (T.Dc ℓ.toStdGraph i z) '' U := ⟨_, fun _ => rfl⟩
+  choose F hF using fun U => (h.child_ref ch U).2.chartStep.exists_ext
+  obtain ⟨v, hv, hle⟩ := hold P hP (hδ.trans (min_le_right _ _)) ℓ₀ ℓ s t i z ξ₀ R 𝒟 𝒮 h ch hN u' hu' hu'n
+    V hV F hF
+  exact (h.W_le ch w hV hF hv (hall P hP (hδ.trans (min_le_left _ _))).2.2.1).trans (add_le_add_left hle _)
 
 end Table
 

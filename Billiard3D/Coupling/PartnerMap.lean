@@ -137,7 +137,7 @@ theorem IsPair.backCone (hT : T.Adm P) (h : T.IsPair P ℓ) : T.BackCone ℓ := 
   refine absurd ?_ (free_ne_col hΩ hn hw (r := r) (by linarith [tau1_pos hcb.1]) r0)
   rw [← hx, ← hx', flow_of_colBy hcb hset, e]
 
-/-- On `Σ_♭` the front expands: `⟪q'-q, p'-p⟫ ≥ s_♭ ‖p'-p‖²` for any two points of `ℓ^♭`. -/
+/-- **Paper `eq:flat-cone`** On `Σ_♭` the front expands: `⟪q'-q, p'-p⟫ ≥ s_♭ ‖p'-p‖²` for any two points of `ℓ^♭`. -/
 theorem IsPair.flat_cone (hT : T.Adm P) (h : T.IsPair P ℓ) {ξ ζ : E2} (hξ : ξ ∈ ℓ.D)
     (hζ : ζ ∈ ℓ.D) : P.sf * ‖ℓ.vel ζ - ℓ.vel ξ‖ ^ 2 ≤
       ⟪(T.xf P.sf ℓ.toStdGraph ζ).1 - (T.xf P.sf ℓ.toStdGraph ξ).1, ℓ.vel ζ - ℓ.vel ξ⟫ := by
@@ -378,25 +378,63 @@ lemma le_withDensity_of_le {D A : Set E2} {ρ : E2 → ℝ} {m : ℝ} (hD : Meas
     _ = ∫⁻ _ in toMeasurable μ A ∩ D, ENNReal.ofReal m := (setLIntegral_const _ _).symm
     _ ≤ _ := setLIntegral_mono' (hA.inter hD) fun z hz => ENNReal.ofReal_le_ofReal (hm z hz.2)
 
-/-- **Paper `lem:partner-map`** Let `V` map the points of `S ⊂ D` to their partners in `ℓ'` (in the
-charts), with gaps of the momenta at most `η_v` and `S` of diameter at most `η_v` on `Σ_♭`; then
+/-- **Paper `lem:partner-map`** Two points of `ℓ^♭` with the same partner in `ℓ'^♭` and with gaps of the
+momenta at most `η_v` coincide, whatever their distance is. Moreover, let `V` map the points of
+`S ⊂ D` to their partners in `ℓ'` (in the charts), with gaps of the momenta at most `η_v` and `S` of
+diameter at most `η_v` on `Σ_♭`; then `V` is injective on `S` and
 `𝔳_*(μ^♭_ℓ|_S) ≤ C_v (sup ρ / inf ρ') μ^♭_ℓ'`. It is stated in the charts and for arbitrary sets
 `A`, so that no measurability of `V` is needed. -/
 theorem partner_map (T : Table) (c : TableConst) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ∃ ηv C, 0 < ηv ∧ 1 ≤ C ∧ ∀ (P : Params) (ℓ ℓ' : StdPair), P.toTableConst = c →
       P.a = a → P.b = b → T.Adm P → T.IsPair P ℓ → T.IsPair P ℓ' →
-      ∀ (S : Set E2) (V : E2 → E2) (u : E2 → ℝ) (M m : ℝ),
+      (∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, ∀ ξ' u v,
+        T.IsPartner P.sf ℓ'.toStdGraph (T.xf P.sf ℓ.toStdGraph ξ) ξ' u →
+        T.IsPartner P.sf ℓ'.toStdGraph (T.xf P.sf ℓ.toStdGraph ζ) ξ' v →
+        ‖ℓ.vel ξ - ℓ'.vel ξ'‖ ≤ ηv → ‖ℓ.vel ζ - ℓ'.vel ξ'‖ ≤ ηv → ξ = ζ) ∧
+      ∀ (S : Set E2) (V : E2 → E2) (u : E2 → ℝ),
       S ⊆ ℓ.D → (∀ ξ ∈ S, T.IsPartner P.sf ℓ'.toStdGraph (T.xf P.sf ℓ.toStdGraph ξ) (V ξ) (u ξ)) →
       (∀ ξ ∈ S, ‖ℓ.vel ξ - ℓ'.vel (V ξ)‖ ≤ ηv) →
       (∀ ξ ∈ S, ∀ ζ ∈ S, ‖T.xf P.sf ℓ.toStdGraph ξ - T.xf P.sf ℓ.toStdGraph ζ‖ ≤ ηv) →
+      InjOn V S ∧ ∀ M m : ℝ,
       (∀ ξ ∈ S, ℓ.ρ ξ ≤ M) → 0 < m → (∀ ξ ∈ ℓ'.D, m ≤ ℓ'.ρ ξ) → ∀ A : Set E2,
       ((volume.restrict ℓ.D).withDensity fun z => ENNReal.ofReal (ℓ.ρ z)) {ξ ∈ S | V ξ ∈ A} ≤
         ENNReal.ofReal (C * (M / m)) *
           ((volume.restrict ℓ'.D).withDensity fun z => ENNReal.ofReal (ℓ'.ρ z)) A := by
   obtain ⟨η, K, hη, hK, hlip⟩ := partner_lipschitz T c ha hb
   obtain ⟨C, hC, hvol⟩ := exists_volume_le_of_expanding K (by linarith)
-  refine ⟨η, C, hη, hC, ?_⟩
-  intro P ℓ ℓ' hc hPa hPb hT h h' S V u M m hS hV hgap hdiam hM hm hm' A
+  obtain ⟨Cf, hCf, hchart⟩ := T.flat_chart c ha hb
+  have hCab := StdGraph.two_le_Cab a b
+  obtain ⟨R, hR⟩ : ∃ R, R = Cf * (StdGraph.Cab a b * 2) := ⟨_, rfl⟩
+  have hR1 : 1 ≤ R := by rw [hR]; nlinarith
+  refine ⟨η / R, C, by positivity, hC, ?_⟩
+  have hηR : η / R ≤ η := div_le_self hη.le hR1
+  intro P ℓ ℓ' hc hPa hPb hT h h'
+  have huni : ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, ∀ ξ' u v,
+      T.IsPartner P.sf ℓ'.toStdGraph (T.xf P.sf ℓ.toStdGraph ξ) ξ' u →
+      T.IsPartner P.sf ℓ'.toStdGraph (T.xf P.sf ℓ.toStdGraph ζ) ξ' v →
+      ‖ℓ.vel ξ - ℓ'.vel ξ'‖ ≤ η / R → ‖ℓ.vel ζ - ℓ'.vel ξ'‖ ≤ η / R → ξ = ζ := by
+    intro ξ hξ ζ hζ ξ' u v hu hv gξ gζ
+    have k1 : ‖ℓ.vel ζ - ℓ.vel ξ‖ ≤ 2 * (η / R) := by
+      have := norm_sub_le_norm_sub_add_norm_sub (ℓ.vel ζ) (ℓ'.vel ξ') (ℓ.vel ξ)
+      rw [norm_sub_rev (ℓ'.vel ξ')] at this
+      linarith
+    have k2 := (h.std.isGen.graph.C2bound (hPa ▸ ha) hζ hξ).1.1
+    rw [hPa, hPb, inv_mul_le_iff₀ (by linarith), norm_sub_rev] at k2
+    have hd : ‖T.xf P.sf ℓ.toStdGraph ξ - T.xf P.sf ℓ.toStdGraph ζ‖ ≤ η := by
+      refine (hchart P ℓ hc hPa hPb hT h ξ hξ ζ hζ).2.2.trans ?_
+      calc Cf * ‖ξ - ζ‖ ≤ Cf * (StdGraph.Cab a b * (2 * (η / R))) := by
+            refine mul_le_mul_of_nonneg_left (k2.trans ?_) (by linarith)
+            exact mul_le_mul_of_nonneg_left k1 (by linarith)
+        _ = R * (η / R) := by rw [hR]; ring
+        _ = η := mul_div_cancel₀ _ (by linarith)
+    have k := hlip P ℓ ℓ' hc hPa hPb hT h h' ξ hξ ζ hζ _ _ _ _ hu hv (gξ.trans hηR)
+      (gζ.trans hηR) hd
+    rw [sub_self, norm_zero, mul_zero] at k
+    exact sub_eq_zero.1 (norm_le_zero_iff.1 k)
+  refine ⟨huni, fun S V u hS hV hgap hdiam => ⟨fun ξ hξ ζ hζ e => ?_, fun M m hM hm hm' A => ?_⟩⟩
+  · exact huni ξ (hS hξ) ζ (hS hζ) (V ξ) _ _ (hV ξ hξ) (e ▸ hV ζ hζ) (hgap ξ hξ) (e ▸ hgap ζ hζ)
+  replace hgap := fun ξ hξ => (hgap ξ hξ).trans hηR
+  replace hdiam := fun ξ hξ ζ hζ => (hdiam ξ hξ ζ hζ).trans hηR
   obtain ⟨B, hB⟩ : ∃ B, B = {ξ ∈ S | V ξ ∈ A} := ⟨_, rfl⟩
   have hBS : B ⊆ S := hB ▸ fun _ hξ => hξ.1
   have hg := h.std.isGen.toIsGenStdPair

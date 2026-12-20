@@ -167,7 +167,7 @@ theorem partner_jac_holder_aux (T : Table) (c : TableConst) {a b Z γ : ℝ} (ha
     0 < r → r ≤ r₀ → ∀ ξ ∈ ℓ.D, ∀ ζ ∈ ℓ.D, |u ξ| ≤ P.sf / 4 → |u ζ| ≤ P.sf / 4 →
     (∀ᶠ x in 𝓝 ξ, T.IsPartner P.sf ℓ'.toStdGraph (T.xf P.sf ℓ.toStdGraph x) (V x) (u x)) →
     (∀ᶠ x in 𝓝 ζ, T.IsPartner P.sf ℓ'.toStdGraph (T.xf P.sf ℓ.toStdGraph x) (V x) (u x)) →
-    ‖ℓ.vel ξ - ℓ'.vel (V ξ)‖ ≤ e → ‖ℓ.vel ζ - ℓ'.vel (V ζ)‖ ≤ e → T.LastCos e ℓ ξ →
+    ‖ℓ.vel ξ - ℓ'.vel (V ξ)‖ ≤ e → ‖ℓ.vel ζ - ℓ'.vel (V ζ)‖ ≤ e →
     ‖ξ - ζ‖ ≤ r → ‖V ξ - V ζ‖ ≤ r → ∃ L L' : E2 →L[ℝ] E2, HasFDerivAt V L ξ ∧ L.det ≠ 0 ∧
       HasFDerivAt V L' ζ ∧ L'.det ≠ 0 ∧ |Real.log (|L.det|) - Real.log (|L'.det|)| ≤ C * r ^ γ := by
   have hs := c.sf_pos
@@ -205,7 +205,7 @@ theorem partner_jac_holder_aux (T : Table) (c : TableConst) {a b Z γ : ℝ} (ha
   · have : 0 ≤ 2 * (K * C₄ ^ γ) + 2 * Cz := by positivity
     linarith
   rintro P ℓ ℓ' rfl rfl rfl rfl rfl hT h h' hun V u e r he hee hr hrr ξ hξ ζ hζ hu hu₂ hV hV₂ hg hg₂
-    hcos hd hd'
+    hd hd'
   have hr1 := hrr.trans r3
   have hrC : C₄ * r ≤ min r₁ r₂ := (mul_le_mul_of_nonneg_left hrr hC₄0.le).trans (by linarith)
   have hrC1 := hrC.trans (min_le_left _ _)
@@ -346,13 +346,13 @@ theorem partner_jac_holder_aux (T : Table) (c : TableConst) {a b Z γ : ℝ} (ha
     refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
     have k1 : |(x - x₂).2| ≤ ‖x - x₂‖ := norm_snd_le (x - x₂)
     have k2 := (hmb (x - x₂).1).trans (mul_le_mul_of_nonneg_left (norm_fst_le _) (by linarith))
-    have k3 := hgrad P ℓ rfl rfl rfl rfl rfl hT h ξ hξ ζ hζ m m₂ e r hm hm₂ hcos hr
+    have k3 := hgrad P ℓ rfl rfl rfl rfl rfl hT h ξ hξ ζ hζ m m₂ r hm hm₂ hr
       (hrC4.trans hrC2) hd x₂.1
     have k4 : |m x₂.1 - m₂ x₂.1| ≤ C₂ * K * r ^ P.γ := by
-      refine le_of_mul_le_mul_left (k3.trans ?_) he
-      calc _ ≤ C₂ * r ^ P.γ * (K * e) := by
+      refine k3.trans ?_
+      calc _ ≤ C₂ * r ^ P.γ * (K * 1) := by
             gcongr
-            exact (norm_fst_le x₂).trans x2
+            exact ((norm_fst_le x₂).trans x2).trans (by gcongr)
         _ = _ := by ring
     have k5 := mul_le_mul_of_nonneg_left hxx (by linarith : 0 ≤ 1 + C₁)
     rw [hCz]

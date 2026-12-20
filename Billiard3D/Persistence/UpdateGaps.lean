@@ -100,7 +100,7 @@ end Table
 
 /-- **Paper `lem:update`** Let `q` be a fraction on `ℓ^♭` as in `def:update`, with gaps at most `e`,
 `h`. Every point `𝓕_♭x` with `q₁(𝓕_♭x) > 0` has a partner in `𝓕_♭(ℓ'^♭)`, with the gaps of
-`lem:one-collision` (`c = e^β`), and `(𝔳₁)_*(q₁ (𝓕_♭)_*μ^♭_ℓ) ≤ (𝓕_♭)_* 𝔳_*(q μ^♭_ℓ)`. The inequality
+`lem:one-collision` (`c = e^β`), the partner map `𝔳₁` is injective on these points, and `(𝔳₁)_*(q₁ (𝓕_♭)_*μ^♭_ℓ) ≤ (𝓕_♭)_* 𝔳_*(q μ^♭_ℓ)`. The inequality
 is written in the chart of `ℓ'`, before the collision: `V₁` is a partner map after the collision,
 read in `ℓ'`. -/
 theorem update_coupling (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ C₀, ∃ δ₀ > 0, ∀ P : Params,
@@ -113,11 +113,11 @@ theorem update_coupling (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ 
       ∀ (V₁ : E2 → E2) (u₁ : E2 → ℝ), (∀ ξ ∈ ℓ.D, 0 < T.update P C e h H ℓ ℓ' q V u ξ →
         T.IsPartner₁ P.sf ℓ'.toStdGraph (T.Fb P.sf (T.xf P.sf ℓ.toStdGraph ξ)) (V₁ ξ) (u₁ ξ) ∧
           |u₁ ξ| ≤ C * e ^ (1 - P.bet)) →
-      ∀ A : Set E2, MeasurableSet A →
+      InjOn V₁ {ξ ∈ ℓ.D | 0 < T.update P C e h H ℓ ℓ' q V u ξ} ∧ ∀ A : Set E2, MeasurableSet A →
         ∫⁻ ξ in {ξ ∈ ℓ.D | V₁ ξ ∈ A},
             ENNReal.ofReal (T.update P C e h H ℓ ℓ' q V u ξ) ∂ℓ.chartMeas ≤
           ∫⁻ ξ in {ξ ∈ ℓ.D | V ξ ∈ A}, ENNReal.ofReal (q ξ) ∂ℓ.chartMeas := by
-  obtain ⟨C₁, hC₁, h1⟩ := update_le T P₀
+  obtain ⟨C₁, hC₁, h1⟩ := update_hat T P₀
   obtain ⟨K, hK, h2⟩ :=
     T.exists_gapsAfter P₀.toTableConst P₀.a_pos P₀.b_pos P₀.Z_pos P₀.γ_pos
   obtain ⟨C₂, h2⟩ := eventually_atTop.1 h2
@@ -125,7 +125,10 @@ theorem update_coupling (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ 
   have hKC : K ≤ max C₁ (max K C₂) := (le_max_left _ _).trans (le_max_right _ _)
   obtain ⟨δ₀, hδ₀, h1⟩ := h1 C ((le_max_left _ _).trans hC)
   refine ⟨δ₀, hδ₀, fun P hP hδ hT ℓ ℓ' hℓ hℓ' q V u e h H he he1 hCe hp => ⟨fun ξ hξ h0 => ?_,
-    (h1 P hP hδ hT ℓ ℓ' hℓ hℓ' q V u e h H he he1 hCe hp).2⟩⟩
+    fun V₁ u₁ hV₁ => ?_⟩⟩
+  swap
+  · have k := (h1 P hP hδ hT ℓ ℓ' hℓ hℓ' q V u e h H he he1 hCe hp).2 V₁ u₁ hV₁
+    exact ⟨k.2.2.1, k.2.2.2.2⟩
   obtain ⟨b0, b1, b2, -⟩ := update_powers P he he1
   have hC0 : 0 ≤ C := (zero_le_one.trans (hK.trans hKC)).trans hC
   obtain ⟨c1, c2, c3, c4, c5, -⟩ := hP

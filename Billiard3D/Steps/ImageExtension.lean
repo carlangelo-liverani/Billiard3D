@@ -232,21 +232,47 @@ lemma exists_im_ext {K : Set E2} (hKs : K ⊆ closure Ds) (hK : T.NegOn ℓ.toSt
     · exact (flow_eq_flow0 fun hc => hcb ⟨ξ, hξ, hc⟩).symm
     · filter_upwards [(hG x hx).eventually (by simp)] with ξ h1 using inner_free h1 t
 
-variable {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (hξ₀ : ξ₀ ∈ Ds) (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀)
-include hξ₀ hR
+/-- A subset of `D_*` has compact closure, contained in `closure D_*`. -/
+lemma isCompact_closure {V : Set E2} (hV : V ⊆ Ds) : IsCompact (closure V) :=
+  (h.gen.graph.admissible.isBounded.subset (hV.trans h.subset)).isCompact_closure
+
+/-- `h < 0` on `closure V` if `cos φ` is bounded away from zero on `V ⊂ D_*`. -/
+lemma negOn_closure {V : Set E2} (hV : V ⊆ Ds)
+    (hc : (∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) → ∃ c > 0, ∀ ξ ∈ V, c ≤ T.cosAt ℓ.toStdGraph i z ξ) :
+    T.NegOn ℓ.toStdGraph t i z Ds (closure V) := by
+  intro hcb x hx
+  obtain ⟨c, hc0, hc⟩ := hc hcb
+  have hr := T.radius_pos i
+  have hne : NeBot (𝓝[V] x) := mem_closure_iff_nhdsWithin_neBot.1 hx
+  have hG := h.gen.graph.contDiff x (closure_mono (hV.trans h.subset) hx)
+  have h1 : Continuous (tanH (T.ctr i z) (T.radius i)) := by unfold tanH tanPerp tanS; fun_prop
+  have hH : ContinuousAt (T.hAt ℓ.toStdGraph i z) x :=
+    h1.continuousAt.comp (StdGraph.contDiffAt_phase hG).continuousAt
+  have h2 : T.hAt ℓ.toStdGraph i z x ≤ -(T.radius i * c) ^ 2 := by
+    refine le_of_tendsto (x := 𝓝[V] x) (hH.tendsto.mono_left nhdsWithin_le_nhds) ?_
+    filter_upwards [self_mem_nhdsWithin] with y hy
+    have h3 := hc y hy
+    rw [cosAt, tanCos, le_inv_mul_iff₀ hr] at h3
+    have h4 := Real.sqrt_pos.1 ((mul_pos hr hc0).trans_le h3)
+    have h5 := pow_le_pow_left₀ (mul_pos hr hc0).le h3 2
+    rw [Real.sq_sqrt h4.le] at h5
+    rw [hAt]; linarith
+  have := pow_pos (mul_pos hr hc0) 2
+  linarith
+
+end StarStep
+
+namespace ChartStep
+
+variable {K' : ℝ} {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (h : T.ChartStep P ℓ t i z Ds ξ₀ R K')
+include h
 
 /-- The momenta of the image have a component at least `1/2` along `p_{G_1}`. -/
 lemma half_le_symm_imVel (hξ : ξ ∈ Ds) : 1 / 2 ≤ (R.symm (T.imVel ℓ.toStdGraph t ξ)) 2 := by
-  have e : (R.symm (T.imVel ℓ.toStdGraph t ξ)) 2 =
-      ⟪T.imVel ℓ.toStdGraph t ξ₀, T.imVel ℓ.toStdGraph t ξ⟫ := by
-    rw [← inner_e3, ← R.inner_map_map, hR, R.apply_symm_apply]
-  have h1 := @norm_sub_sq_real _ _ _ (T.imVel ℓ.toStdGraph t ξ₀) (T.imVel ℓ.toStdGraph t ξ)
-  rw [h.norm_imVel hξ, h.norm_imVel hξ₀] at h1
-  have h2 := pow_le_pow_left₀ (norm_nonneg _) (h.norm_imVel_sub_le hξ₀ hξ) 2
-  have h3 := h.small_sq
-  have h4 := P.νs_pos P.a_pos
+  have e : (R.symm (T.imVel ℓ.toStdGraph t ξ)) 2 = ⟪R e3, T.imVel ℓ.toStdGraph t ξ⟫ := by
+    rw [← inner_e3, ← R.inner_map_map, R.apply_symm_apply]
   rw [e]
-  linarith
+  exact h.half_le_inner hξ
 
 /-- The extensions of `𝓕^u_G` and of `G_1`. Let `K ⊂ closure D_*` be compact, with `h < 0` on `K` if
 the points of `D_*` collide. There are a `𝒞¹` diffeomorphism `e` of a neighbourhood of `K` onto an
@@ -261,7 +287,7 @@ lemma exists_diffeo {K : Set E2} (hKc : IsCompact K) (hKs : K ⊆ closure Ds)
       (∀ x ∈ Ds ∪ K, ∀ y ∈ Ds ∪ K, (P.νe P.a)⁻¹ * ‖y - x‖ ≤ ‖e y - e x‖) ∧
       (∀ ζ ∈ e.target, ContDiffAt ℝ 2 G₂ ζ) ∧
       ∀ ξ ∈ Ds, ξ ∈ e.source → G₂ (T.Fu ℓ.toStdGraph t R ξ₀ ξ) = T.Fs ℓ.toStdGraph t R ξ₀ ξ := by
-  obtain ⟨Φ, hΦ, hΦ1⟩ := h.exists_im_ext hKs hK
+  obtain ⟨Φ, hΦ, hΦ1⟩ := h.st.exists_im_ext hKs hK
   have hν : 0 < (P.νe P.a)⁻¹ := inv_pos.2 (P.νe_pos P.a_pos)
   have hcl : ∀ x ∈ Ds ∪ K, x ∈ closure Ds := fun x hx =>
     hx.elim (fun hx => subset_closure hx) fun hx => hKs hx
@@ -304,7 +330,7 @@ lemma exists_diffeo {K : Set E2} (hKc : IsCompact K) (hKs : K ⊆ closure Ds)
     filter_upwards [prod_mem_prod (self_mem_nhdsWithin : Ds ∈ 𝓝[Ds] x)
       (self_mem_nhdsWithin : Ds ∈ 𝓝[Ds] y)] with p hp
     rw [hFD hp.1, hFD hp.2]
-    exact h.expansion_bound hξ₀ hR hp.1 hp.2
+    exact h.expansion_bound hp.1 hp.2
   -- the differential is invertible
   have hdet : ∀ x ∈ Ds ∪ K, (fderiv ℝ F x).det ≠ 0 := by
     intro x hx
@@ -317,7 +343,7 @@ lemma exists_diffeo {K : Set E2} (hKc : IsCompact K) (hKs : K ⊆ closure Ds)
     refine ge_of_tendsto c2 ?_
     filter_upwards [self_mem_nhdsWithin] with y hy
     refine le_norm_fderiv ((hFc y (hΦc y (.inl hy))).differentiableAt one_ne_zero).hasFDerivAt ?_ v
-    filter_upwards [h.isOpen.mem_nhds hy] with w hw using hexp y (.inl hy) w (.inl hw)
+    filter_upwards [h.st.isOpen.mem_nhds hy] with w hw using hexp y (.inl hy) w (.inl hw)
   have hM2 : ∀ x ∈ Ds ∪ K, 0 < ⟪e3, M x⟫ := by
     intro x hx
     have := hNe x hx
@@ -329,7 +355,7 @@ lemma exists_diffeo {K : Set E2} (hKc : IsCompact K) (hKs : K ⊆ closure Ds)
       filter_upwards [self_mem_nhdsWithin] with y hy
       rw [inner_e3, hM]
       simp only [hΦ y hy]
-      exact h.half_le_symm_imVel hξ₀ hR hy
+      exact h.half_le_symm_imVel hy
     linarith
   -- injectivity in a neighbourhood of `K`
   have hinj : InjOn F K := fun x hx y hy e => by
@@ -386,49 +412,19 @@ lemma exists_diffeo {K : Set E2} (hKc : IsCompact K) (hKs : K ⊆ closure Ds)
   · show S (e.symm _) = _
     rw [← hFD hξ, ← hef, e.left_inv hξ', hSD ξ hξ]
 
-omit hξ₀ hR in
-/-- A subset of `D_*` has compact closure, contained in `closure D_*`. -/
-lemma isCompact_closure {V : Set E2} (hV : V ⊆ Ds) : IsCompact (closure V) :=
-  (h.gen.graph.admissible.isBounded.subset (hV.trans h.subset)).isCompact_closure
-
-omit hξ₀ hR in
-/-- `h < 0` on `closure V` if `cos φ` is bounded away from zero on `V ⊂ D_*`. -/
-lemma negOn_closure {V : Set E2} (hV : V ⊆ Ds)
-    (hc : (∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) → ∃ c > 0, ∀ ξ ∈ V, c ≤ T.cosAt ℓ.toStdGraph i z ξ) :
-    T.NegOn ℓ.toStdGraph t i z Ds (closure V) := by
-  intro hcb x hx
-  obtain ⟨c, hc0, hc⟩ := hc hcb
-  have hr := T.radius_pos i
-  have hne : NeBot (𝓝[V] x) := mem_closure_iff_nhdsWithin_neBot.1 hx
-  have hG := h.gen.graph.contDiff x (closure_mono (hV.trans h.subset) hx)
-  have h1 : Continuous (tanH (T.ctr i z) (T.radius i)) := by unfold tanH tanPerp tanS; fun_prop
-  have hH : ContinuousAt (T.hAt ℓ.toStdGraph i z) x :=
-    h1.continuousAt.comp (StdGraph.contDiffAt_phase hG).continuousAt
-  have h2 : T.hAt ℓ.toStdGraph i z x ≤ -(T.radius i * c) ^ 2 := by
-    refine le_of_tendsto (x := 𝓝[V] x) (hH.tendsto.mono_left nhdsWithin_le_nhds) ?_
-    filter_upwards [self_mem_nhdsWithin] with y hy
-    have h3 := hc y hy
-    rw [cosAt, tanCos, le_inv_mul_iff₀ hr] at h3
-    have h4 := Real.sqrt_pos.1 ((mul_pos hr hc0).trans_le h3)
-    have h5 := pow_le_pow_left₀ (mul_pos hr hc0).le h3 2
-    rw [Real.sq_sqrt h4.le] at h5
-    rw [hAt]; linarith
-  have := pow_pos (mul_pos hr hc0) 2
-  linarith
-
 /-- If `V ⊂ D_*`, with `h < 0` on `closure V` if the points of `D_*` collide, then `G_1` is the
 restriction to `𝓕^u_G(V)` of one function which is `𝒞²` near each point of the closure of `𝓕^u_G(V)`. -/
 lemma exists_C2_ext {V : Set E2} (hV : V ⊆ Ds) (hK : T.NegOn ℓ.toStdGraph t i z Ds (closure V)) :
     ∃ G₂ : E2 → ℝ, EqOn G₂ (T.imGraph ℓ.toStdGraph t R ξ₀ Ds).G (T.Fu ℓ.toStdGraph t R ξ₀ '' V) ∧
       ∀ ζ ∈ closure (T.Fu ℓ.toStdGraph t R ξ₀ '' V), ContDiffAt ℝ 2 G₂ ζ := by
   obtain ⟨e, G₂, h1, -, -, h4, h5, -, h7, h8⟩ :=
-    h.exists_diffeo hξ₀ hR (h.isCompact_closure hV) (closure_mono hV) hK
+    h.exists_diffeo (h.st.isCompact_closure hV) (closure_mono hV) hK
   refine ⟨G₂, ?_, fun ζ hζ => h7 ζ ?_⟩
   · rintro _ ⟨ξ, hξ, rfl⟩
     rw [h8 ξ (hV hξ) (h1 (subset_closure hξ))]
     show _ = T.Fs ℓ.toStdGraph t R ξ₀ (T.Ups ℓ.toStdGraph t R ξ₀ Ds _)
-    rw [h.Ups_Fu hξ₀ hR (hV hξ)]
-  · have hc : IsCompact (e '' closure V) := (h.isCompact_closure hV).image_of_continuousOn
+    rw [h.Ups_Fu (hV hξ)]
+  · have hc : IsCompact (e '' closure V) := (h.st.isCompact_closure hV).image_of_continuousOn
       fun x hx => (h5 x (.inr hx)).continuousWithinAt
     have h9 : T.Fu ℓ.toStdGraph t R ξ₀ '' V ⊆ e '' closure V := by
       rintro _ ⟨ξ, hξ, rfl⟩
@@ -436,39 +432,37 @@ lemma exists_C2_ext {V : Set E2} (hV : V ⊆ Ds) (hK : T.NegOn ℓ.toStdGraph t 
     obtain ⟨x, hx, rfl⟩ := closure_minimal h9 hc.isClosed hζ
     exact e.map_source (h1 hx)
 
-end StarStep
+end ChartStep
 
-/-- **Paper `lem:extension`** (extension to the boundary). Let `h : T.StarStep P ℓ t i z Ds` (`ℓ` a
-generalized standard pair, `t` an admissible step, `D_* = Ds`, and `δ ≤ T.δgr c a b`, a positive
+/-- **Paper `lem:extension`** (extension to the boundary). Let `h : T.RefStep P ℓ t i z Ds ξ₀ R` (`ℓ` a
+generalized standard pair, `t` an admissible step, `D_* = Ds`, and `δ ≤ T.δref c a b`, a positive
 threshold depending only on the table and on the cone), and let `𝓕^u_G = T.Fu ℓ t R ξ₀` be in the chart
-based at `ξ₀ ∈ D_*`. Let `K ⊂ closure D_*` be compact, with `h < 0` on `K` if the points of `D_*`
+based at any `ξ₀ ∈ D`. Let `K ⊂ closure D_*` be compact, with `h < 0` on `K` if the points of `D_*`
 collide (`Table.NegOn`). Then `𝓕^u_G` has a continuous extension `F` to `D_* ∪ K` (unique, since
 `K ⊂ closure D_*`), which is Lipschitz on `K` and satisfies the bound of Paper `lem:expansion` on
 `D_* ∪ K`. Moreover there is one `𝒞¹` diffeomorphism `e` of a neighbourhood of `K` onto an open set,
 with `𝒞¹` inverse, that coincides with `F`. -/
-theorem extension (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (hξ₀ : ξ₀ ∈ Ds)
-    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀) {K : Set E2} (hKc : IsCompact K)
+theorem extension {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (h : T.RefStep P ℓ t i z Ds ξ₀ R) {K : Set E2} (hKc : IsCompact K)
     (hKs : K ⊆ closure Ds) (hK : T.NegOn ℓ.toStdGraph t i z Ds K) :
-    0 < T.δgr P.toTableConst P.a P.b ∧
+    0 < T.δref P.toTableConst P.a P.b ∧
     ∃ F : E2 → E2, EqOn F (T.Fu ℓ.toStdGraph t R ξ₀) Ds ∧ ContinuousOn F (Ds ∪ K) ∧
       (∃ L : ℝ≥0, LipschitzOnWith L F K) ∧
       (∀ x ∈ Ds ∪ K, ∀ y ∈ Ds ∪ K, (P.νe P.a)⁻¹ * ‖y - x‖ ≤ ‖F y - F x‖) ∧
       ∃ e : OpenPartialHomeomorph E2 E2, K ⊆ e.source ∧ ContDiffOn ℝ 1 e e.source ∧
         ContDiffOn ℝ 1 e.symm e.target ∧ EqOn e F (e.source ∩ (Ds ∪ K)) := by
-  obtain ⟨e, -, h1, h2, h3, h4, h5, h6, -⟩ := h.exists_diffeo hξ₀ hR hKc hKs hK
-  refine ⟨T.δgr_pos P.a_pos P.b_pos, e, h4, fun x hx => (h5 x hx).continuousWithinAt, ?_, h6, e,
+  obtain ⟨e, -, h1, h2, h3, h4, h5, h6, -⟩ := h.chartStep.exists_diffeo hKc hKs hK
+  refine ⟨T.δref_pos P.a_pos P.b_pos, e, h4, fun x hx => (h5 x hx).continuousWithinAt, ?_, h6, e,
     h1, h2, h3, fun _ _ => rfl⟩
   refine LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hKc fun x hx => ?_
   obtain ⟨L, u, hu, hL⟩ := (h2.contDiffAt (e.open_source.mem_nhds (h1 hx))).exists_lipschitzOnWith
   exact ⟨L, u, mem_nhdsWithin_of_mem_nhds hu, hL⟩
 
-/-- **Paper `lem:E-images`** Let `h : T.StarStep P ℓ t i z Ds` and `(D_1, G_1)` the new graph in the chart
-based at `ξ₀ ∈ D_*`, with `D_1 ⊂ 𝓕^u_G(D_*)`. If the points of `D_*` collide, assume that `cos φ ∘ Υ`
+/-- **Paper `lem:E-images`** Let `h : T.RefStep P ℓ t i z Ds ξ₀ R` and `(D_1, G_1)` the new graph in the chart
+based at any `ξ₀ ∈ D`, with `D_1 ⊂ 𝓕^u_G(D_*)`. If the points of `D_*` collide, assume that `cos φ ∘ Υ`
 is bounded away from zero on `D_1`. Then `G_1 ∈ 𝒞²(closure D_1)`: there is one function `G₂`, `𝒞²` near
 each point of `closure D_1` (hence in a neighbourhood of `closure D_1`), that coincides with `G_1` on
 `D_1`. That `D_1` is open is not needed. -/
-theorem E_images (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (hξ₀ : ξ₀ ∈ Ds)
-    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₀) {D₁ : Set E2}
+theorem E_images {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₀ : E2} (h : T.RefStep P ℓ t i z Ds ξ₀ R) {D₁ : Set E2}
     (hD₁ : D₁ ⊆ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds)
     (hc : (∃ ξ ∈ Ds, T.ColBy (ℓ.phase ξ) t) →
       ∃ c > 0, ∀ ζ ∈ D₁, c ≤ T.cosAt ℓ.toStdGraph i z (T.Ups ℓ.toStdGraph t R ξ₀ Ds ζ)) :
@@ -480,7 +474,7 @@ theorem E_images (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[ℝ] E3} {ξ�
   have e : T.Fu ℓ.toStdGraph t R ξ₀ '' (T.Ups ℓ.toStdGraph t R ξ₀ Ds '' D₁) = D₁ := by
     rw [image_image]
     exact (image_congr fun ζ hζ => StarStep.Fu_Ups (hD₁ hζ)).trans (image_id' _)
-  have := h.exists_C2_ext hξ₀ hR hV (h.negOn_closure hV fun hcb => by
+  have := h.chartStep.exists_C2_ext hV (h.st.negOn_closure hV fun hcb => by
     obtain ⟨c, h0, h1⟩ := hc hcb
     exact ⟨c, h0, by rintro _ ⟨ζ, hζ, rfl⟩; exact h1 ζ hζ⟩)
   rwa [e] at this

@@ -46,9 +46,9 @@ give the first couples of Paper `prop:persistence`, from the moved piece to the 
 theorem rotated_couples (hT : T.Adm P) (hU : T.UniquePartners P)
     (hδ : P.c * (2 * P.δ) ^ P.γ ≤ Real.log 2) {K : ℝ} (hK : 1 ≤ K) :
     ∃ κ > 0, κ * (8 * K) ≤ 1 ∧ ∃ R₀ > 0, ∀ r, 0 < r → r ≤ R₀ → ∃ G ≥ 0, ∀ H > 0, ∃ e₁ > 0,
-    ∀ η > 0, ∀ e, 0 < e → e ^ (2 * P.bet) ≤ e₁ → ∀ ε > 0, ∃ θ > 0, ∀ (c₀ : ℝ) (ℓ : StdPair)
+    ∀ η > 0, ∀ e, 0 < e → e ^ (2 * P.bet) ≤ e₁ → ∀ ε > 0, ∃ θ > 0, ∀ (ℓ : StdPair)
       (a : Fin T.k × (Fin 3 → ℤ)) (t : E3 × ℍ) (ℓt ℓo : StdPair) (Y Yo : E2 → E2) (m mo : ℝ),
-      e ≤ c₀ → T.Rotated P r K c₀ ℓ a t ℓt Y m → T.Rotated P r K c₀ ℓ a (0, 1) ℓo Yo mo →
+      T.Rotated P r K ℓ a t ℓt Y m → T.Rotated P r K ℓ a (0, 1) ℓo Yo mo →
       ‖t - (0, 1)‖ ≤ θ →
       (∀ ξ ∈ ℓ.D, ‖T.hitO P.sf a (move ℓ.center t (ℓ.phase ξ)) - T.hitO P.sf a (ℓ.phase ξ)‖ ≤
             K * ‖t - (0, 1)‖) →
@@ -57,7 +57,7 @@ theorem rotated_couples (hT : T.Adm P) (hU : T.UniquePartners P)
       (∀ ξ ∈ ℓ.D, κ * r ≤ ‖ξ‖ → g ξ = 0) → ∀ hh Hq Hp, η ≤ hh →
       ((e ^ (2 * P.bet)) ^ P.γ)⁻¹ ≤ Hq → ((e ^ (2 * P.bet)) ^ P.γ)⁻¹ ≤ Hp →
       ∃ Kc : T.Couples P (.single ℓt) (.single ℓo) e hh Hq Hp 1 G,
-        (Kc.q = fun _ _ ζ => g (Y ζ)) ∧ Kc.Dens G ∧ Kc.Edge (e ^ (2 * P.bet)) ∧ Kc.Cos e ∧
+        (Kc.q = fun _ _ ζ => g (Y ζ)) ∧ Kc.Dens G ∧ Kc.Edge (e ^ (2 * P.bet)) ∧
         ∀ i j, ∀ ζ ∈ ℓt.D, 0 < g (Y ζ) → ∃ ζ₀ ∈ ℓo.D, Yo ζ₀ = Y ζ ∧ ‖Kc.V i j ζ - ζ₀‖ ≤ ε := by
   obtain ⟨Cg, hCg, Rg, hRg, hgap⟩ := gapB_small hT hU
   obtain ⟨ηv, Cv, hηv, hCv, hpm⟩ := partner_map T P.toTableConst P.a_pos P.b_pos
@@ -122,7 +122,7 @@ theorem rotated_couples (hT : T.Adm P) (hU : T.UniquePartners P)
     linarith
   have hdb : d ≤ b := le_trans (le_mul_of_one_le_left hd0.le hCp) hCd
   refine ⟨d / K, by positivity, ?_⟩
-  intro c₀ ℓ a t ℓt ℓo Y Yo m mo hec ht ho htθ hcl g hg hgH hg0 hh Hq Hp hhh hHq hHp
+  intro ℓ a t ℓt ℓo Y Yo m mo ht ho htθ hcl g hg hgH hg0 hh Hq Hp hhh hHq hHp
   have hcl' : ∀ ξ ∈ ℓ.D,
       ‖T.hitO P.sf a (move ℓ.center t (ℓ.phase ξ)) - T.hitO P.sf a (ℓ.phase ξ)‖ ≤ d := fun ξ hξ => by
     refine (hcl ξ hξ).trans ((mul_le_mul_of_nonneg_left htθ hK0.le).trans_eq ?_)
@@ -200,8 +200,8 @@ theorem rotated_couples (hT : T.Adm P) (hU : T.UniquePartners P)
       rw [← hρ]
       exact ⟨q1, q2.trans (hCd.trans b3), q3.trans (hCd.trans b4), (hgapS ζ hζ h0).trans hhh⟩)
     (fun A hA => by
-      have q := hpm P ℓt ℓo rfl rfl rfl hT ht.pair ho.pair {ζ ∈ ℓt.D | 0 < g (Y ζ)}
-        (fun ζ => (X ζ).1) (fun ζ => (X ζ).2) (2 / (Real.pi * r ^ 2)) (2 * Real.pi * P.δ ^ 2)⁻¹
+      have q := ((hpm P ℓt ℓo rfl rfl rfl hT ht.pair ho.pair).2 {ζ ∈ ℓt.D | 0 < g (Y ζ)}
+        (fun ζ => (X ζ).1) (fun ζ => (X ζ).2)
         (fun _ h => h.1)
         (fun ζ h => by
           obtain ⟨_, -, -, q1, -⟩ := hX ζ h.1 ((hpos ζ h.1 h.2).trans hκr2)
@@ -214,13 +214,13 @@ theorem rotated_couples (hT : T.Adm P) (hU : T.UniquePartners P)
           refine mul_le_mul_of_nonneg_left ?_ hCf0.le
           have h1 := mem_ball_zero_iff.1 (ht.dom ▸ hξ.1)
           have h2 := mem_ball_zero_iff.1 (ht.dom ▸ hζ.1)
-          linarith [norm_sub_le ξ ζ])
+          linarith [norm_sub_le ξ ζ])).2 (2 / (Real.pi * r ^ 2)) (2 * Real.pi * P.δ ^ 2)⁻¹
         (fun ξ hξ => (ht.pair.std.toIsStdPair.density_bounds hδ).2 0 r hr ht.dom.ge ξ hξ.1)
         (by positivity) (fun ξ hξ => (ho.pair.std.toIsStdPair.density_bounds hδ).1 ξ hξ) A
       refine le_trans (measure_mono ?_) q
       rintro ζ ⟨h1, h2, h3⟩
       exact ⟨⟨h1, h2⟩, h3⟩)
-  refine ⟨Kc, k1, k3, fun i j ζ hζ => ?_, fun i j ζ hζ h0 => ?_, fun i j ζ hζ h0 => ?_⟩
+  refine ⟨Kc, k1, k3, fun i j ζ hζ => ?_, fun i j ζ hζ h0 => ?_⟩
   · have hζ : ζ ∈ ℓt.D := hζ
     show Kc.q i j ζ ≤ 1 * (ρ⁻¹ * infDist ζ ℓt.Dᶜ)
     rw [k1, one_mul]
@@ -241,7 +241,6 @@ theorem rotated_couples (hT : T.Adm P) (hU : T.UniquePartners P)
       rw [dist_comm, dist_eq_norm]
       linarith
     · exact (not_lt.1 h0).trans (mul_nonneg (by positivity) infDist_nonneg)
-  · exact (ht.cos ζ hζ).mono hec
   · obtain ⟨ζ₀, q1, q2, -, q3, -⟩ := hX ζ hζ ((hpos ζ hζ h0).trans hκr2)
     refine ⟨ζ₀, q1, q2, ?_⟩
     rw [k2]

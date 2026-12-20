@@ -298,7 +298,7 @@ theorem average_ready (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P.
           (∀ ξ ∈ ℓ.D, T.Fb P.sf (T.xf P.sf ℓ.toStdGraph ξ) = T.hitO P.sf a (ℓ.phase ξ)) ∧
           ∀ n ≥ n₀, ∀ B ∈ ℬ, ∀ ξ ∈ ℓ.D, T.muFlat P.sf B ≤ smLaw W ℓ.center (ℓ.phase ξ)
             (T.hitO P.sf a ⁻¹' ((T.Fbs P.sf)^[n] ⁻¹' B)) + ENNReal.ofReal ε := by
-  obtain ⟨K, -, c₀, -, r₁, hr₁, θ, hθ, hrot⟩ := rotated_pairs hT hc hσ
+  obtain ⟨K, -, r₁, hr₁, θ, hθ, hrot⟩ := rotated_pairs hT hc hσ
   refine ⟨θ, hθ, r₁, hr₁, fun W hW hWc hW1 hWθ ℬ hℬ ε hε => ?_⟩
   obtain ⟨n₀, h₀⟩ := eventually_atTop.1
     (average_mix' hT hmix hW hWc hW1 ℬ hℬ K (ENNReal.ofReal_pos.2 hε))
@@ -330,10 +330,10 @@ theorem piece_follows (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Param
           ENNReal.ofReal (g ξ) ∂ℓ.chartMeas) + ENNReal.ofReal ω := by
   obtain ⟨δ₀, hδ₀, hback⟩ := back_to_pair T P₀
   refine ⟨δ₀, hδ₀, fun P hP hδ hT hc w k₀ C₀ hC₀ hev σ hσ => ?_⟩
-  obtain ⟨K, hK, c₀, hc₀, r₁, hr₁, θ₁, hθ₁, hrot⟩ := rotated_pairs hT hc hσ
+  obtain ⟨K, hK, r₁, hr₁, θ₁, hθ₁, hrot⟩ := rotated_pairs hT hc hσ
   obtain ⟨κ, hκ, -, R₀, hR₀, hback⟩ := hback P hP hδ hT w k₀ C₀ hC₀ hev K hK
   refine ⟨κ, hκ, min r₁ R₀, by positivity, fun r hr hrr H hH ω hω => ?_⟩
-  obtain ⟨θ₂, hθ₂, hback⟩ := hback c₀ hc₀ r hr (hrr.trans (min_le_right _ _)) H hH ω hω
+  obtain ⟨θ₂, hθ₂, hback⟩ := hback r hr (hrr.trans (min_le_right _ _)) H hH ω hω
   refine ⟨min θ₁ θ₂, lt_min hθ₁ hθ₂, fun ℓ hℓ => ?_⟩
   obtain ⟨a, -, hFa, hrot⟩ := hrot hr (hrr.trans (min_le_left _ _)) hℓ
   obtain ⟨-, ℓo, Yo, mo, ho⟩ := hrot (0, 1) (by rw [sub_self, norm_zero]; exact hθ₁.le)
@@ -361,10 +361,10 @@ theorem piece_equi (T : Table) (P₀ : Params) : ∃ δ₀ > 0, ∀ P : Params, 
   have hg := hT.const.sep
   have h0 := P.sf_pos
   have hs := P.sf_lt_τmin
-  obtain ⟨K, hK, c₀, hc₀, r₁, hr₁, θ₁, hθ₁, hrot⟩ := rotated_pairs hT hc hσ
+  obtain ⟨K, hK, r₁, hr₁, θ₁, hθ₁, hrot⟩ := rotated_pairs hT hc hσ
   obtain ⟨κ, hκ, -, R₀, hR₀, hback⟩ := hback P hP hδ hT w k₀ C₀ hC₀ hev K hK
   refine ⟨κ, hκ, min r₁ R₀, by positivity, fun r hr hrr H hH ω hω 𝒬 h𝒬 d hd => ?_⟩
-  obtain ⟨θ₂, hθ₂, hback⟩ := hback c₀ hc₀ r hr (hrr.trans (min_le_right _ _)) H hH (ω / 2)
+  obtain ⟨θ₂, hθ₂, hback⟩ := hback r hr (hrr.trans (min_le_right _ _)) H hH (ω / 2)
     (by positivity)
   obtain ⟨W, hW, hWc, hW1, hWθ⟩ := exists_motion_density (lt_min hθ₁ hθ₂)
   have hper := isPeriodic_sigma hg hs

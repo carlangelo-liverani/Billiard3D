@@ -202,7 +202,7 @@ measure `μ'` itself. -/
 example (T : Table) : T.MPos =
     {x | ‖x.2‖ = 1 ∧ ∃ i z, ‖x.1 - T.ctr i z‖ = T.radius i ∧ 0 < ⟪x.2, x.1 - T.ctr i z⟫} := rfl
 
-/-- **Dynamically Hölder functions** on `𝓜`, with exponent `α` and constant `F`. `T.IsCol x i v t`
+/-- **Adapted Hölder functions** on `𝓜`, with exponent `α` and constant `F`. `T.IsCol x i v t`
 says that the line from `x` enters the obstacle `(i,v)` at time `t > 0`, not tangentially, and
 `T.tau1 x` is the time of the next collision (`0` if there is none, which finite horizon excludes).
 -/

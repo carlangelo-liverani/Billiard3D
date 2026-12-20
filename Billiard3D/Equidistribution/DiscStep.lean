@@ -248,7 +248,7 @@ theorem disc_dens_step (hT : T.Adm P) (hc : 2 * T.cflat P.toTableConst P.a P.b P
       G_zero := by rw [hW]; exact hG0
       grad_zero := by rw [hW]; exact hG1
       dist_lt' := ⟨P.δ / 2, half_lt_self P.δ_pos, hdist⟩
-      holder_B := (graph_regularity hT.Z_ge h hξ₀ hR hsub hW fun ζ hζ =>
+      holder_B := ((h.chartStep hξ₀ hR).graph_regularity hT.Z_ge hsub hW fun ζ hζ =>
         (hdist ζ (eD ▸ hζ)).trans_lt (half_lt_self P.δ_pos)).2
       cone := eW ▸ (history h.const h.small₀ h₀ hr₀ (hd.child hchild)).2 }
   have hlog : P.logHolder ℓ' ≤ ENNReal.ofReal P.c := by

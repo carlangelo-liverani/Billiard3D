@@ -185,22 +185,22 @@ def TypeT (δ t : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ) : Prop :=
 def TypeN (δ t : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ) : Prop :=
   (∃ ξ ∈ W.D, T.ColBy (W.phase ξ) t) ∧ -δ ≤ sSup (T.hAt W i z '' W.D)
 
+/-- The line `q + s p` of some point of the leaf meets the obstacle `(i,z)` at a time
+`s ∈ [0, τmax]`. -/
+def Meets (i : Fin T.k) (z : Fin 3 → ℤ) : Prop :=
+  ∃ ξ ∈ W.D, ∃ s, 0 ≤ s ∧ s ≤ c.τmax ∧ ‖W.pos ξ + s • W.vel ξ - T.ctr i z‖ ≤ T.radius i
+
 /-- **Paper `txt:5.1` (part 4 of 4: the definition of near tangency)** The pair with graph `W` is near
-tangency, with the obstacle `(i,z)`: this is the first obstacle hit by some point of the pair (the
-obstacle `B_{j_*}` of Paper `sec:tang`), and on `D` we have `|h| ≤ C_g δ` and `⟪q,p⟫ ≤ 0`. Here
+tangency, with the obstacle `(i,z)`: the line of some point of the pair meets this obstacle at a time
+in `[0, τmax]` (Paper `sec:tang`), and on `D` we have `|h| ≤ C_g δ` and `⟪q,p⟫ ≤ 0`. Here
 `C_g = 1 + 2C`, with `C` the constant of `Table.h_lip_pair`. -/
 structure NearTangent (b δ : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ) : Prop where
-  first : ∃ ξ ∈ W.D, T.IsCol (W.phase ξ) i z (T.tau1 (W.phase ξ)) ∧ T.tau1 (W.phase ξ) ≤ c.τmax
+  meets : T.Meets c W i z
   abs_h_le : ∀ ξ ∈ W.D, |T.hAt W i z ξ| ≤ c.Cg b * δ
   inner_nonpos : ∀ ξ ∈ W.D, tanS (T.ctr i z) (W.phase ξ) ≤ 0
 
 /-- The infimum `τ_G` of the first collision times of the points of the leaf. -/
 def tauG : ℝ := sInf ((fun ξ => T.tau1 (W.phase ξ)) '' W.D)
-
-/-- The line `q + s p` of some point of the leaf meets the obstacle `(i,z)` at a time
-`s ∈ [0, τmax]`. -/
-def Meets (i : Fin T.k) (z : Fin 3 → ℤ) : Prop :=
-  ∃ ξ ∈ W.D, ∃ s, 0 ≤ s ∧ s ≤ c.τmax ∧ ‖W.pos ξ + s • W.vel ξ - T.ctr i z‖ ≤ T.radius i
 
 end Defs
 
@@ -827,7 +827,7 @@ theorem types (hδ : P.δ ≤ P.δ₀ P.b) (hs : T.IsStepOn P.toTableConst ℓ.t
       rw [tanTau] at e0
       linarith [(abs_le.1 h1).2]
     have hnt : T.NearTangent P.toTableConst ℓ.toStdGraph P.b P.δ i z :=
-      ⟨⟨ξ₀, hξ₀, k1, k3⟩, habs, fun ξ hξ => (hneg ξ hξ).le⟩
+      ⟨hm, habs, fun ξ hξ => (hneg ξ hξ).le⟩
     refine ⟨hnt, fun ξ hξ => ⟨habs ξ hξ, hneg ξ hξ⟩, fun ξ hξ => ?_⟩
     obtain ⟨hc, e, -⟩ := (one_obstacle_b hP hℓ hδ hs hcol).2 ξ hξ
     exact ⟨hc, e ▸ hnt.tanCos_le hξ⟩
