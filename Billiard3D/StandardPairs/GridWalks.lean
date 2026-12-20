@@ -76,9 +76,6 @@ lemma HasInc.unique {γ : Path p q} {c c' : ℂ} (h : HasInc f γ c) (h' : HasIn
   simp only [Path.target, Path.source] at this
   linear_combination -this
 
-lemma HasInc.map {Y : Type*} [TopologicalSpace Y] {f : Y → ℂ} {φ : X → Y} (hφ : Continuous φ)
-    {γ : Path p q} {c : ℂ} : HasInc f (γ.map hφ) c ↔ HasInc (f ∘ φ) γ c := Iff.rfl
-
 end Inc
 
 /-! ## Homotopies in convex subsets -/

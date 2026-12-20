@@ -19,7 +19,7 @@ centre and rotation as `ℓ_U` and the same `G`, `ρ` on `U` (`StdPair.SameOn`),
 
 * `Table.δstd`: the threshold for `δ`; it depends only on the table, `a`, `b`, `Z`, `γ`.
 * `Table.children_graphs_cutting` (Paper `cor:children-graphs`), `Table.children_densities` (Paper
-  `prop:children-densities`), `Table.children_gen` (the same for generalized standard pairs).
+  `prop:children-densities`).
 * `Table.children_family_FT`, `Table.children_family_N`, `Table.children_family`: `Φ_t ℓ` is a family of
   standard pairs, with `∑ p_U = 1`.
 * `Table.children_boundary` (the boundary of the children), `Table.cuts_tang`, `Table.cuts_straight`.
@@ -62,11 +62,6 @@ lemma withPairs_W (w : WParams) : (𝒢.withPairs f).W w = 𝒢.W w :=
   tsum_congr fun i => by
     show _ * ENNReal.ofReal (w.pairW (f i)) = _
     rw [(h i).pairW_eq w]; rfl
-
-lemma withPairs_bdry : (𝒢.withPairs f).bdry = 𝒢.bdry :=
-  tsum_congr fun i => by
-    show _ * ENNReal.ofReal (f i).bdry = _
-    rw [(h i).bdry_eq]; rfl
 
 lemma withPairs_meas (ho : ∀ i, IsOpen (𝒢.pair i).D) : (𝒢.withPairs f).meas = 𝒢.meas := by
   rw [meas, meas]
@@ -206,27 +201,6 @@ theorem children_gen_of_graph (hδ : P.δ ≤ T.δsq P.toTableConst P.a P.b)
   · rw [hsame.D_eq, ← hint]
     exact setIntegral_congr_fun o'.measurableSet fun ζ hζ => hsame.ρ_eq hζ
 
-/-- The children of a generalized standard pair `ℓ`, descendant of a ready initial-standard pair, are
-generalized standard pairs, and `𝔞(ℓ_U) ≤ ν_*^γ 𝔞(ℓ) + C(1+Z)`, with `C` depending only on the table and
-on `b`. -/
-theorem children_gen (hZ : T.Zflat P.toTableConst P.a P.b P.γ ≤ P.Z)
-    (hδ : P.δ ≤ T.δstd P.toTableConst P.a P.b P.Z P.γ)
-    (h₀ : P.IsInitialPairOf T ℓ₀) (hr₀ : T.IsReady P.toTableConst ℓ₀.toStdGraph)
-    (hd : T.Descends P ℓ₀ s ℓ) (h : T.RefStep P ℓ t i z Ds ξ₀ R)
-    (hS : T.IsPieces P ℓ t i z Ds ξ₀ R 𝒟 𝒮) (ch : T.Charts ℓ t Ds ξ₀ R 𝒮) (U : components 𝒮) :
-    ∃ ℓ', ((sideColl h (hδ.trans (min_le_left _ _)) hS ch).pair U).SameOn ℓ' ∧
-      P.IsGenStdPairOf T ℓ' ∧ P.lc ℓ' ≤ P.νs P.a ^ P.γ * P.lc ℓ +
-        (T.Cjac P.toTableConst P.b + P.Clog P.b) * (1 + P.Z) := by
-  obtain ⟨-, ℓ', h1, h2⟩ := children_graphs_cutting hZ hδ h₀ hr₀ hd h hS ch U
-  obtain ⟨h3, h4⟩ := children_gen_of_graph (hδ.trans (min_le_left _ _)) h hS ch U h1 h2
-  refine ⟨ℓ', h1, h3, ENNReal.toReal_le_of_le_ofReal ?_ h4⟩
-  have k1 := Real.rpow_nonneg (P.νs_pos P.a_pos).le P.γ
-  have k2 := Params.IsGenStdPair.lc_nonneg P ℓ
-  have k3 := T.Cjac_pos (c := P.toTableConst) P.b_pos
-  have k4 := P.Z_pos
-  have k5 := Clog_nonneg (c := P.toTableConst) P.b_pos
-  positivity
-
 /-- **Paper `prop:children-densities`** Let `Z ≥ Z_♭ = T.Zflat c a b γ`, `𝔞 ≥ 𝔞_♭ = T.cflat c a b Z γ = C(1+Z)`,
 where `C = T.Cdens c a b γ > 0` depends only on the table, on the cone and on `γ`, and let
 `δ ≤ T.δstd c a b Z γ`, a positive threshold that depends only on the table, on the cone, on `Z` and `γ`
@@ -324,7 +298,7 @@ theorem children_family_N (hZ : T.Zflat P.toTableConst P.a P.b P.γ ≤ P.Z)
   · rw [meas_split h1.st h2.st hN (hδ1.trans ((min_le_right _ _).trans (min_le_left _ _)))]
     exact h1.st.aemeasurable_flow.add_measure h2.st.aemeasurable_flow
 
-/-- For each admissible step `t` of a standard pair `ℓ` (descendant of a ready initial-standard pair) and
+/-- Remark, not used in the proofs. For each admissible step `t` of a standard pair `ℓ` (descendant of a ready initial-standard pair) and
 each choice `𝒟` of the data of the cutting rule, the image `(Φ_t)_* μ_ℓ` is the measure of a family of
 standard pairs, children of `ℓ`. -/
 theorem children_family (hP : T.IsConst P.toTableConst)

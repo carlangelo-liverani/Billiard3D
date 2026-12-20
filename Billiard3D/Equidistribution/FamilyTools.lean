@@ -66,19 +66,6 @@ lemma Evolution.meas_add' (hT : T.Adm P) {w : WParams} {k₀ : ℕ} {C₀ : ℝ}
   filter_upwards [hT.ae_sigma_coll (hE.pairs n)] with x hx
   exact (iterate_Fbs_eq hT.const.finiteHorizon hT.const.sep P.sf_pos P.sf_lt_τmin hx k).symm
 
-/-- The mass of the points of `ℓ^♭` within `r` of the boundary of the chart. -/
-lemma IsPair.flatMeas_layer_le (hT : T.Adm P) (h : T.IsPair P ℓ) (r : ℝ) :
-    T.flatMeas P.sf ℓ (T.xf P.sf ℓ.toStdGraph '' ℓ.layer r) ≤ ENNReal.ofReal (ℓ.layerMass r) := by
-  have hm : MeasurableSet (T.xf P.sf ℓ.toStdGraph '' ℓ.layer r) :=
-    (h.std.isGen.measurableSet_layer r).image_of_continuousOn_injOn
-      ((h.continuousOn_xf hT).mono fun _ hξ => hξ.1) ((h.injOn_xf hT).mono fun _ hξ => hξ.1)
-  rw [h.flatMeas_apply hT hm, ← h.std.isGen.chartMeas_layer]
-  refine measure_mono_ae ?_
-  filter_upwards [h.std.isGen.ae_chartMeas] with ξ hξ hx
-  obtain ⟨ζ, hζ, e⟩ := hx
-  rw [← h.injOn_xf hT hζ.1 hξ e]
-  exact hζ
-
 end Table
 
 end Billiard3D

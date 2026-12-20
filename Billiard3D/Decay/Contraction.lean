@@ -15,7 +15,7 @@ The norm `‖(c,u)‖_⋆` is a series of non negative terms which may diverge, 
 `∑ (c_r + u_r) = 1`. It is therefore defined with values in `[0,∞]` (`starNorm`), and the
 contraction holds for all non negative sequences, without any summability hypothesis. If
 `‖(c,u)‖_⋆ < ∞` then `‖(c̃,ũ)‖_⋆ < ∞` and the series are real ones
-(`SchemeStep.summable`, `contraction_real`).
+(`SchemeStep.summable`).
 -/
 
 @[expose] public section
@@ -291,29 +291,6 @@ lemma starNorm_eq_ofReal {ψ : ℝ} (hψ : 0 ≤ ψ) (hc : ∀ r, 0 ≤ c r) (hu
       (h1.mul_left _), ENNReal.ofReal_tsum_of_nonneg n2 h2, starNorm]
   simp_rw [mul_assoc]
 
-/-- The contraction for real series: if the two series of `‖(c,u)‖_⋆` converge, so do those of
-`‖(c̃,ũ)‖_⋆`, and the inequality holds between real numbers. -/
-theorem contraction_real (K : SchemeConst) : ∃ ψ υ : ℝ, 1 < ψ ∧ 0 < υ ∧ υ < 1 ∧
-    ∀ c u c' u' : ℕ → ℝ, (∀ r, 0 ≤ c r) → (∀ r, 0 ≤ u r) → SchemeStep K c u c' u' →
-      (Summable fun r => (3 / 4 : ℝ) ^ r * c r) → (Summable fun r => ψ ^ r * u r) →
-      (Summable fun r => (3 / 4 : ℝ) ^ r * c' r) ∧ (Summable fun r => ψ ^ r * u' r) ∧
-        starNormR ψ c' u' ≤ υ * starNormR ψ c u := by
-  obtain ⟨ψ, υ, hψ, hυ0, hυ1, H⟩ := contraction K
-  have hψ0 : 0 ≤ ψ := by linarith
-  refine ⟨ψ, υ, hψ, hυ0, hυ1, fun c u c' u' hc hu hs h1 h2 => ?_⟩
-  obtain ⟨hc', hu'⟩ := hs.nonneg hc hu
-  have hle := H c u c' u' hc hu hs
-  have hfin : starNorm ψ c' u' < ∞ := hle.trans_lt
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ((starNorm_lt_top_iff hψ0 hc hu).2 ⟨h1, h2⟩))
-  obtain ⟨h1', h2'⟩ := (starNorm_lt_top_iff hψ0 hc' hu').1 hfin
-  refine ⟨h1', h2', ?_⟩
-  have n : 0 ≤ starNormR ψ c u := add_nonneg
-    (mul_nonneg (by norm_num) (tsum_nonneg fun r => mul_nonneg (by positivity) (hc r)))
-    (tsum_nonneg fun r => mul_nonneg (pow_nonneg hψ0 r) (hu r))
-  rw [starNorm_eq_ofReal hψ0 hc' hu' h1' h2', starNorm_eq_ofReal hψ0 hc hu h1 h2,
-    ← ENNReal.ofReal_mul hυ0.le] at hle
-  exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hυ0.le n)).1 hle
-
 /-! ## Iteration (first part of the proof of Paper `prop:two-families`) -/
 
 /-- The norm of `c = 0`, `u₀ = 1`, `u_s = 0` for `s ≥ 1`, is one. -/
@@ -359,32 +336,6 @@ lemma masses_le {ψ a : ℝ} (hψ : 1 ≤ ψ) (ha : 0 ≤ a) (hc : ∀ r, 0 ≤ 
         (4 / 3) ^ R * (4 * a) :=
       mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     linarith
-
-/-- The bounds on the sequences in Paper `prop:two-families` (see `two_families`). The recursion applied `m` times (with numbers `ε_r` that may change
-at each step) to sequences of norm `≤ 1`, for instance `c = 0`, `u = (1,0,0,…)`
-(`starNorm_start`): `‖(c,u)‖_⋆ ≤ υ^m`, hence `∑ u_s ≤ υ^m` and
-`∑_{s ≤ R} c_s ≤ 4 (4/3)^R υ^m` for every `R`. -/
-theorem contraction_iterate (K : SchemeConst) : ∃ ψ υ : ℝ, 1 < ψ ∧ 0 < υ ∧ υ < 1 ∧
-    ∀ c u : ℕ → ℕ → ℝ, (∀ r, 0 ≤ c 0 r) → (∀ r, 0 ≤ u 0 r) → ∀ m,
-      (∀ k < m, SchemeStep K (c k) (u k) (c (k + 1)) (u (k + 1))) →
-      starNorm ψ (c m) (u m) ≤ ENNReal.ofReal (υ ^ m) * starNorm ψ (c 0) (u 0) ∧
-      (starNorm ψ (c 0) (u 0) ≤ 1 → Summable (u m) ∧ ∑' s, u m s ≤ υ ^ m ∧
-        ∀ R : ℕ, ∑ s ∈ Finset.range (R + 1), c m s ≤ 4 * (4 / 3) ^ R * υ ^ m) := by
-  obtain ⟨ψ, υ, hψ, hυ0, hυ1, H⟩ := contraction K
-  refine ⟨ψ, υ, hψ, hυ0, hυ1, fun c u hc hu m hm => ?_⟩
-  have key : (∀ r, 0 ≤ c m r) ∧ (∀ r, 0 ≤ u m r) ∧
-      starNorm ψ (c m) (u m) ≤ ENNReal.ofReal (υ ^ m) * starNorm ψ (c 0) (u 0) := by
-    induction m with
-    | zero => exact ⟨hc, hu, by simp⟩
-    | succ m ih =>
-      obtain ⟨i1, i2, i3⟩ := ih fun k hk => hm k (Nat.lt_succ_of_lt hk)
-      have hs := hm m (Nat.lt_succ_self m)
-      obtain ⟨n1, n2⟩ := hs.nonneg i1 i2
-      refine ⟨n1, n2, (H _ _ _ _ i1 i2 hs).trans ?_⟩
-      rw [pow_succ', ENNReal.ofReal_mul hυ0.le, mul_assoc]
-      gcongr
-  refine ⟨key.2.2, fun h1 => masses_le hψ.le (by positivity) key.1 key.2.1 (key.2.2.trans ?_)⟩
-  exact mul_le_of_le_one_right' h1
 
 /-- The choice of `R` at the end of the proof of Paper `prop:two-families`: with `R` the largest
 integer such that `(4/3)^R ≤ υ^{-m/2}`, both terms of the last bound are exponentially small in

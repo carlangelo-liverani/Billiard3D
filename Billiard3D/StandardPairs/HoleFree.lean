@@ -63,7 +63,7 @@ lemma windingNumber_eq {p : E2} {ω : Path p p} {z : E2} {c : ℂ}
   have h' : ∃ c, HasInc (fun y => toC y - toC z) ω c := ⟨c, h⟩
   rw [windingNumber, dite_eq_left h', h'.choose_spec.unique h]
 
-/-- The winding number is an integer. -/
+/-- A check of the definitions, not used in the proofs. The winding number is an integer. -/
 lemma exists_windingNumber_eq_int {p : E2} (ω : Path p p) {z : E2} (hz : ∀ t, ω t ≠ z) :
     ∃ n : ℤ, windingNumber ω z = n := by
   obtain ⟨c, hc⟩ := exists_hasInc ω hz

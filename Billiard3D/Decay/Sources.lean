@@ -265,22 +265,4 @@ theorem sources (T : Table) (c : TableConst) {a : ℝ} (ha : 0 < a) :
     refine (Real.rpow_le_rpow h5 h3 hγ.le).trans_eq ?_
     rw [← Real.rpow_mul (half_pos hs).le, inv_mul_cancel₀ hγ.ne', Real.rpow_one]
 
-/-- Paper `thm:decay` from the conclusion of `prop:two-families`, the hypothesis `Table.TwoFamilies`; see
-`decay_equi`. -/
-theorem decay_of_twoFamilies (T : Table) (c : TableConst) {a : ℝ} (ha : 0 < a) :
-    ∃ (w : WParams) (k₀ : ℕ) (C₀ : ℝ), 1 ≤ k₀ ∧ 0 < C₀ ∧
-      ∀ P₀ : Params, P₀.toTableConst = c → P₀.a = a → ∃ δ₀ > 0, ∀ P : Params,
-      P.SameBut P₀ → P.δ ≤ δ₀ → T.Adm P →
-      2 * T.cflat P.toTableConst P.a P.b P.Z P.γ ≤ P.c → 2 * P.sf⁻¹ ≤ P.Z →
-      ∀ (B : ℝ) (Nc : ℕ), 2 * C₀ ≤ B → k₀ ≤ Nc → T.TwoFamilies P w B Nc →
-      ∀ α : ℝ, 0 < α → α ≤ 1 → ∃ C > 0, ∃ θ : ℝ, 0 < θ ∧ θ < 1 ∧
-        ∀ (f g : E3 × E3 → ℝ) (F G : ℝ), HolderOn T.M α F f → HolderOn T.M α G g → ∀ n : ℕ,
-          |∫ x, f (T.F^[n] x) * g x ∂T.mu - (∫ x, f x ∂T.mu) * ∫ x, g x ∂T.mu| ≤
-            C * F * G * θ ^ n := by
-  obtain ⟨w, k₀, C₀, hk₀, hC₀, h⟩ := sources T c ha
-  refine ⟨w, k₀, C₀, hk₀, hC₀, fun P₀ h1 h2 => ?_⟩
-  obtain ⟨δ₀, hδ₀, k⟩ := h P₀ h1 h2
-  exact ⟨δ₀, hδ₀, fun P hP hδ hT hc hZ B Nc hB hN h2f α hα hα1 =>
-    Table.decay hT h2f ((k P hP hδ hT hc hZ).2 B Nc hB hN) hα hα1⟩
-
 end Billiard3D

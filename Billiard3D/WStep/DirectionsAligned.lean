@@ -11,7 +11,7 @@ Setting: `Table.ChartStep` (`Directions.lean`), a chart based at any `ξ₀` wit
 `closure D_*`, with `h < 0` if the points of `D_*` collide (`CurveWeightBoundary.lean`).
 
 * `Table.ChartExt`, `Table.ChartStep.exists_ext`: the extension `F` of `𝓕^u_G` to `S`.
-* `Table.curve_weight_dir`, `Table.curve_weight_dir_star`: Paper `eq:curve-weight`.
+* `Table.curve_weight_dir`: Paper `eq:curve-weight`.
 * `Table.aligned_point`: `|⟪n̂, T⁻¹ u_⋄⟫| ≤ C (cos φ + δ)`, proof of Paper `lem:old-boundary` (first bound).
 -/
 
@@ -138,15 +138,14 @@ end ChartExt
 hypothesis `ChartStep.near`, which gives the extension `F`, `ChartStep.exists_ext`; it is proved for a base
 point in `D_*`)** Let `S` be the set of the points of `closure D_*`, with `h < 0` if the points of `D_*`
 collide: `closure D ∩ {h < 0}` in type N with `D_* = D_c` (`starCl_Dc`), `closure D_*` if there are no
-collisions (`starCl_free`), `closure D` in type T (`starCl_T`). Let `F` be the extension of `𝓕^u_G` to `S`.
+collisions, `closure D` in type T. Let `F` be the extension of `𝓕^u_G` to `S`.
 For each Borel set `σ ⊂ S` contained in a countable union of Lipschitz curves, with unit normal `n`, hence
 unit tangent `t̂ = n^⊥`, each Borel `ρ ≥ 0` on `σ`, each unit normal `n'` of `F(σ)` and the inverse `Y` of
 `F`,
 
 `𝔓_u(F(σ)) = ∫_{F(σ)} ρ∘Y |det DY| |⟪n',u⟫| dℋ¹ = ∫_σ ρ |⟪DF t̂, u^⊥⟫| / |det DF| dℋ¹`
 
-for all `u`, with `det DY = (det DF∘Y)⁻¹`. See `curve_weight_dir_star` for `σ ⊂ D_*`, in terms of `𝓕^u_G`
-and of the density of Paper `eq:density1`. -/
+for all `u`, with `det DY = (det DF∘Y)⁻¹`. -/
 theorem curve_weight_dir (h : T.StarStep P ℓ t i z Ds) {F : E2 → E2}
     (hF : T.ChartExt P ℓ t i z Ds ξ₀ R F) {σ : Set E2} (hσ : MeasurableSet σ)
     (hσS : σ ⊆ T.starCl ℓ.toStdGraph t i z Ds) (hσc : CurveCovered σ) {n n' : E2 → E2}
@@ -195,36 +194,6 @@ lemma ChartStep.abs_det_Ups (h : T.ChartStep P ℓ t i z Ds ξ₀ R K) (hξ : ξ
       (fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) ξ).det = 1 := by
     rw [← h4]; exact (LinearMap.det_comp _ _).symm
   rw [← abs_inv]; congr 1; exact eq_inv_of_mul_eq_one_left h5
-
-/-- Paper `eq:curve-weight` for `σ ⊂ D_*`: the weight on the left is computed with the density
-`ρ∘Υ |det DΥ|` of Paper `eq:density1`. -/
-theorem curve_weight_dir_star (h : T.ChartStep P ℓ t i z Ds ξ₀ R K) {σ : Set E2}
-    (hσ : MeasurableSet σ) (hσD : σ ⊆ Ds) (hσc : CurveCovered σ) {n n' : E2 → E2}
-    (hn : IsUnitNormal σ n) (hn' : IsUnitNormal (T.Fu ℓ.toStdGraph t R ξ₀ '' σ) n')
-    {ρ : E2 → ℝ≥0∞} (hρ : Measurable (σ.indicator ρ)) (u : E2) :
-    ∫⁻ y in T.Fu ℓ.toStdGraph t R ξ₀ '' σ, ρ (T.Ups ℓ.toStdGraph t R ξ₀ Ds y) *
-        ENNReal.ofReal |(fderiv ℝ (T.Ups ℓ.toStdGraph t R ξ₀ Ds) y).det| *
-        ENNReal.ofReal |⟪n' y, u⟫| ∂μH[1] =
-      ∫⁻ x in σ, ρ x * ENNReal.ofReal
-        (|⟪fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) x (rot90 (n x)), rot90 u⟫| /
-          |(fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) x).det|) ∂μH[1] := by
-  obtain ⟨F, hF⟩ := h.exists_ext
-  have hσS := hσD.trans h.st.subset_starCl
-  have e : F '' σ = T.Fu ℓ.toStdGraph t R ξ₀ '' σ := image_congr fun x hx => hF.eqOn (hσD hx)
-  have hfd : ∀ y ∈ Ds, fderiv ℝ F y = fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) y := fun y hy =>
-    Filter.EventuallyEq.fderiv_eq (by
-      filter_upwards [h.st.isOpen.mem_nhds hy] with w hw using hF.eqOn hw)
-  have k := curve_weight_dir h.st hF hσ hσS hσc hn (e ▸ hn') hρ
-    (Y := T.Ups ℓ.toStdGraph t R ξ₀ Ds)
-    (fun x hx => by rw [hF.eqOn (hσD hx)]; exact (h.abs_det_Ups (hσD hx)).1) u
-  have hm := hF.measurableSet_image hσ hσS
-  rw [e] at k hm
-  refine Eq.trans (setLIntegral_congr_fun hm ?_) (k.trans (setLIntegral_congr_fun hσ ?_))
-  · rintro _ ⟨x, hx, rfl⟩
-    have g := h.abs_det_Ups (hσD hx)
-    simp only [g.2, g.1, hfd x (hσD hx)]
-  · intro x hx
-    simp only [hfd x (hσD hx)]
 
 /-! ## The stretched direction on the colliding side -/
 

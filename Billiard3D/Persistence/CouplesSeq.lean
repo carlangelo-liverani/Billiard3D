@@ -20,29 +20,6 @@ namespace Table
 
 variable {T : Table} {P : Params} {𝒢 𝒢' 𝒢₁ 𝒢₁' : Coll} {e h H Hp M M' : ℝ}
 
-/-- The constants of the couples can be increased. -/
-def Couples.mono (K : T.Couples P 𝒢 𝒢' e h H Hp M M') {e₁ h₁ H₁ Hp₁ M₁ M₁' : ℝ} (he0 : 0 ≤ e)
-    (he : e ≤ e₁) (hh : h ≤ h₁) (hH : H ≤ H₁) (hHp : Hp ≤ Hp₁) (hM : M ≤ M₁) (hM' : M' ≤ M₁') :
-    T.Couples P 𝒢 𝒢' e₁ h₁ H₁ Hp₁ M₁ M₁' where
-  q := K.q
-  V := K.V
-  u := K.u
-  part i j := { K.part i j with
-    holder_nonneg := (K.part i j).holder_nonneg.trans hH
-    holder := fun ξ hξ ζ hζ => ((K.part i j).holder ξ hξ ζ hζ).trans
-      (mul_le_mul_of_nonneg_right hH (Real.rpow_nonneg (norm_nonneg _) _))
-    gap_le := fun ξ hξ h0 => ((K.part i j).gap_le ξ hξ h0).trans he
-    gapB_le := fun ξ hξ h0 => ((K.part i j).gapB_le ξ hξ h0).trans hh }
-  le i j ξ hξ := (K.le i j ξ hξ).trans hM
-  hol i j ξ hξ ζ hζ := (K.hol i j ξ hξ ζ hζ).trans
-    (mul_le_mul_of_nonneg_right hHp (Real.rpow_nonneg (norm_nonneg _) _))
-  near i j ξ hξ h0 := (K.near i j ξ hξ h0).trans
-    (Real.rpow_le_rpow he0 he (by linarith [P.bet_pos]))
-  disj := K.disj
-  inj := K.inj
-  push j A hA := (K.push j A hA).trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal
-    (mul_le_mul_of_nonneg_right hM' (𝒢'.p_pos j).le)) _)
-
 lemma Couples.Dens.mono {K : T.Couples P 𝒢 𝒢' e h H Hp M M'} {G G₁ : ℝ} (hK : K.Dens G)
     (hG : G ≤ G₁) : K.Dens G₁ := fun j A hA => (hK j A hA).trans
   (mul_le_mul_left (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hG (𝒢'.p_pos j).le)) _)

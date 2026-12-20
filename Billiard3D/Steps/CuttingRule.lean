@@ -249,12 +249,12 @@ structure Charts (ℓ : StdPair) (t : ℝ) (Ds : Set E2) (ξ₀ : E2) (R : E3 �
   base_mem : ∀ U : components 𝒮, base U ∈ (U : Set E2)
   rot_eq : ∀ U : components 𝒮, rot U e3 = T.imVel ℓ.toStdGraph t (T.Ups ℓ.toStdGraph t R ξ₀ Ds (base U))
 
-/-- The data of the cutting rule exist. -/
+/-- A check of the definitions, not used in the proofs. The data of the cutting rule exist. -/
 lemma exists_cutData (T : Table) (P : Params) : Nonempty (T.CutData P) := by
   obtain ⟨c, hc, -⟩ := existsUnique_isLayerSeq (γ := P.γ) (δ := P.δ) (by linarith [P.γ_lt]) P.δ_pos
   exact ⟨{ c := c, a := 0, layers := hc, ha := fun _ => ⟨le_rfl, l₀_pos P.δ_pos⟩ }⟩
 
-/-- For each admissible step and each choice of the data, the family of the pieces exists. -/
+/-- A check of the definitions, not used in the proofs. For each admissible step and each choice of the data, the family of the pieces exists. -/
 theorem exists_isPieces (h : T.StarStep P ℓ t i z Ds) (ξ₀ : E2) (R : E3 ≃ₗᵢ[ℝ] E3)
     (𝒟 : T.CutData P) : ∃ 𝒮, T.IsPieces P ℓ t i z Ds ξ₀ R 𝒟 𝒮 := by
   rcases h.star with ⟨hN, rfl | rfl⟩ | h1

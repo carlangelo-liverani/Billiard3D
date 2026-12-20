@@ -46,11 +46,6 @@ variable {d : ℝ} {i : Fin T.k} {n p : E3}
 lemma srcZ_sub (d : ℝ) (i : Fin T.k) (n : E3) : T.srcZ d i n - T.ctr i 0 = (T.radius i + d) • n := by
   rw [srcZ, add_sub_cancel_left]
 
-lemma measurableSet_srcO (d : ℝ) (i : Fin T.k) (n : E3) : MeasurableSet (T.srcO d i n) := by
-  show MeasurableSet ({p : E3 | ‖p‖ = 1} ∩ {p | T.srcCos d i < ⟪p, n⟫})
-  exact (measurableSet_eq_fun (by fun_prop) measurable_const).inter
-    (measurableSet_lt measurable_const (by fun_prop))
-
 lemma mem_srcO_iff (hd : 0 < d) (hn : ‖n‖ = 1) :
     p ∈ T.srcO d i n ↔ ‖p‖ = 1 ∧ p ∈ T.srcDir d i n := by
   constructor
@@ -120,10 +115,6 @@ lemma Fb_src (hd : 0 < d) (hds : 2 * T.radius i * d + d ^ 2 ≤ s ^ 2) {w : Fin 
     exact k1.trans (Real.sqrt_le_iff.2 ⟨h0.le, by rw [hq]; exact hds⟩)
   have hc := hasCol_of_finiteHorizon hT (M_subset_Omega heM)
   rw [hx, Fb, Fb, hg.F_flow0 ht0 (hts.trans_lt hs) heM hc, hg.F_flow0 h0.le hs heM hc]
-
-omit hT hg h0 hs in
-lemma srcPt_eq (s d : ℝ) (i : Fin T.k) (n p : E3) :
-    T.srcPt s d i n p = flow0 s (exitAt (T.ctr i 0) (T.radius i) (T.srcZ d i n, p)) := rfl
 
 /-- `Ξ = 𝓕_♭ ∘ π_♭` on the states of the sources. -/
 lemma Xi_eq_Fb_srcPt (hd : 0 < d) (hds : 2 * T.radius i * d + d ^ 2 ≤ s ^ 2) (hn : ‖n‖ = 1)

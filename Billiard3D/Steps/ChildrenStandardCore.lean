@@ -293,9 +293,6 @@ lemma Cdens_pos (ha : 0 < a) (hb : 0 < b) (hγ : 0 < γ) : 0 < T.Cdens c a b γ 
   div_pos (add_pos_of_pos_of_nonneg (T.Cjac_pos hb) (Clog_nonneg hb))
     (sub_pos.2 (νs_rpow_lt_one ha hγ))
 
-lemma cflat_pos (ha : 0 < a) (hb : 0 < b) (hγ : 0 < γ) (hZ : 0 ≤ Z) : 0 < T.cflat c a b Z γ :=
-  mul_pos (T.Cdens_pos ha hb hγ) (by linarith)
-
 /-- If `A ≥ 𝔞_♭`, then `ν_*^γ A + (C_1+C_2)(1+Z) ≤ A`. -/
 lemma cflat_spec (ha : 0 < a) (hγ : 0 < γ) {A : ℝ} (hA : T.cflat c a b Z γ ≤ A) :
     c.νs a ^ γ * A + (T.Cjac c b + c.Clog b) * (1 + Z) ≤ A := by

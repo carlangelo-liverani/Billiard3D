@@ -164,7 +164,7 @@ theorem isStdPairOf_iff :
   · rintro ⟨⟨h1, h2⟩, h3⟩
     exact ⟨isStdPair_iff.2 ⟨h1, h3⟩, h2⟩
 
-/-- `ℓ` is an initial-standard pair iff `(D,G) ∈ Γ₊` and `ρ ∈ P.densities G`. -/
+/-- A check of the definitions, not used in the proofs. `ℓ` is an initial-standard pair iff `(D,G) ∈ Γ₊` and `ρ ∈ P.densities G`. -/
 theorem isInitialPairOf_iff :
     P.IsInitialPairOf T ℓ ↔ ℓ.toStdGraph ∈ P.ΓplusOf T ∧ ℓ.ρ ∈ P.densities ℓ.toStdGraph :=
   ⟨fun h => ⟨⟨h.graph, h.inConfig⟩, h.density⟩, fun h => ⟨⟨h.1.1, h.2⟩, h.1.2⟩⟩

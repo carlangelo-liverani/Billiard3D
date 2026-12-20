@@ -69,9 +69,6 @@ lemma tanCos_nonneg (hr : 0 < r) : 0 ≤ tanCos c r y := by unfold tanCos; posit
 lemma colTime_eq_tanTau (hr : 0 < r) (hp : ‖y.2‖ = 1) : colTime c r y = tanTau c r y := by
   rw [colTime, tanTau, mul_tanCos hr, colDisc_eq_neg_tanH hp, hp, tanS]; ring
 
-lemma colPoint_eq_tanPoint (hr : 0 < r) (hp : ‖y.2‖ = 1) : colPoint c r y = tanPoint c r y := by
-  rw [colPoint, tanPoint, colTime_eq_tanTau hr hp]
-
 /-- The distance from the centre along the line: `‖q + s p‖² - κ⁻² = h + (s + ⟪q,p⟫)²`. -/
 lemma norm_line_sq (hp : ‖y.2‖ = 1) (s : ℝ) :
     ‖y.1 + s • y.2 - c‖ ^ 2 - r ^ 2 = tanH c r y + (s + tanS c y) ^ 2 := by
@@ -80,7 +77,7 @@ lemma norm_line_sq (hp : ‖y.2‖ = 1) (s : ℝ) :
     sq_abs, tanH_eq hp, ← tanS]
   ring
 
-/-- `‖q_⊥‖` is the distance between the line `q + ℝ p` and the centre, and it is attained at the
+/-- Remark, not used in the proofs. `‖q_⊥‖` is the distance between the line `q + ℝ p` and the centre, and it is attained at the
 time `-⟪q,p⟫` (remark after Paper `eq:hdef`). -/
 theorem norm_tanPerp_le (hp : ‖y.2‖ = 1) :
     ‖y.1 + (-tanS c y) • y.2 - c‖ = ‖tanPerp c y‖ ∧
@@ -91,7 +88,7 @@ theorem norm_tanPerp_le (hp : ‖y.2‖ = 1) :
   rw [tanH] at this
   nlinarith [sq_nonneg (s + tanS c y)]
 
-/-- The remark after Paper `eq:hdef`: the line `q + ℝ p` enters the open ball of radius
+/-- Remark, not used in the proofs. The remark after Paper `eq:hdef`: the line `q + ℝ p` enters the open ball of radius
 `r = κ⁻¹` iff `h < 0`; it is tangent to the sphere (it touches the closed ball in exactly one
 point, on the sphere) iff `h = 0`; it misses the closed ball iff `h > 0`. -/
 theorem line_ball (hr : 0 < r) (hp : ‖y.2‖ = 1) :
@@ -190,7 +187,7 @@ theorem Hit.tangent_iff (h : Hit c r x) (hr : 0 < r) (hp : ‖x.2‖ = 1) :
   rw [lt_iff_le_and_ne, lt_iff_le_and_ne, Ne, Ne, h0]
   exact ⟨fun a => ⟨h1, a.2⟩, fun a => ⟨h.inner_normal_nonpos, a.2⟩⟩
 
-/-- A point outside the obstacle collides with it in the future (possibly tangentially) iff `h ≤ 0`
+/-- Remark, not used in the proofs. A point outside the obstacle collides with it in the future (possibly tangentially) iff `h ≤ 0`
 and `⟪q,p⟫ ≤ 0`. (Paper, after `eq:hdef`, mentions only the sign of `h`: the condition
 `⟪q,p⟫ ≤ 0`, the obstacle lies ahead, is needed.) -/
 theorem nonempty_hit_iff (hr : 0 < r) (hp : ‖x.2‖ = 1) (hq : r ≤ ‖x.1 - c‖) :

@@ -210,7 +210,7 @@ lemma SepBound.sigma_out (h0 : 0 < s) (hs : s < τmin) {z : E3 × E3} (hz : z �
 lemma SepBound.F_flow0 (h0 : 0 ≤ s) (hs : s < τmin) {x : E3 × E3} (hx : x ∈ T.M)
     (hc : T.HasCol x) : T.F (flow0 s x) = T.F x := post_flow0 h0 (hg.not_colBy hx hs) hc
 
-/-- `𝓕_♭ ∘ Φ_s = Φ_s ∘ 𝓕` on `𝓜`. -/
+/-- Remark, not used in the proofs. `𝓕_♭ ∘ Φ_s = Φ_s ∘ 𝓕` on `𝓜`. -/
 theorem SepBound.Fb_flow (h0 : 0 ≤ s) (hs : s < τmin) {x : E3 × E3} (hx : x ∈ T.M)
     (hc : T.HasCol x) : T.Fb s (T.flow s x) = T.flow s (T.F x) := by
   rw [Fb, hg.flow_eq hs hx, hg.F_flow0 h0 hs hx hc]
@@ -682,7 +682,7 @@ theorem SepBound.isClosed_sigma {τmin s : ℝ} (hg : T.SepBound τmin) (hs : s 
 
 /-! ## `𝓕_♭` is the Poincaré map -/
 
-/-- Let `z ∈ Σ_♭` have a collision and no tangential contact before it. Then `𝓕_♭ z` is the point of
+/-- Remark, not used in the proofs. Let `z ∈ Σ_♭` have a collision and no tangential contact before it. Then `𝓕_♭ z` is the point of
 the first return of the orbit to `Σ_♭`, at the time `τ(z) + s`. Without the hypothesis on the
 tangential contacts this is false: see `SepBound.early_return`. -/
 theorem SepBound.first_return {τmin s : ℝ} (hg : T.SepBound τmin) (h0 : 0 < s) (hs : s < τmin)
@@ -743,7 +743,7 @@ theorem SepBound.first_return {τmin s : ℝ} (hg : T.SepBound τmin) (h0 : 0 < 
         rw [norm_smul, hp, Real.norm_eq_abs, abs_neg, abs_of_pos (by linarith), mul_one]
       linarith
 
-/-- If `z ∈ Σ_♭` has a tangential contact before its next collision, then the orbit returns to
+/-- Remark, not used in the proofs. If `z ∈ Σ_♭` has a tangential contact before its next collision, then the orbit returns to
 `Σ_♭` strictly before the time `τ(z) + s` of `𝓕_♭ z`, because `𝓜` contains the states with
 `⟪p,n⟫ = 0`. The point `y` of this return has the same image as `z`: `𝓕_♭` is not injective
 on `Σ_♭`. -/

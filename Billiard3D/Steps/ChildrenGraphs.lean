@@ -402,17 +402,6 @@ lemma StarStep.isBounded_Fu (h : T.StarStep P ℓ t i z Ds) (R : E3 ≃ₗᵢ[�
   rw [R.symm.norm_map, e]
   exact (norm_add_le _ _).trans (add_le_add_left ((norm_add_le _ _).trans (add_le_add h1 h2)) _)
 
-/-- The map `F = 𝓕^u_G`, in the chart based at a point `ξ₁ ∈ D_*`, satisfies the hypotheses of
-`Table.children_graphs`, with `K = ν⁻¹`. -/
-lemma StarStep.Fu_props (h : T.StarStep P ℓ t i z Ds) {R : E3 ≃ₗᵢ[ℝ] E3} {ξ₁ : E2} (hξ₁ : ξ₁ ∈ Ds)
-    (hR : R e3 = T.imVel ℓ.toStdGraph t ξ₁) :
-    (∀ ξ ∈ Ds, ContDiffAt ℝ 1 (T.Fu ℓ.toStdGraph t R ξ₁) ξ) ∧ 0 < (P.νe P.a)⁻¹ ∧
-    (∀ ξ ∈ Ds, ∀ ξ' ∈ Ds, (P.νe P.a)⁻¹ * ‖ξ' - ξ‖ ≤
-      ‖T.Fu ℓ.toStdGraph t R ξ₁ ξ' - T.Fu ℓ.toStdGraph t R ξ₁ ξ‖) ∧
-    Bornology.IsBounded (T.Fu ℓ.toStdGraph t R ξ₁ '' Ds) :=
-  ⟨fun _ hξ => h.contDiffAt_Fu hξ, inv_pos.2 (P.νe_pos P.a_pos),
-    fun _ hξ _ hξ' => h.expansion_bound hξ₁ hR hξ hξ', h.isBounded_Fu R ξ₁⟩
-
 variable {W : StdGraph} {ξ : E2}
 
 /-- `c < cos φ` if and only if `h < -(κ⁻¹c)²`, for `c ≥ 0`. -/

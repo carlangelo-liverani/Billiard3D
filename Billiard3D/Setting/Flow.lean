@@ -596,14 +596,6 @@ theorem flow_eq_hit_state {t : ℝ} {x : E3 × E3} {i : Fin T.k} {z : Fin 3 → 
   rw [flow_of_colBy (n := 0) h hn, flow_eq_flow0 hn, post_eq hc]
   simp [Hit.state, flow0]
 
-/-- The same, in existential form. -/
-theorem exists_hit_flow_eq {t : ℝ} {x : E3 × E3} (h : T.ColBy x t)
-    (hn : ¬ T.ColBy (T.post x) (t - T.tau1 x)) :
-    ∃ (i : Fin T.k) (z : Fin 3 → ℤ) (h : Hit (T.ctr i z) (T.radius i) x),
-      h.τ = T.tau1 x ∧ T.flow t x = h.state t := by
-  obtain ⟨i, z, hc⟩ := isCol_tau1 h.1
-  exact ⟨i, z, hit hc, rfl, flow_eq_hit_state hc h.2 hn⟩
-
 /-! ## Invariance of the phase space -/
 
 lemma post_mem_Omega {x : E3 × E3} (h : T.HasCol x) (hp : ‖x.2‖ = 1) : T.post x ∈ T.Omega :=

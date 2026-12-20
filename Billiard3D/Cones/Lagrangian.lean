@@ -67,7 +67,7 @@ lemma injective_id_add_smul {B : E →ₗ[ℝ] E} {t : ℝ} (ht : 0 ≤ t)
   have : ‖w‖ ^ 2 = 0 := by nlinarith [hB w, mul_nonneg ht (hB w), sq_nonneg ‖w‖]
   simpa using this
 
-/-- In finite dimension, `w ↦ w + t B w` is bijective, so `𝐔_t(B)` is well defined. -/
+/-- A check of the definitions, not used in the proofs. In finite dimension, `w ↦ w + t B w` is bijective, so `𝐔_t(B)` is well defined. -/
 lemma bijective_id_add_smul [FiniteDimensional ℝ E] {B : E →ₗ[ℝ] E} {t : ℝ} (ht : 0 ≤ t)
     (hB : ∀ w, 0 ≤ ⟪B w, w⟫) : Function.Bijective ((LinearMap.id : E →ₗ[ℝ] E) + t • B) :=
   (LinearMap.injective_iff_surjective.mp (injective_id_add_smul ht hB)) |>
@@ -79,16 +79,5 @@ lemma norm_le_norm_proj {p n v : E} (hv : ⟪v, p⟫ = 0) :
   apply le_of_sq_le_sq _ (norm_nonneg _)
   rw [@norm_sub_sq_real, inner_smul_right, hv, norm_smul]
   nlinarith [sq_nonneg (‖(⟪v, n⟫ / ⟪p, n⟫)‖ * ‖p‖)]
-
-/-- Abstract form of the `𝐊` part of Lemma `eq:bound`; the full statement is `Kop_bound` in `FlowDerivative.lean`. Abstract form: if `𝓡` is an isometry, `B ≥ b Id` and
-`‖P v‖ ≥ ‖v‖` (true for `P = Π(q₊,p₊)` on `p₊^⊥`, by `norm_le_norm_proj`), then
-`⟪𝓡 v, B 𝓡 v⟫ + c ‖P v‖² ≥ (b + c) ‖v‖²` for `c = 2κ cos φ ≥ 0`. -/
-theorem K_bound {B : E →ₗ[ℝ] E} {R P : E → E} {b c : ℝ} (hc : 0 ≤ c)
-    (hR : ∀ v, ‖R v‖ = ‖v‖) (hB : ∀ w, b * ‖w‖ ^ 2 ≤ ⟪B w, w⟫) (v : E) (hP : ‖v‖ ≤ ‖P v‖) :
-    (b + c) * ‖v‖ ^ 2 ≤ ⟪B (R v), R v⟫ + c * ‖P v‖ ^ 2 := by
-  have h1 := hB (R v)
-  rw [hR] at h1
-  have h2 : ‖v‖ ^ 2 ≤ ‖P v‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hP 2
-  nlinarith [mul_le_mul_of_nonneg_left h2 hc]
 
 end Billiard3D

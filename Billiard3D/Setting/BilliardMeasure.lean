@@ -437,7 +437,7 @@ lemma lintegral_F_lift (hT : T.FiniteHorizon) {f : E3 × E3 → ℝ≥0∞} (hf 
   · exact fun a => (((hf.comp measurable_F).comp measurable_exitAt).indicator
       measurableSet_meets).aemeasurable
 
-/-- The billiard map preserves the measure `⟪p,n(q)⟫ dA(q) dω(p)`, on the periodic
+/-- Remark, not used in the proofs. The billiard map preserves the measure `⟪p,n(q)⟫ dA(q) dω(p)`, on the periodic
 lift of `𝓜`. -/
 theorem measurePreserving_F (hT : T.FiniteHorizon) :
     MeasurePreserving T.F T.liftMeasure T.liftMeasure := by

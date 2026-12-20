@@ -13,8 +13,8 @@ curves, where `S = T.starCl ℓ t i z D_*` is the set of the points of `closure 
 points of `D_*` collide:
 
 * type N, `D_* = D_c`: `S = closure D ∩ {h < 0}` (`Table.starCl_Dc`);
-* no collision (type N with `D_* = D_f`, type F): `S = closure D_*` (`Table.starCl_free`);
-* type T: `S = closure D` (`Table.starCl_T`).
+* no collision (type N with `D_* = D_f`, type F): `S = closure D_*`;
+* type T: `S = closure D`.
 
 Proof, as in the paper: `S` is the increasing union of the compact sets `K_n = {h ≤ -1/(n+1)}` (`K_n = S` if
 there are no collisions); near `K_n` the map `𝓕^u_G` extends to a `𝒞¹` diffeomorphism.
@@ -83,11 +83,6 @@ def starCl (T : Table) (W : StdGraph) (t : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ
 def starK (T : Table) (W : StdGraph) (t : ℝ) (i : Fin T.k) (z : Fin 3 → ℤ) (Ds : Set E2) (n : ℕ) :
     Set E2 :=
   {x ∈ closure Ds | (∃ ξ ∈ Ds, T.ColBy (W.phase ξ) t) → T.hAt W i z x ≤ -(1 / ((n : ℝ) + 1))}
-
-lemma starCl_free {W : StdGraph} (hF : ∀ ξ ∈ Ds, ¬ T.ColBy (W.phase ξ) t) :
-    T.starCl W t i z Ds = closure Ds := by
-  ext x
-  exact ⟨fun h => h.1, fun h => ⟨h, fun ⟨ξ, hξ, hc⟩ => absurd hc (hF ξ hξ)⟩⟩
 
 namespace StarStep
 
@@ -298,33 +293,12 @@ lemma starCl_Dc (hN : T.TypeN ℓ.toStdGraph P.δ t i z) (hDs : Ds = T.Dc ℓ.to
     (Filter.inter_mem hU (hH.eventually_lt_const k.2))
   exact ⟨y, hy.1, hyD, hy.2⟩
 
-/-- Type T: `S = closure D`. -/
-lemma starCl_T (hT : T.TypeT ℓ.toStdGraph P.δ t i z) :
-    T.starCl ℓ.toStdGraph t i z Ds = closure ℓ.D := by
-  have hDs : Ds = ℓ.D := by
-    have htc := T.types_cases ℓ.toStdGraph P.δ t i z
-    rcases h.star with ⟨k, -⟩ | ⟨-, k⟩
-    · tauto
-    · exact k
-  have hc := continuousOn_hAt_closure (T := T) (i := i) (z := z) h.gen
-  have hbd : BddAbove (T.hAt ℓ.toStdGraph i z '' ℓ.D) :=
-    ((h.gen.graph.admissible.isBounded.isCompact_closure.image_of_continuousOn
-      hc).bddAbove).mono (image_mono subset_closure)
-  ext x
-  refine ⟨fun k => hDs ▸ k.1, fun k => ⟨hDs.symm ▸ k, fun _ => ?_⟩⟩
-  have hne : NeBot (𝓝[ℓ.D] x) := mem_closure_iff_nhdsWithin_neBot.1 k
-  have h1 : T.hAt ℓ.toStdGraph i z x ≤ -P.δ :=
-    le_of_tendsto ((hc x k).mono_left (nhdsWithin_mono _ subset_closure)) (by
-      filter_upwards [self_mem_nhdsWithin] with y hy using
-        (le_csSup hbd ⟨y, hy, rfl⟩).trans hT.2.le)
-  linarith [P.δ_pos]
-
 end Types
 
 /-- **Paper `sec:pieces` (part 1 of 3: the paragraph "Extension to the boundary")** Paper `eq:curve-weight`,
 `eq:crushing-all` and `eq:crushing` up to the boundary. In the setting of `Table.crushing`, let
 `S = T.starCl ℓ t i z D_*` be the set of the points of `closure D_*`, with `h < 0` if the points of `D_*`
-collide (see `starCl_Dc`, `starCl_free`, `starCl_T` for the types of step). There is a map `F` that
+collide (see `starCl_Dc` for type N). There is a map `F` that
 coincides with `𝓕^u_G` on `D_*`, is `𝒞¹` near each point of `S`, and satisfies the bound of the paper
 `lem:expansion` on `S` (on `S ⊂ closure D_*`, `F` and `DF` are determined by `𝓕^u_G`), such that:
 

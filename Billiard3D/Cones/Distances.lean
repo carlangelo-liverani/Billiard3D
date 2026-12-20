@@ -154,15 +154,6 @@ lemma time_nonneg (hc : ItinChain t x x' y y') : 0 ≤ t := by
   | free s hs _ ih => linarith
   | hit c r hr h h' s hs hs' _ ih => linarith [h.τ_nonneg]
 
-/-- Velocities stay of norm one along a chain. -/
-lemma norm_snd (hc : ItinChain t x x' y y') :
-    ‖x.2‖ = 1 → ‖x'.2‖ = 1 → ‖y.2‖ = 1 ∧ ‖y'.2‖ = 1 := by
-  induction hc with
-  | nil => exact fun hp hp' => ⟨hp, hp'⟩
-  | free s hs _ ih => exact fun hp hp' => ih hp hp'
-  | hit c r hr h h' s hs hs' _ ih =>
-    exact fun hp hp' => ih (h.norm_pout hr hp) (h'.norm_pout hr hp')
-
 /-- `𝔪` does not decrease along a chain (**Paper `eq:no-collision-global-cones`** and
 **Paper `lem:secant`**, iterated). -/
 lemma fm_le (hc : ItinChain t x x' y y') :

@@ -27,9 +27,6 @@ namespace Billiard3D
 
 /-! ## Elementary properties of densities -/
 
-lemma HasDensity.unique {E : Set E2} {x : E2} {s t : ℝ} (h : HasDensity E x s)
-    (h' : HasDensity E x t) : s = t := tendsto_nhds_unique h h'
-
 lemma volume_inter_ball_ne_top (E : Set E2) (x : E2) (r : ℝ) : volume (E ∩ ball x r) ≠ ∞ :=
   ne_top_of_le_ne_top measure_ball_lt_top.ne (measure_mono inter_subset_right)
 

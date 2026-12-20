@@ -115,7 +115,7 @@ lemma inner_projAdjOp_left (n p u v : E) : ⟪projAdjOp n p u, v⟫ = ⟪u, proj
     real_inner_smul_left, real_inner_smul_right, real_inner_comm n v]
   ring
 
-/-- In finite dimension `projAdjOp n p` is Mathlib's adjoint of `projOp n p`. -/
+/-- A check of the definitions, not used in the proofs. In finite dimension `projAdjOp n p` is Mathlib's adjoint of `projOp n p`. -/
 lemma projAdjOp_eq_adjoint [FiniteDimensional ℝ E] (n p : E) :
     projAdjOp n p = LinearMap.adjoint (projOp n p) :=
   (LinearMap.eq_adjoint_iff _ _).2 (inner_projAdjOp_left n p)
@@ -365,7 +365,7 @@ lemma eta_plus (hn : ‖n‖ = 1) (hp : ‖p‖ = 1) {e : E} {s : ℝ} (he : ‖
       ring
     linarith
 
-/-- Existence of `η̂` when `φ ≠ 0` (Paper: `η̂ = η / sin φ`, `sin φ = ‖η‖`). -/
+/-- Remark, not used in the proofs. Existence of `η̂` when `φ ≠ 0` (Paper: `η̂ = η / sin φ`, `sin φ = ‖η‖`). -/
 lemma exists_etaHat (hp : ‖p‖ = 1) (h0 : n + (-⟪p, n⟫) • p ≠ 0) :
     ∃ (e : E) (s : ℝ), 0 < s ∧ ‖e‖ = 1 ∧ ⟪e, p⟫ = 0 ∧ n = s • e - (-⟪p, n⟫) • p := by
   have hs : 0 < ‖n + (-⟪p, n⟫) • p‖ := norm_pos_iff.2 h0
@@ -376,7 +376,7 @@ lemma exists_etaHat (hp : ‖p‖ = 1) (h0 : n + (-⟪p, n⟫) • p ≠ 0) :
     ring
   · rw [smul_smul, mul_inv_cancel₀ hs.ne', one_smul]; abel
 
-/-- The differential in the adapted coordinates: the anisotropy described after Paper
+/-- Remark, not used in the proofs. The differential in the adapted coordinates: the anisotropy described after Paper
 `lem:phit_differential`, as a consequence of `lem:aa`. Let `n = sin φ η̂ - cos φ p` with
 `η̂` a unit vector orthogonal to `p` (if `φ = 0`, `η̂` is any such vector), `cos φ = -⟪p,n⟫ > 0`,
 `η̂₊ = 𝓡 η̂`, `p₊ = 𝓡 p`. If `δq = a η̂ + b`, `δp = α η̂ + β` with `b, β ⊥ n, p`, then the

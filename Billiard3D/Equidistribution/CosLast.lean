@@ -181,14 +181,6 @@ theorem cm_lipschitz : ∃ L, 0 < L ∧ ∀ z ∈ T.Sigma s, ∀ z' ∈ T.Sigma 
         cm_le_one hg hs hz']
     linarith
 
-include hg hs in
-omit h0 in
-lemma lastObs_inner_nonneg {z : E3 × E3} (hz : z ∈ T.Sigma s) {i : Fin T.k} {w : Fin 3 → ℤ}
-    (h : T.LastObs s z i w) : 0 ≤ ⟪z.2, (flow0 (-s) z).1 - T.ctr i w⟫ := by
-  obtain ⟨-, j, v, h', h''⟩ := mem_sigma_lastObs hg hs hz
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (obstacle_unique h h')
-  exact h''
-
 lemma flow0_neg_flow0 (x : E3 × E3) : flow0 (-s) (flow0 s x) = x := by
   rw [flow0_flow0, add_neg_cancel, flow0_zero']
 

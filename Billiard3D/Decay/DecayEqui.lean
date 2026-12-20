@@ -111,7 +111,7 @@ theorem decay_equi (T : Table) (c : TableConst) {a : ℝ} (ha : 0 < a) :
 def Table.EquiAssumption (T : Table) (P : Params) (w : WParams) (B : ℝ) (ε' : ℝ → ℝ) : Prop :=
   ∃ cE, 0 < cE ∧ cE ≤ 1 ∧ ∃ ε, 0 < ε ∧ ε ≤ ε' cE ∧ T.Equi P w B cE ε
 
-/-- Paper `thm:decay` in the form of the paper: there is a positive function `ε'` of `c_E` such that Paper
+/-- A check of the definitions, not used in the proofs. Paper `thm:decay` in the form of the paper: there is a positive function `ε'` of `c_E` such that Paper
 `ass:EN` (`Table.EquiAssumption`) for this function gives the exponential mixing. -/
 theorem decay_of_assumption (T : Table) (c : TableConst) {a : ℝ} (ha : 0 < a) :
     ∃ (w : WParams) (k₀ : ℕ) (C₀ : ℝ), 1 ≤ k₀ ∧ 0 < C₀ ∧

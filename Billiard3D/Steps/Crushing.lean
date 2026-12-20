@@ -16,7 +16,6 @@ public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 * `Table.crushing`: the second bounds of `eq:crushing-all` and `eq:crushing` (Paper `lem:crushing`).
 * `Table.curve_weight`: Paper `eq:curve-weight`, for Borel subsets of countable unions of Lipschitz
   curves.
-* `Table.crushing_curve`: the two together.
 
 Constants, depending only on the table and on the cone `(a,b)`: `ν = c.νe a`, `T.Ccr c a b` and the
 threshold `T.δcr c a b` for `δ`.
@@ -565,53 +564,6 @@ theorem curve_weight {σ : Set E2} (hσ : MeasurableSet σ) (hσD : σ ⊆ Ds) (
   rw [hg, indicator_of_mem (mem_image_of_mem F hxD), show Y (F x) = x from hS.Ups_Fu hξ₀ hR hxD, h2,
     mul_assoc, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity), div_eq_mul_inv,
     mul_comm _ |_|⁻¹]
-
-/-- The crushing law for the weight of a curve `σ ⊂ D_*`, with the new density `ρ_1` of the paper
-`eq:density1`: `𝔓_1(𝓕^u_G(σ)) ≤ ν 𝔓(σ)` and, for a step of type N and `σ ⊂ D_c`,
-`𝔓_1(𝓕^u_G(σ)) ≤ ∫_σ ρ (ν |⟪t̂,ς̂_G⟫| + C cos φ) dℋ¹`, with `t̂ = n^⊥` the unit tangent of `σ`. -/
-theorem crushing_curve {σ : Set E2} (hσ : MeasurableSet σ) (hσD : σ ⊆ Ds) (hσc : CurveCovered σ)
-    {n : E2 → E2} (hn : IsUnitNormal σ n) :
-    ∫⁻ y in T.Fu ℓ.toStdGraph t R ξ₀ '' σ, ENNReal.ofReal ((T.imPair t R ξ₀ Ds ℓ).ρ y) ∂μH[1] ≤
-        ENNReal.ofReal (P.νe P.a) * ∫⁻ x in σ, ENNReal.ofReal (ℓ.ρ x) ∂μH[1] ∧
-    (T.TypeN ℓ.toStdGraph P.δ t i z → σ ⊆ T.Dc ℓ.toStdGraph i z →
-      ∫⁻ y in T.Fu ℓ.toStdGraph t R ξ₀ '' σ, ENNReal.ofReal ((T.imPair t R ξ₀ Ds ℓ).ρ y) ∂μH[1] ≤
-        ∫⁻ x in σ, ENNReal.ofReal (ℓ.ρ x *
-          (P.νe P.a * |⟪rot90 (n x), T.unitNormal ℓ.toStdGraph i z x⟫| +
-            T.Ccr P.toTableConst P.a P.b * T.cosAt ℓ.toStdGraph i z x)) ∂μH[1]) := by
-  classical
-  have hS : T.StarStep P ℓ t i z Ds :=
-    ⟨hP, hℓ, (hδ.trans (min_le_left _ _)).trans (min_le_left _ _), hs, hD⟩
-  obtain ⟨-, ⟨hν, -⟩, hlaw⟩ := crushing hP hℓ hδ hs hD hξ₀ hR
-  have hpos : ∀ x ∈ Ds, 0 < ℓ.ρ x := fun x hx => hℓ.ρ_pos x (hS.subset hx)
-  have hρm : Measurable (Ds.indicator fun x => ENNReal.ofReal (ℓ.ρ x)) := by
-    rw [← piecewise_eq_indicator]
-    exact ContinuousOn.measurable_piecewise (ENNReal.continuous_ofReal.comp_continuousOn
-      (hℓ.continuousOn_ρ.mono hS.subset)) continuousOn_const hS.isOpen.measurableSet
-  have hw := curve_weight hP hℓ hδ hs hD hξ₀ hR hσ hσD hσc hn hρm
-  have himm : MeasurableSet (T.Fu ℓ.toStdGraph t R ξ₀ '' σ) :=
-    hσ.image_of_continuousOn_injOn
-      (fun x hx => (hS.contDiffAt_Fu (hσD hx)).continuousAt.continuousWithinAt)
-      ((hS.diffeo hξ₀ hR).1.mono hσD)
-  have e1 : ∫⁻ y in T.Fu ℓ.toStdGraph t R ξ₀ '' σ,
-        ENNReal.ofReal ((T.imPair t R ξ₀ Ds ℓ).ρ y) ∂μH[1] =
-      ∫⁻ x in σ, ENNReal.ofReal (ℓ.ρ x) *
-        ENNReal.ofReal (‖fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) x (rot90 (n x))‖ /
-          |(fderiv ℝ (T.Fu ℓ.toStdGraph t R ξ₀) x).det|) ∂μH[1] := by
-    rw [← hw]
-    refine setLIntegral_congr_fun himm fun y hy => ?_
-    rw [← ENNReal.ofReal_mul (hpos _ (StarStep.Ups_mem (image_mono hσD hy))).le]
-    rfl
-  have hun : ∀ x, ‖rot90 (n x)‖ = 1 := fun x => (norm_rot90 _).trans (hn.norm_eq_one x)
-  rw [e1]
-  refine ⟨?_, fun hN hσc' => ?_⟩
-  · rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine setLIntegral_mono' hσ fun x hx => ?_
-    rw [mul_comm]
-    exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (hlaw x (hσD hx) _ (hun x)).1.2) _
-  · refine setLIntegral_mono' hσ fun x hx => ?_
-    rw [← ENNReal.ofReal_mul (hpos x (hσD hx)).le]
-    exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
-      ((hlaw x (hσD hx) _ (hun x)).2 hN (hσc' hx)).2 (hpos x (hσD hx)).le)
 
 end Law
 

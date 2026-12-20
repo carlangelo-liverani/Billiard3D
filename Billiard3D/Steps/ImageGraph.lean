@@ -374,7 +374,7 @@ lemma contDiffAt_imGraph (hζ : ζ ∈ T.Fu ℓ.toStdGraph t R ξ₀ '' Ds) :
 
 end StarStep
 
-/-- For each `ξ₀ ∈ D_*` there is an isometry `R` with `R e₃ = p(t,ξ₀)`, i.e. a chart based at `ξ₀`. -/
+/-- A check of the definitions, not used in the proofs. For each `ξ₀ ∈ D_*` there is an isometry `R` with `R e₃ = p(t,ξ₀)`, i.e. a chart based at `ξ₀`. -/
 lemma StarStep.exists_chart (h : T.StarStep P ℓ t i z Ds) {ξ₀ : E2} (hξ₀ : ξ₀ ∈ Ds) :
     ∃ R : E3 ≃ₗᵢ[ℝ] E3, R e3 = T.imVel ℓ.toStdGraph t ξ₀ := exists_rot (h.norm_imVel hξ₀)
 

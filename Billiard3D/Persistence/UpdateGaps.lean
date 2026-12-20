@@ -6,7 +6,7 @@ public import Billiard3D.Persistence.MismatchBack
 /-!
 # One collision of a coupling, with the gaps (Paper `lem:update`)
 
-`update_le` (`Update.lean`) together with the bounds of `lem:one-collision` for the gaps at
+`update_hat` (`Update.lean`) together with the bounds of `lem:one-collision` for the gaps at
 the points `𝓕_♭x` where the update is positive.
 -/
 

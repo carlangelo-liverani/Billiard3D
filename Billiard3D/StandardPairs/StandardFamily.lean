@@ -18,12 +18,11 @@ then immediate to:
 * take disjoint unions: `Coll.iUnion F`, with index type `Σ j, (F j).ι`;
 * rescale the weights: `𝒢.smul c`;
 * replace each pair of `𝒢` by a family: `𝒢.bind F`, with weights `p_i p'_{ij}` (the pushforward of a
-  family by a map that cuts each pair in countably many children);
-* split a family: `𝒢.restrict s`, for a set `s` of indices.
+  family by a map that cuts each pair in countably many children).
 
 The functionals of a family are sums `𝒢.sum f = ∑_i p_i f(ℓ_i)` in `[0,∞]`, so there are no
-questions of summability, and `sum_iUnion`, `sum_smul`, `sum_bind`, `sum_restrict_add_compl` hold
-for all of them: `𝒢.mass`, `𝒢.bdry` = `𝔓(𝒢)`, `𝒢.dirBdry u` = `𝔓_u(𝒢)`, `𝒢.W w` = `W(𝒢)`,
+questions of summability, and `sum_iUnion`, `sum_smul`, `sum_bind` hold
+for all of them: `𝒢.mass`, `𝒢.bdry` = `𝔓(𝒢)`, `𝒢.W w` = `W(𝒢)`,
 `𝒢.layer ε` = `|∂_ε 𝒢|`. The measure `μ_𝒢` is `𝒢.meas`.
 -/
 
@@ -59,9 +58,6 @@ include h
 lemma measurableSet_layer (ε : ℝ) : MeasurableSet (ℓ.layer ε) :=
   h.graph.isOpen.measurableSet.inter
     ((isClosed_le (Metric.continuous_infDist_pt _) continuous_const).measurableSet)
-
-lemma layerMass_nonneg (ε : ℝ) : 0 ≤ ℓ.layerMass ε :=
-  setIntegral_nonneg (h.measurableSet_layer ε) fun ξ hξ => (h.ρ_pos ξ hξ.1).le
 
 /-- The boundary of the domain of a pair is connected. -/
 lemma isConnected_frontier : IsConnected (frontier ℓ.D) :=
@@ -157,9 +153,6 @@ def mass : ℝ≥0∞ := 𝒢.sum fun _ => 1
 /-- `𝔓(𝒢) = ∑ p_i 𝔓(ℓ_i)`. -/
 def bdry : ℝ≥0∞ := 𝒢.sum fun ℓ => ENNReal.ofReal ℓ.bdry
 
-/-- `𝔓_u(𝒢) = ∑ p_i 𝔓_u(ℓ_i)`. -/
-def dirBdry (u : E2) : ℝ≥0∞ := 𝒢.sum fun ℓ => ENNReal.ofReal (ℓ.dirBdry u)
-
 /-- **Paper `eq:new-idea`** `W(𝒢) = ∑ p_i W(ℓ_i)`, `W(ℓ) = 𝔓(ℓ) + Λ min_u 𝔓_u(ℓ)`. -/
 def W (w : WParams) : ℝ≥0∞ := 𝒢.sum fun ℓ => ENNReal.ofReal (w.pairW ℓ)
 
@@ -186,10 +179,6 @@ def union (𝒢' : Coll) : Coll := iUnion fun b : Bool => cond b 𝒢 𝒢'
 
 /-- Each pair `ℓ_i` of `𝒢` is replaced by the collection `F i`, with weights multiplied by `p_i`. -/
 def bind (F : 𝒢.ι → Coll) : Coll := iUnion fun i => (F i).smul (𝒢.p i) (𝒢.p_pos i)
-
-/-- The part of the collection with index in `s`. -/
-def restrict (s : Set 𝒢.ι) : Coll :=
-  ⟨s, fun i => 𝒢.p i, fun i => 𝒢.pair i, fun i => 𝒢.p_pos i⟩
 
 variable {𝒢}
 
@@ -225,34 +214,15 @@ lemma sum_bind (F : 𝒢.ι → Coll) (f : StdPair → ℝ≥0∞) :
   rw [bind, sum_iUnion]
   exact tsum_congr fun i => sum_smul _ _
 
-lemma sum_restrict_add_compl (s : Set 𝒢.ι) (f : StdPair → ℝ≥0∞) :
-    (𝒢.restrict s).sum f + (𝒢.restrict sᶜ).sum f = 𝒢.sum f :=
-  CompleteLattice.summable.tsum_add_tsum_compl (f := fun i => ENNReal.ofReal (𝒢.p i) * f (𝒢.pair i))
-    CompleteLattice.summable
-
 /-- `W({(1,ℓ)}) = W(ℓ)`. -/
 @[simp] lemma W_single (w : WParams) (ℓ : StdPair) :
     (single ℓ).W w = ENNReal.ofReal (w.pairW ℓ) := sum_single _ _
-
-/-- `W` is additive over collections. -/
-lemma W_iUnion (w : WParams) {J : Type} [Countable J] (F : J → Coll) :
-    (iUnion F).W w = ∑' j, (F j).W w := sum_iUnion _ _
 
 lemma W_union (w : WParams) (𝒢' : Coll) : (𝒢.union 𝒢').W w = 𝒢.W w + 𝒢'.W w := sum_union _ _
 
 /-- If each pair of `𝒢` is replaced by a collection, `W = ∑ p_i W(F_i)`. -/
 lemma W_bind (w : WParams) (F : 𝒢.ι → Coll) :
     (𝒢.bind F).W w = ∑' i, ENNReal.ofReal (𝒢.p i) * (F i).W w := sum_bind _ _
-
-/-- `μ_{bind} = ∑ p_i μ_{F_i}`. -/
-lemma meas_bind (F : 𝒢.ι → Coll) :
-    (𝒢.bind F).meas = Measure.sum fun i => ENNReal.ofReal (𝒢.p i) • (F i).meas := by
-  ext s hs
-  have e : ∀ 𝒢' : Coll, 𝒢'.meas s = 𝒢'.sum fun ℓ => ℓ.meas s := fun 𝒢' => by
-    rw [meas, Measure.sum_apply _ hs]; rfl
-  rw [e, sum_bind, Measure.sum_apply _ hs]
-  refine tsum_congr fun i => ?_
-  rw [smul_apply, smul_eq_mul, e]
 
 lemma mass_eq_one_iff : 𝒢.mass = 1 ↔ HasSum 𝒢.p 1 := by
   have hp : ∀ i, 0 ≤ 𝒢.p i := fun i => (𝒢.p_pos i).le
@@ -300,7 +270,7 @@ lemma bind {F : 𝒢.ι → Coll} (hF : ∀ i, P.IsGenFamily (F i)) : P.IsGenFam
   refine Eq.trans (tsum_congr fun i => ?_) h.mass_eq_one
   exact congrArg _ (hF i).mass_eq_one
 
-/-- `μ_𝒢` is a probability measure. -/
+/-- A check of the definitions, not used in the proofs. `μ_𝒢` is a probability measure. -/
 lemma isProbabilityMeasure_meas : IsProbabilityMeasure 𝒢.meas := by
   refine ⟨?_⟩
   rw [Coll.meas, Measure.sum_apply _ MeasurableSet.univ, ← h.mass_eq_one]
@@ -309,7 +279,7 @@ lemma isProbabilityMeasure_meas : IsProbabilityMeasure 𝒢.meas := by
   rw [smul_apply, measure_univ, smul_eq_mul]
 
 omit h in
-/-- `μ_𝒢(φ) = ∑ p_i μ_{ℓ_i}(φ)`. -/
+/-- A check of the definitions, not used in the proofs. `μ_𝒢(φ) = ∑ p_i μ_{ℓ_i}(φ)`. -/
 lemma hasSum_integral_meas {φ : E3 × E3 → ℝ} (hφ : Integrable φ 𝒢.meas) :
     HasSum (fun i => 𝒢.p i * ∫ x, φ x ∂(𝒢.pair i).meas) (∫ x, φ x ∂𝒢.meas) := by
   have := hasSum_integral_measure hφ
@@ -331,7 +301,7 @@ end Params.IsGenFamily
 /-- **Paper `def:W`** The properties of `W(ℓ)` stated after the definition: for a (generalized) standard pair
 the minimum of `𝔓_u(ℓ)` is attained and positive, and `𝔓(ℓ) ≤ W(ℓ) ≤ (1+Λ) 𝔓(ℓ)`. The definitions are
 `WParams.pairW` and `Coll.W`. The invariance under the rotations of the chart is `pairW_isometry`; the
-bounds for the families are `Params.IsGenFamily.bdry_le_W`; the additivity of `W` is `Coll.W_iUnion`,
+bounds for the families are `Params.IsGenFamily.bdry_le_W`; the additivity of `W` is
 `Coll.W_bind`. -/
 theorem pairW_bounds {P : Params} {ℓ : StdPair} (h : P.IsGenStdPair ℓ) (w : WParams) :
     0 < (⨅ u : Metric.sphere (0 : E2) 1, ℓ.dirBdry u) ∧

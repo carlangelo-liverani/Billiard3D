@@ -36,6 +36,7 @@ structure IsStdFamilyOf (P : Params) (T : Table) (w : WParams) (B : ℝ) (𝒢 :
 
 variable {P : Params} {T : Table} {w : WParams} {B : ℝ} {𝒢 : Coll}
 
+/-- A check of the definitions, not used in the proofs. -/
 lemma IsStdFamilyOf.isGen (h : P.IsStdFamilyOf T w B 𝒢) : P.IsGenFamilyOf T 𝒢 :=
   ⟨h.toIsGenFamily, h.inConfig⟩
 
@@ -43,7 +44,7 @@ lemma IsStdFamilyOf.pair_std (h : P.IsStdFamilyOf T w B 𝒢) (i : 𝒢.ι) :
     P.IsStdPairOf T (𝒢.pair i) :=
   ⟨h.std i, h.inConfig i⟩
 
-/-- `𝒢 ∈ 𝓕` if and only if the weights have sum `1`, the pairs are standard pairs of the table and
+/-- A check of the definitions, not used in the proofs. `𝒢 ∈ 𝓕` if and only if the weights have sum `1`, the pairs are standard pairs of the table and
 `W(𝒢) ≤ δ⁻¹ B`. -/
 theorem isStdFamilyOf_iff : P.IsStdFamilyOf T w B 𝒢 ↔
     HasSum 𝒢.p 1 ∧ (∀ i, P.IsStdPairOf T (𝒢.pair i)) ∧ 𝒢.W w ≤ ENNReal.ofReal (P.δ⁻¹ * B) :=

@@ -718,7 +718,7 @@ theorem step_exists (hδ : P.δ ≤ P.δ₀ P.b) (hr : T.IsReady P.toTableConst 
 
 /-! ## Lemma `lem:types` -/
 
-/-- If some point collides in the step, the obstacle of the step is determined. -/
+/-- Remark, not used in the proofs. If some point collides in the step, the obstacle of the step is determined. -/
 lemma IsStepOn.obstacle_unique {c : TableConst} {W : StdGraph} {j : Fin T.k} {w : Fin 3 → ℤ}
     (h : T.IsStepOn c W t i z) (h' : T.IsStepOn c W t j w)
     (hcol : ∃ ξ ∈ W.D, T.ColBy (W.phase ξ) t) : (i, z) = (j, w) := by

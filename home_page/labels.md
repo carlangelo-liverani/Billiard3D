@@ -75,6 +75,7 @@ labels not listed here are not formalised (mixing, recalled in `rem:mixing`, is 
 | `eq:etaG` | proved | `Billiard3D.StdGraph.phase` |
 | `eq:flat-cone` | proved | `Billiard3D.Table.IsPair.flat_cone` |
 | `eq:g-bound` | proved | `Billiard3D.Hit.secantCone_g_bound` |
+| `eq:gamma-hol-def` | proved | `Billiard3D.StdGraph.holderNorm` |
 | `eq:good-mass` | proved | `Billiard3D.Table.good_mass` |
 | `eq:h-lip` | proved | `Billiard3D.h_lip` (partial), `Billiard3D.Table.h_lip_pair` |
 | `eq:half-hoelder` | proved | `Billiard3D.Hit.two_point` (partial), `Billiard3D.Table.two_point_pair` |

@@ -6,7 +6,6 @@ public import Billiard3D.FirstEncounter.FirstShift
 /-!
 # Periodic sets and the mixing of `𝓕_♭` (beginning of Paper `app:E`)
 
-* `perSet`: the `ℤ³`-periodisation of a set of the lift (the paper works in `𝕋³ × ℝ³`).
 * `Table.mixing_flat`: mixing of `𝓕_♭` for `μ^♭`, from the mixing of the billiard map (conjugation by
   `Φ_{s_♭}`).
 -/
@@ -19,53 +18,6 @@ open scoped ENNReal
 noncomputable section
 
 namespace Billiard3D
-
-/-! ## Periodisation -/
-
-/-- The `ℤ³`-periodisation `⋃_u (S - u)` of a set of the lift. -/
-def perSet (S : Set (E3 × E3)) : Set (E3 × E3) := {x | ∃ u, tshift u x ∈ S}
-
-lemma subset_perSet (S : Set (E3 × E3)) : S ⊆ perSet S := fun x hx => ⟨0, by rwa [tshift_zero]⟩
-
-lemma isPeriodic_perSet (S : Set (E3 × E3)) : IsPeriodic (perSet S) := fun v x => by
-  constructor
-  · rintro ⟨u, hu⟩
-    exact ⟨v + u, by rwa [← tshift_tshift]⟩
-  · rintro ⟨u, hu⟩
-    refine ⟨u - v, ?_⟩
-    rw [tshift_tshift, add_sub_cancel]
-    exact hu
-
-lemma measurableSet_perSet {S : Set (E3 × E3)} (hS : MeasurableSet S) :
-    MeasurableSet (perSet S) := by
-  have e : perSet S = ⋃ u : Fin 3 → ℤ, tshift u ⁻¹' S := by ext x; simp [perSet]
-  rw [e]
-  exact MeasurableSet.iUnion fun u => (isometry_tshift u).continuous.measurable hS
-
-lemma perSet_mono {S S' : Set (E3 × E3)} (h : S ⊆ S') : perSet S ⊆ perSet S' :=
-  fun _ ⟨u, hu⟩ => ⟨u, h hu⟩
-
-lemma perSet_inter {S E : Set (E3 × E3)} (hE : IsPeriodic E) : perSet S ∩ E = perSet (S ∩ E) := by
-  ext x
-  constructor
-  · rintro ⟨⟨u, hu⟩, hx⟩
-    exact ⟨u, hu, (hE u x).2 hx⟩
-  · rintro ⟨u, hu, hx⟩
-    exact ⟨⟨u, hu⟩, (hE u x).1 hx⟩
-
-/-- The periodisation only depends on the set modulo `ℤ³`. -/
-lemma perSet_eq_of_tshift {S S' : Set (E3 × E3)} {u : Fin 3 → ℤ}
-    (h : ∀ y, y ∈ S' ↔ tshift (-u) y ∈ S) : perSet S' = perSet S := by
-  ext x
-  constructor
-  · rintro ⟨w, hw⟩
-    refine ⟨w + -u, ?_⟩
-    rw [← tshift_tshift]
-    exact (h _).1 hw
-  · rintro ⟨w, hw⟩
-    refine ⟨w + u, (h _).2 ?_⟩
-    rw [tshift_tshift, add_neg_cancel_right]
-    exact hw
 
 namespace Table
 
@@ -97,7 +49,6 @@ theorem mixing_flat {τmin s : ℝ} (hF : T.FiniteHorizon) (hg : T.SepBound τmi
   have e : (T.Fbs s)^[n] (flow0 s x) = flow0 s (T.F^[n] x) := by
     rw [iterate_Fbs_eq hF hg h0 hs (hg.flow0_mem_sigma hs hM), Fb_iterate hF hg h0 hs hM]
   simp only [mem_inter_iff, mem_preimage, e]
-
 
 end Table
 

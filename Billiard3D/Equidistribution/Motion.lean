@@ -239,15 +239,4 @@ lemma measurable_move_left (c : E3) (x : E3 × E3) : Measurable fun t : E3 × �
 lemma move_zero_one (c : E3) (x : E3 × E3) : move c (0, 1) x = x := by
   simp [move, rotq_one]
 
-lemma continuousAt_move {t : E3 × ℍ} (ht : t.2 ≠ 0) (c : E3) (x : E3 × E3) :
-    ContinuousAt (fun z : (E3 × ℍ) × (E3 × (E3 × E3)) => move z.2.1 z.1 z.2.2) (t, c, x) := by
-  have h1 : ContinuousAt (fun z : (E3 × ℍ) × (E3 × (E3 × E3)) => rotq z.1.2 (z.2.2.1 - z.2.1))
-      (t, c, x) :=
-    ContinuousAt.comp (f := fun z : (E3 × ℍ) × (E3 × (E3 × E3)) => (z.1.2, z.2.2.1 - z.2.1))
-      (g := fun z : ℍ × E3 => rotq z.1 z.2) (continuousAt_rotq ht _) (by fun_prop)
-  have h2 : ContinuousAt (fun z : (E3 × ℍ) × (E3 × (E3 × E3)) => rotq z.1.2 z.2.2.2) (t, c, x) :=
-    ContinuousAt.comp (f := fun z : (E3 × ℍ) × (E3 × (E3 × E3)) => (z.1.2, z.2.2.2))
-      (g := fun z : ℍ × E3 => rotq z.1 z.2) (continuousAt_rotq ht _) (by fun_prop)
-  exact ContinuousAt.prodMk (ContinuousAt.add (by fun_prop) h1) h2
-
 end Billiard3D

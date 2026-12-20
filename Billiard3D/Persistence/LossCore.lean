@@ -319,65 +319,6 @@ lemma integrable_chartMeas (h : P.IsGenStdPair ℓ) {f : E2 → ℝ} (hf : Conti
     (withDensity_absolutelyContinuous _ _)) K ?_
   filter_upwards [ae_chartMeas_mem h] with ξ hξ using hK ξ hξ
 
-/-- The estimate of the mass in Paper `lem:loss` (the set where the loss is large): `f = 𝔮₋ ≤ d 𝔮 + ε` outside `N₁ ∪ N₂`. The sets do
-not need to be measurable. -/
-lemma integral_loss_le (h : P.IsGenStdPair ℓ) {f q : E2 → ℝ} (hf : ContinuousOn f ℓ.D)
-    (hq : ContinuousOn q ℓ.D) (hq0 : ∀ ξ ∈ ℓ.D, 0 ≤ q ξ) (hq1 : ∀ ξ ∈ ℓ.D, q ξ ≤ 1)
-    (hf0 : ∀ ξ ∈ ℓ.D, 0 ≤ f ξ) (hfq : ∀ ξ ∈ ℓ.D, f ξ ≤ q ξ) {d ε M A B : ℝ} (hd : 0 ≤ d)
-    (hε : 0 ≤ ε)
-    (hM : ∀ ξ ∈ ℓ.D, q ξ ≤ M) (hM0 : 0 ≤ M) (hA : 0 ≤ A) (hB : 0 ≤ B) {N₁ N₂ : Set E2}
-    (hN : ∀ ξ ∈ ℓ.D, d * q ξ + ε < f ξ → ξ ∈ N₁ ∪ N₂) (h1 : ℓ.chartMeas N₁ ≤ ENNReal.ofReal A)
-    (h2 : ∫⁻ ξ in N₂, ENNReal.ofReal (q ξ) ∂ℓ.chartMeas ≤ ENNReal.ofReal B) :
-    ∫ ξ, f ξ ∂ℓ.chartMeas ≤ d * ∫ ξ, q ξ ∂ℓ.chartMeas + ε + (M * A + B) := by
-  have hprob := isProbabilityMeasure_chartMeas h
-  have hae := ae_chartMeas_mem h
-  have iq : Integrable q ℓ.chartMeas := integrable_chartMeas h hq (K := 1) fun ξ hξ => by
-    rw [abs_of_nonneg (hq0 ξ hξ)]; exact hq1 ξ hξ
-  have if' : Integrable f ℓ.chartMeas := integrable_chartMeas h hf (K := 1) fun ξ hξ => by
-    rw [abs_of_nonneg (hf0 ξ hξ)]; exact (hfq ξ hξ).trans (hq1 ξ hξ)
-  obtain ⟨S, hS⟩ : ∃ S, S = {ξ | ξ ∈ ℓ.D ∧ d * q ξ + ε < f ξ} := ⟨_, rfl⟩
-  have hSm : MeasurableSet S := by
-    have hg : ContinuousOn (fun ξ => f ξ - (d * q ξ + ε)) ℓ.D :=
-      hf.sub ((continuousOn_const.mul hq).add continuousOn_const)
-    have e : S = ℓ.D ∩ (fun ξ => f ξ - (d * q ξ + ε)) ⁻¹' Ioi 0 := by
-      rw [hS]; ext ξ
-      simp only [mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_Ioi, sub_pos]
-    rw [e]
-    exact (hg.isOpen_inter_preimage h.graph.isOpen isOpen_Ioi).measurableSet
-  have hSN : S ⊆ N₁ ∪ N₂ := fun ξ hξ => by rw [hS] at hξ; exact hN ξ hξ.1 hξ.2
-  have hg0 : ∀ᵐ ξ ∂ℓ.chartMeas, 0 ≤ d * q ξ + ε := by
-    filter_upwards [hae] with ξ hξ
-    have := hq0 ξ hξ
-    positivity
-  have ig : Integrable (fun ξ => d * q ξ + ε) ℓ.chartMeas :=
-    (iq.const_mul d).add (integrable_const ε)
-  have p1 : ∫ ξ in Sᶜ, f ξ ∂ℓ.chartMeas ≤ d * ∫ ξ, q ξ ∂ℓ.chartMeas + ε := by
-    calc ∫ ξ in Sᶜ, f ξ ∂ℓ.chartMeas ≤ ∫ ξ in Sᶜ, (d * q ξ + ε) ∂ℓ.chartMeas := by
-          refine setIntegral_mono_on_ae if'.integrableOn ig.integrableOn hSm.compl ?_
-          filter_upwards [hae] with ξ hξ hξS
-          by_contra hlt
-          exact hξS (by rw [hS]; exact ⟨hξ, not_le.1 hlt⟩)
-      _ ≤ ∫ ξ, (d * q ξ + ε) ∂ℓ.chartMeas := setIntegral_le_integral ig hg0
-      _ = _ := by
-          rw [integral_add (iq.const_mul d) (integrable_const ε), integral_const_mul]
-          simp
-  have p2 : ∫ ξ in S, f ξ ∂ℓ.chartMeas ≤ M * A + B := by
-    have hAB : 0 ≤ M * A + B := by positivity
-    refine (setIntegral_mono_on_ae if'.integrableOn iq.integrableOn hSm
-      (by filter_upwards [hae] with ξ hξ _ using hfq ξ hξ)).trans ?_
-    rw [← ENNReal.ofReal_le_ofReal_iff hAB, ofReal_integral_eq_lintegral_ofReal iq.integrableOn
-      (ae_restrict_of_ae (by filter_upwards [hae] with ξ hξ using hq0 ξ hξ)),
-      ENNReal.ofReal_add (by positivity) hB]
-    refine (lintegral_mono_set hSN).trans ((lintegral_union_le _ _ _).trans (add_le_add ?_ h2))
-    calc ∫⁻ ξ in N₁, ENNReal.ofReal (q ξ) ∂ℓ.chartMeas
-        ≤ ∫⁻ _ in N₁, ENNReal.ofReal M ∂ℓ.chartMeas := lintegral_mono_ae (ae_restrict_of_ae (by
-          filter_upwards [hae] with ξ hξ using ENNReal.ofReal_le_ofReal (hM ξ hξ)))
-      _ = ENNReal.ofReal M * ℓ.chartMeas N₁ := by rw [setLIntegral_const]
-      _ ≤ ENNReal.ofReal M * ENNReal.ofReal A := by gcongr
-      _ = ENNReal.ofReal (M * A) := (ENNReal.ofReal_mul hM0).symm
-  rw [← integral_add_compl hSm if']
-  linarith
-
 end Table
 
 end Billiard3D

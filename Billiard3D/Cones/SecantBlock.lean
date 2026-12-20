@@ -10,7 +10,7 @@ public import Billiard3D.Cones.Distances
   common itinerary, its duration and, for a collision step, the curvature `κ = r⁻¹` of the sphere,
   the collision times `τ, τ'` (counted from the beginning of the step) and the cosines
   `cos φ, cos φ'` of the collision angles of the two orbits
-  (`SChain.itinChain`, `ItinChain.exists_sChain`).
+  (`SChain.itinChain`).
 * `Step.trail c₀ l`: the number of steps of `l` after the last *good* collision, i.e. the last
   collision step with `cos φ ≥ c₀` (`cos φ` of the first orbit); it is the whole length of `l` if
   there is none. `Step.lastLag l`: for the last step of `l`, its duration `s` (free flight) or
@@ -164,18 +164,6 @@ theorem SChain.itinChain {l : List Step} {x x' y y' : E × E} (hc : SChain l x x
   | nil x x' => exact ItinChain.nil x x'
   | free s hs _ ih => simpa [Step.dur] using ItinChain.free s hs ih
   | hit c r hr h h' s hs hs' _ ih => simpa [Step.dur] using ItinChain.hit c r hr h h' s hs hs' ih
-
-/-- Every `ItinChain` is an `SChain` for some list of steps. -/
-theorem ItinChain.exists_sChain {t : ℝ} {x x' y y' : E × E} (hc : ItinChain t x x' y y') :
-    ∃ l, SChain l x x' y y' ∧ (l.map Step.dur).sum = t := by
-  induction hc with
-  | nil x x' => exact ⟨[], SChain.nil x x', by simp⟩
-  | free s hs _ ih =>
-    obtain ⟨l, hl, e⟩ := ih
-    exact ⟨_, SChain.free s hs hl, by simp [Step.dur, e]⟩
-  | hit c r hr h h' s hs hs' _ ih =>
-    obtain ⟨l, hl, e⟩ := ih
-    exact ⟨_, SChain.hit c r hr h h' s hs hs' hl, by simp [Step.dur, e]⟩
 
 /-! ## One step -/
 

@@ -517,7 +517,7 @@ lemma bdry_isometry : ℓ'.bdry = ℓ.bdry ∧ ∀ u, ℓ'.dirBdry (O u) = ℓ.d
     rw [hφ] at this
     simp only [O.inner_map_map, hφ, add_sub_cancel_right, O.symm_apply_apply, this]
 
-/-- `W(ℓ)` does not change if the coordinates in `D` are rotated (or translated); `G` plays no role. -/
+/-- Remark, not used in the proofs. `W(ℓ)` does not change if the coordinates in `D` are rotated (or translated); `G` plays no role. -/
 theorem pairW_isometry (w : WParams) : w.pairW ℓ' = w.pairW ℓ := by
   obtain ⟨h0, h1⟩ := bdry_isometry h O b hD hρ
   let e : Metric.sphere (0 : E2) 1 ≃ Metric.sphere (0 : E2) 1 :=

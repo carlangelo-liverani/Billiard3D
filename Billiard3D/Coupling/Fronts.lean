@@ -59,9 +59,6 @@ structure IsPair (T : Table) (P : Params) (ℓ : StdPair) : Prop where
 /-- The point `π_♭(𝔾(ξ))` of `ℓ^♭`. -/
 def xf (T : Table) (s : ℝ) (W : StdGraph) (ξ : E2) : E3 × E3 := T.piFlat s (W.phase ξ)
 
-/-- `ℓ^♭ = π_♭(𝔾(D))`. -/
-def flatLeaf (T : Table) (s : ℝ) (W : StdGraph) : Set (E3 × E3) := T.piFlat s '' W.leaf
-
 /-- The curvature `B_ℓ(x)` of the front of `ℓ` at `x = π_♭(𝔾(ξ))`: the curvature `B_G(ξ)` of the leaf
 carried by the free flight of duration `s - back`, which is in general negative. -/
 def Bf (T : Table) (s : ℝ) (W : StdGraph) (ξ : E2) : E3 →ₗ[ℝ] E3 :=
@@ -102,23 +99,5 @@ structure IsFront (Q : E3 → E3) (q₀ : E3) (R m H γ : ℝ) : Prop where
   norm_le : ∀ q ∈ Metric.ball q₀ R, ‖fderiv ℝ Q q‖ ≤ m
   holder : ∀ q ∈ Metric.ball q₀ R, ∀ q' ∈ Metric.ball q₀ R,
     ‖fderiv ℝ Q q - fderiv ℝ Q q'‖ ≤ H * ‖q - q'‖ ^ γ
-
-/-- The curvature of a front vanishes on the momentum. -/
-lemma IsFront.fderiv_self {Q : E3 → E3} {q₀ : E3} {R m H γ : ℝ} (h : IsFront Q q₀ R m H γ) {q : E3}
-    (hq : q ∈ Metric.ball q₀ R) : fderiv ℝ Q q (Q q) = 0 := by
-  have h1 : HasFDerivAt (fun x => ⟪Q x, Q x⟫) _ q :=
-    (h.diff q hq).hasFDerivAt.inner ℝ (h.diff q hq).hasFDerivAt
-  have h2 : (fun x => ⟪Q x, Q x⟫) =ᶠ[𝓝 q] fun _ => (1 : ℝ) := by
-    filter_upwards [Metric.isOpen_ball.mem_nhds hq] with x hx
-    rw [real_inner_self_eq_norm_sq, h.norm_eq x hx]; norm_num
-  have h3 := (h2.hasFDerivAt_iff.1 h1).unique (hasFDerivAt_const (1 : ℝ) q)
-  have key : ∀ v, ⟪Q q, fderiv ℝ Q q v⟫ = 0 := fun v => by
-    have := congrArg (fun L : E3 →L[ℝ] ℝ => L v) h3
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-      fderivInnerCLM_apply, zero_apply] at this
-    rw [real_inner_comm (Q q) (fderiv ℝ Q q v)] at this
-    linarith
-  refine ext_inner_right ℝ fun v => ?_
-  rw [h.symm q hq, key, inner_zero_left]
 
 end Billiard3D

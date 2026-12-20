@@ -30,14 +30,8 @@ namespace StdPair
 
 variable (ℓ : StdPair) (t : E3 × ℍ)
 
-@[simp] lemma moved_D : (ℓ.moved t).D = ℓ.D := rfl
-@[simp] lemma moved_ρ : (ℓ.moved t).ρ = ℓ.ρ := rfl
-@[simp] lemma moved_G : (ℓ.moved t).G = ℓ.G := rfl
-
 lemma moved_pos (ξ : E2) : (ℓ.moved t).pos ξ = ℓ.center + t.1 + rotq t.2 (ℓ.pos ξ - ℓ.center) := by
   simp only [StdGraph.pos, moved, add_sub_cancel_left, LinearIsometryEquiv.trans_apply, rotL_apply]
-
-lemma moved_vel (ξ : E2) : (ℓ.moved t).vel ξ = rotq t.2 (ℓ.vel ξ) := rfl
 
 lemma moved_phase (ξ : E2) : (ℓ.moved t).phase ξ = move ℓ.center t (ℓ.phase ξ) :=
   Prod.ext (ℓ.moved_pos t ξ) rfl

@@ -23,8 +23,7 @@ public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 * `StdPair.ρbar` = the extension of `ρ` to `closure D`; `StdPair.meas` = `μ_ℓ`.
 
 API for `h : P.IsGraph α W`: `h.smallLeaf` (so all the bounds of `lem:C2bound`),
-`h.contDiffAt_of_mem`, `h.hasFDerivAt_pos`, `h.hasFDerivAt_vel`, `h.norm_B_le`, `h.holder_B_le`,
-`h.lipschitzOn_pos`, …
+`h.contDiffAt_of_mem`, `h.hasFDerivAt_pos`, `h.norm_B_le`, `h.holder_B_le`, …
 -/
 
 @[expose] public section
@@ -107,7 +106,7 @@ lemma a₀_le : T.a₀ ≤ T.χ / 4 := by
   have := mul_le_mul_of_nonneg_left (min_le_right (T.κ / 2 * T.c₀) (1 / 4)) T.χ_pos.le
   unfold a₀; linarith
 
-/-- `𝔞₊ = χ^M 𝔞₀` (Paper, after `cor:secant-block`): the cone parameter after more than `M`
+/-- `𝔞₊ = χ^M 𝔞₀` (Paper, after `eq:sp_manif`): the cone parameter after more than `M`
 collisions. -/
 def aplus : ℝ := T.χ ^ T.M * T.a₀
 
@@ -146,11 +145,9 @@ variable (P : Params)
 lemma a_le_aplus : P.a ≤ P.aplus :=
   P.a_le.trans (mul_le_of_le_one_left P.aplus_pos.le (pow_le_one₀ P.χ_pos.le P.χ_lt_one.le))
 
-lemma a_le_a₀ : P.a ≤ P.a₀ := P.a_le_aplus.trans P.aplus_le
-
 lemma Z_pos : 0 < P.Z := lt_of_lt_of_le (by have := P.b_pos; positivity) P.Z_ge
 
-/-- `4 a₀ b ≤ 1`, so the cones `𝒞_{a₀,b}` and `𝒞_{a,b}` are not trivial. -/
+/-- A check of the definitions, not used in the proofs. `4 a₀ b ≤ 1`, so the cones `𝒞_{a₀,b}` and `𝒞_{a,b}` are not trivial. -/
 lemma four_a₀_b_le : 4 * P.a₀ * P.b ≤ 1 := by
   have h1 := P.a₀_le
   have h2 := P.b_le
@@ -175,7 +172,8 @@ def holderSemi (γ : ℝ) (ψ : E2 → F) : ℝ≥0∞ :=
   ⨆ (ξ ∈ W.D) (ξ' ∈ W.D) (_ : ξ ≠ ξ'),
     ENNReal.ofReal (‖ψ ξ - ψ ξ'‖ / ‖W.pos ξ - W.pos ξ'‖ ^ γ)
 
-/-- The norm `‖ψ‖_{𝒞^γ(D)}` (before Paper `eq:sp_manif`), in `[0,∞]`. -/
+/-- **Paper `eq:gamma-hol-def`** The norm `‖ψ‖_{𝒞^γ(D)}`, in `[0,∞]`. For the curvature `B_G` (`StdGraph.B`), with
+values in the linear maps of `ℝ³`, `‖·‖` is the operator norm, as in the paper. -/
 def holderNorm (γ : ℝ) (ψ : E2 → F) : ℝ≥0∞ :=
   (⨆ ξ ∈ W.D, ENNReal.ofReal ‖ψ ξ‖) + W.holderSemi γ ψ
 
@@ -329,10 +327,6 @@ lemma contDiffAt_of_mem (hξ : ξ ∈ W.D) : ContDiffAt ℝ 2 W.G ξ := h.contDi
 lemma hasFDerivAt_pos (hξ : ξ ∈ closure W.D) : HasFDerivAt W.pos (W.dpos ξ) ξ :=
   StdGraph.hasFDerivAt_pos (h.contDiff ξ hξ)
 
-/-- `D𝐏(ξ)` on `closure D`. -/
-lemma hasFDerivAt_vel (hξ : ξ ∈ closure W.D) : HasFDerivAt W.vel (W.dvel ξ) ξ :=
-  StdGraph.hasFDerivAt_vel (h.contDiff ξ hξ)
-
 /-- `D𝔾(ξ)` on `closure D`. -/
 lemma hasFDerivAt_phase (hξ : ξ ∈ closure W.D) :
     HasFDerivAt W.phase ((W.dpos ξ).prod (W.dvel ξ)) ξ :=
@@ -356,11 +350,6 @@ lemma holder_B_le (hξ : ξ ∈ W.D) (hξ' : ξ' ∈ W.D) :
   exact (h2 ξ hξ ξ' hξ').trans
     (mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg (norm_nonneg _) _))
 
-/-- `‖D²G(ξ)‖ ≤ 2√2 Z`. -/
-lemma norm_hess_le (hα : 0 ≤ α) (hξ : ξ ∈ W.D) : ‖W.hess ξ‖ ≤ 2 * √2 * P.Z :=
-  (StdGraph.norm_hess_le (h.contDiffAt_of_mem hξ) ((h.smallLeaf hα).norm_grad_le_one hξ)).trans
-    (mul_le_mul_of_nonneg_left (h.norm_B_le hξ) (by positivity))
-
 /-- The tangent vectors of the leaf are in the cone `𝒞_{α,b}`. -/
 lemma fderiv_mem_infCone (hξ : ξ ∈ W.D) (v : E2) :
     fderiv ℝ W.phase ξ v ∈ InfCone α P.b (W.phase ξ) :=
@@ -370,28 +359,6 @@ lemma fderiv_mem_infCone (hξ : ξ ∈ W.D) (v : E2) :
 lemma positive_curvature (hα : 0 ≤ α) (hξ : ξ ∈ W.D) (v : E2) :
     α * ‖v‖ ^ 2 ≤ ⟪v, -W.hess ξ v⟫ :=
   W.positive_curvature hα P.b_pos.le (h.contDiffAt_of_mem hξ) (h.fderiv_mem_infCone hξ v)
-
-/-- `𝐆` is Lipschitz on `D` with constant `2`. -/
-lemma lipschitzOn_pos (hα : 0 ≤ α) : LipschitzOnWith 2 W.pos W.D :=
-  LipschitzOnWith.of_dist_le_mul fun ξ hξ ξ' hξ' => by
-    simpa [dist_eq_norm] using (h.smallLeaf hα).norm_pos_sub_le hξ' hξ
-
-/-- `𝐏` is Lipschitz on `D` with constant `2b⁻¹`. -/
-lemma lipschitzOn_vel (hα : 0 ≤ α) : LipschitzOnWith (Real.toNNReal (2 * P.b⁻¹)) W.vel W.D :=
-  LipschitzOnWith.of_dist_le_mul fun ξ hξ ξ' hξ' => by
-    rw [Real.coe_toNNReal _ (by have := P.b_pos; positivity), dist_eq_norm, dist_eq_norm]
-    exact (h.smallLeaf hα).norm_vel_sub_le hξ' hξ
-
-/-- `G` is Lipschitz on `D` with constant `1`. -/
-lemma lipschitzOn_G (hα : 0 ≤ α) : LipschitzOnWith 1 W.G W.D :=
-  LipschitzOnWith.of_dist_le_mul fun ξ hξ ξ' hξ' => by
-    simpa [dist_eq_norm] using (h.smallLeaf hα).abs_G_sub_le hξ' hξ
-
-/-- `∇G` is Lipschitz on `D` with constant `4b⁻¹`. -/
-lemma lipschitzOn_grad (hα : 0 ≤ α) : LipschitzOnWith (Real.toNNReal (4 * P.b⁻¹)) (∇ W.G) W.D :=
-  LipschitzOnWith.of_dist_le_mul fun ξ hξ ξ' hξ' => by
-    rw [Real.coe_toNNReal _ (by have := P.b_pos; positivity), dist_eq_norm, dist_eq_norm]
-    exact (h.smallLeaf hα).norm_grad_sub_le hξ' hξ
 
 end Params.IsGraph
 
@@ -584,7 +551,7 @@ lemma aemeasurable_phase :
   ((h.graph.continuousOn_phase.mono subset_closure).aemeasurable
     h.graph.isOpen.measurableSet).mono_ac (withDensity_absolutelyContinuous _ _)
 
-/-- `μ_ℓ(φ) = ∫_D φ(𝔾(z)) ρ(z) dz`. -/
+/-- A check of the definitions, not used in the proofs. `μ_ℓ(φ) = ∫_D φ(𝔾(z)) ρ(z) dz`. -/
 theorem integral_meas {φ : E3 × E3 → ℝ} (hφ : AEStronglyMeasurable φ ℓ.meas) :
     ∫ x, φ x ∂ℓ.meas = ∫ z in ℓ.D, φ (ℓ.phase z) * ℓ.ρ z := by
   rw [StdPair.meas, integral_map h.aemeasurable_phase hφ,

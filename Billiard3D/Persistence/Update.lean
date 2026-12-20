@@ -335,28 +335,4 @@ theorem update_hat (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ C₀,
   exact ⟨key', i3, i1, i2, fun A hA => image_le_image hgr.isOpen hgen.continuousOn_ρ
     (fun ξ hξ => (hgen.ρ_pos ξ hξ).le) hfc hqc i1 i2 key' hA⟩
 
-/-- Paper `lem:update`, without the gaps after the collision (see `update_coupling`). Let `q` be a
-fraction on `ℓ^♭` as in `def:update`, with gaps at most `e`, `h`. Every point `𝓕_♭x` with `q₁(𝓕_♭x) > 0` has a partner in `𝓕_♭(ℓ'^♭)`, and
-`(𝔳₁)_*(q₁ (𝓕_♭)_*μ^♭_ℓ) ≤ (𝓕_♭)_* 𝔳_*(q μ^♭_ℓ)`. The inequality is written in the chart of `ℓ'`,
-before the collision: `V₁` is a partner map after the collision, read in `ℓ'`. -/
-theorem update_le (T : Table) (P₀ : Params) : ∃ C₀ ≥ 1, ∀ C ≥ C₀, ∃ δ₀ > 0, ∀ P : Params,
-    P.SameBut P₀ → P.δ ≤ δ₀ → T.Adm P → ∀ (ℓ ℓ' : StdPair), T.IsPair P ℓ → T.IsPair P ℓ' →
-    ∀ (q : E2 → ℝ) (V : E2 → E2) (u : E2 → ℝ) (e h H : ℝ), 0 < e → e ≤ 1 →
-      C * e ^ (1 - 3 * P.bet) ≤ 1 → T.Part P ℓ ℓ' q V u e h H →
-      (∀ ξ ∈ ℓ.D, 0 < T.update P C e h H ℓ ℓ' q V u ξ → ∃ w u₁, T.IsPartner₁ P.sf ℓ'.toStdGraph
-        (T.Fb P.sf (T.xf P.sf ℓ.toStdGraph ξ)) w u₁ ∧ |u₁| ≤ C * e ^ (1 - P.bet)) ∧
-      ∀ (V₁ : E2 → E2) (u₁ : E2 → ℝ), (∀ ξ ∈ ℓ.D, 0 < T.update P C e h H ℓ ℓ' q V u ξ →
-        T.IsPartner₁ P.sf ℓ'.toStdGraph (T.Fb P.sf (T.xf P.sf ℓ.toStdGraph ξ)) (V₁ ξ) (u₁ ξ) ∧
-          |u₁ ξ| ≤ C * e ^ (1 - P.bet)) →
-      ∀ A : Set E2, MeasurableSet A →
-        ∫⁻ ξ in {ξ ∈ ℓ.D | V₁ ξ ∈ A},
-            ENNReal.ofReal (T.update P C e h H ℓ ℓ' q V u ξ) ∂ℓ.chartMeas ≤
-          ∫⁻ ξ in {ξ ∈ ℓ.D | V ξ ∈ A}, ENNReal.ofReal (q ξ) ∂ℓ.chartMeas := by
-  obtain ⟨C₀, hC₀, h⟩ := update_hat T P₀
-  refine ⟨C₀, hC₀, fun C hC => ?_⟩
-  obtain ⟨δ₀, hδ₀, h⟩ := h C hC
-  refine ⟨δ₀, hδ₀, fun P hP hδ hT ℓ ℓ' hℓ hℓ' q V u e h' H he he1 hCe hp => ?_⟩
-  obtain ⟨k1, k2⟩ := h P hP hδ hT ℓ ℓ' hℓ hℓ' q V u e h' H he he1 hCe hp
-  exact ⟨k1, fun V₁ u₁ hV₁ => (k2 V₁ u₁ hV₁).2.2.2.2⟩
-
 end Billiard3D

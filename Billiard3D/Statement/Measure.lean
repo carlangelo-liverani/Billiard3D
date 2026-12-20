@@ -23,6 +23,7 @@ namespace SinaiBilliard
 
 open Billiard3D (lattice lattice_apply tshift)
 
+/-- A check of the definitions, not used in the proofs. -/
 lemma sphereArea_eq : sphereArea = Billiard3D.area := rfl
 
 instance : IsFiniteMeasure sphereArea := inferInstanceAs (IsFiniteMeasure Billiard3D.area)

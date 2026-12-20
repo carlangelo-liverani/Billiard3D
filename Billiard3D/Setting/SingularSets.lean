@@ -391,7 +391,7 @@ theorem sing_zero : T.Sing s 0 = {z ∈ T.Sigma s | T.TangState (flow0 (-s) z)} 
   rw [mem_regB_iff hT hg h0 hs, mem_MPos_iff_not_tang hM]
   simp [hz, fwd_zero]
 
-/-- Time reversal (proof of Paper `lem:sing`): `𝔖_n = Σ⁰_♭ ∪ {z : z^* ∈ 𝔖_{-n}}`, `n ≥ 1`. -/
+/-- Remark, not used in the proofs. Time reversal (proof of Paper `lem:sing`): `𝔖_n = Σ⁰_♭ ∪ {z : z^* ∈ 𝔖_{-n}}`, `n ≥ 1`. -/
 theorem sing_reversal {n : ℕ} (hn : 1 ≤ n) :
     T.Sing s n = T.Sing s 0 ∪ {z ∈ T.Sigma s | T.starb s z ∈ T.Sing s (-n)} := by
   rw [sing_zero hT hg h0 hs]

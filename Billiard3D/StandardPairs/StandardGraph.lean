@@ -536,12 +536,6 @@ theorem fderiv_phase_mem_infCone {a b : ℝ} (h : ContDiffAt ℝ 2 W.G ξ) (hD :
   have := local_to_inf hcone hγ hmem (Filter.Eventually.of_forall fun t => W.norm_vel _)
   simpa using this
 
-/-- `⟪δξ, -D²G(ξ) δξ⟫ ≥ a ‖δξ‖²` when the leaf satisfies the local cone condition. -/
-theorem positive_curvature_of_localCone {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (h : ContDiffAt ℝ 2 W.G ξ) (hD : W.D ∈ nhds ξ) (hcone : LocalCone a b W.leaf) (δ : E2) :
-    a * ‖δ‖ ^ 2 ≤ ⟪δ, -W.hess ξ δ⟫ :=
-  W.positive_curvature ha hb h (W.fderiv_phase_mem_infCone h hD hcone δ)
-
 /-! ## Global bounds on the leaf: `lem:C2bound` -/
 
 /-- Monotonicity of the leaf in the chart:
@@ -598,8 +592,6 @@ lemma b_pos : 0 < b := by linarith [h.δ_pos, h.hδ]
 lemma pos_zero : W.pos 0 = W.center := by simp [pos, h.G_zero]
 
 lemma N_zero : W.N 0 = 1 := by simp [N, h.grad_zero]
-
-lemma vel_zero : W.vel 0 = W.rot e3 := by simp [vel, varpi, h.N_zero, h.grad_zero]
 
 /-- `‖𝐏(ξ) - 𝐏(0)‖ < 1/8`. -/
 lemma norm_vel_sub_zero_lt (hξ : ξ ∈ W.D) : ‖W.vel ξ - W.vel 0‖ < 1 / 8 := by

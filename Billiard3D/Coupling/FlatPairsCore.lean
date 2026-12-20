@@ -456,13 +456,6 @@ theorem IsPair.last (hT : T.Adm P) (h : T.IsPair P ℓ) {Q : StdPair → Prop}
   refine absurd ?_ (free_ne_col hΩ hn hw (r := r) (by linarith [tau1_pos hcb.1]) r0)
   rw [← hx, ← hx', flow_of_colBy hcb hset, e]
 
-/-- The points of a descendant of `ℓ₀` either are as in `HasPast`, or are all reached from `ℓ₀`
-without collisions. -/
-lemma Descends.hasPast_or (hT : T.Adm P) {s : ℝ} (h : T.Descends P ℓ₀ s ℓ)
-    (hℓ : P.IsGenStdPairOf T ℓ) : T.HasPast P ℓ ∨
-      ∀ ξ ∈ ℓ.D, ∃ x ∈ ℓ₀.leaf, ¬ T.ColBy x s ∧ ℓ.phase ξ = flow0 s x :=
-  h.last_or hT (fun hst hℓ hsub => hst.hasPast hℓ hsub) hℓ
-
 /-- The points of a pair are as in `HasPast`. -/
 theorem IsPair.hasPast (hT : T.Adm P) (h : T.IsPair P ℓ) : T.HasPast P ℓ :=
   h.last hT fun hst hℓ hsub => hst.hasPast hℓ hsub
