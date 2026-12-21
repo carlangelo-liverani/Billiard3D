@@ -16,6 +16,15 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
+      # The runner guarantees only 14 GB of disk, and Lean, Mathlib and the documentation need about 20:
+      # remove large tools that this job does not use.
+      - name: Free disk space
+        run: |
+          before=$(df -h --output=avail / | tail -1)
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /usr/share/swift /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null || true
+          echo "::notice title=Free disk space::before:$before, after:$(df -h --output=avail / | tail -1)"
       - uses: actions/checkout@v7
       # Installs Lean, downloads Mathlib already compiled and builds the project: docgen-action needs it.
       - uses: leanprover/lean-action@v1
@@ -25,3 +34,7 @@ jobs:
       - uses: leanprover-community/docgen-action@main
         with:
           homepage: home_page
+      - name: Report the disk space
+        if: always()
+        run: |
+          echo "::notice title=Disk space at the end::$(df -h --output=avail / | tail -1)"
