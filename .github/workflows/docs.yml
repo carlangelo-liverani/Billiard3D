@@ -1,5 +1,6 @@
 # Builds the documentation (doc-gen4) and publishes it, with the folder home_page/, on GitHub Pages.
 # Enable it in the repository settings: Settings > Pages > Source: "GitHub Actions".
+# If a step fails, its errors are shown on the page of the run (annotations and summary).
 name: Documentation
 
 on:
@@ -12,43 +13,27 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   docs:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       # Installs Lean, downloads Mathlib already compiled and builds the project.
       - uses: leanprover/lean-action@v1
         with:
           use-github-cache: false
-      # doc-gen4 links each declaration to its source on GitHub, and reads the address of every
-      # dependency with `git remote get-url origin`. On the runner this failed for the dependencies
-      # installed by lean-action: set the address from lake-manifest.json, and report what was found.
-      - name: Check the git sources of the dependencies
-        shell: bash
-        run: |
-          python3 - << 'EOF'
-          import json, subprocess
-          def git(d, *a):
-              r = subprocess.run(['git', '-C', d, *a], capture_output=True, text=True)
-              return r.returncode, (r.stdout + r.stderr).strip().replace('\n', ' ')
-          lines = []
-          for p in json.load(open('lake-manifest.json'))['packages']:
-              d = '.lake/packages/' + p['name']
-              c, url = git(d, 'remote', 'get-url', 'origin')
-              h, head = git(d, 'rev-parse', 'HEAD')
-              note = ''
-              if c != 0 or not url.startswith(('https://', 'git@')):
-                  if c != 0:
-                      git(d, 'remote', 'add', 'origin', p['url'])
-                  else:
-                      git(d, 'remote', 'set-url', 'origin', p['url'])
-                  note = ' -> set to ' + git(d, 'remote', 'get-url', 'origin')[1]
-              lines.append(f"{p['name']}: origin [{c}] {url[:120]}{note}; HEAD [{h}] {head[:60]}")
-          print('\n'.join(lines))
-          print('::notice title=Git sources of the dependencies::' + '%0A'.join(l.replace('%', '%25') for l in lines))
-          EOF
-      # The same commands as scripts/build_docs.sh of docgen-action, but the output is kept in docs.log.
+      # Lake starts `git` from a large process; with the default policy Linux refuses with
+      # "not enough memory" although the memory is free.
+      - name: Allow processes to be started from large ones
+        run: sudo sysctl -w vm.overcommit_memory=1
+      # The commands of scripts/build_docs.sh of docgen-action, with the output kept in docs.log.
       - name: Build the documentation
         id: docs
         continue-on-error: true
@@ -71,38 +56,40 @@ jobs:
           path = "../"
           EOF
           cd docbuild
-          MATHLIB_NO_CACHE_ON_UPDATE=1 ~/.elan/bin/lake update Billiard3D 2>&1 | tee ../docs.log
-          ~/.elan/bin/lake build Billiard3D/Billiard3D:docs Billiard3D/Solution:docs 2>&1 | tee -a ../docs.log
-          cp -r .lake/build/doc ../home_page/docs
-      # Shows the errors on the page of the run, where they can be read without opening the log.
+          MATHLIB_NO_CACHE_ON_UPDATE=1 ~/.elan/bin/lake update Billiard3D 2>&1 | tee ../step.log
+          ~/.elan/bin/lake build Billiard3D/Billiard3D:docs Billiard3D/Solution:docs 2>&1 | tee -a ../step.log
       - name: Report the errors of the documentation
         if: steps.docs.outcome == 'failure'
         shell: bash
-        run: |
-          touch docs.log
-          {
-            echo "== errors"
-            grep -n -A 12 -E '✖|^error|[Ee]rror:|uncaught exception' docs.log | grep -v 'equational lemmas' | cut -c1-300 | head -n 60 || true
-            echo "== end of the log ($(wc -l < docs.log) lines)"
-            tail -n 25 docs.log | cut -c1-300
-            echo "== machine"
-            free -m; df -h / | tail -1
-            sudo dmesg | grep -i -E 'out of memory|killed process|segfault' | tail -n 5 || true
-          } > report.txt
-          cat report.txt
-          { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          python3 - << 'EOF'
-          text = open('report.txt', encoding='utf-8', errors='replace').read()
-          for i in range(0, min(len(text), 18000), 3000):   # an annotation holds a few thousand characters
-              part = text[i:i + 3000].replace('%', '%25').replace('\r', '').replace('\n', '%0A')
-              print(f'::error title=Documentation {i // 3000 + 1}::{part}')
-          EOF
-      # Builds the pages of home_page/ with Jekyll (see the Gemfile there) and publishes them,
-      # with the documentation if it has been built.
-      - uses: leanprover-community/docgen-action@main
+        run: bash .github/workflows/report.sh "Documentation"
+      # The pages of home_page/, made with Jekyll (see the Gemfile there).
+      - uses: ruby/setup-ruby@v1
         with:
-          homepage: home_page
-          api-docs: false
-      - name: Fail if the documentation is missing
-        if: steps.docs.outcome == 'failure'
+          ruby-version: "3.4"
+          working-directory: home_page
+          bundler-cache: true
+      - name: Build the home page
+        id: page
+        continue-on-error: true
+        shell: bash
+        working-directory: home_page
+        run: JEKYLL_ENV=production bundle exec jekyll build 2>&1 | tee ../step.log
+      - name: Report the errors of the home page
+        if: steps.page.outcome == 'failure'
+        shell: bash
+        run: bash .github/workflows/report.sh "Home page"
+      # The documentation is added after Jekyll, which does not need to read it.
+      - name: Put the documentation in the site
+        if: steps.page.outcome == 'success' && steps.docs.outcome == 'success'
+        run: cp -r docbuild/.lake/build/doc home_page/_site/docs
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.page.outcome == 'success'
+        with:
+          path: home_page/_site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.page.outcome == 'success'
+        uses: actions/deploy-pages@v4
+      - name: Fail if a part is missing
+        if: steps.docs.outcome == 'failure' || steps.page.outcome == 'failure'
         run: exit 1
