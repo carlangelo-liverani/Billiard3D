@@ -1,6 +1,7 @@
 source "https://rubygems.org"
 
 gem "jekyll", "~> 4.2"
+gem "bigdecimal"  # required by liquid 4.0.4; no longer a default gem from Ruby 3.4
 
 group :jekyll_plugins do
   gem "jekyll-optional-front-matter"  # labels.md has no front matter

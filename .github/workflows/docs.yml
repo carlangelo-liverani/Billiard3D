@@ -33,6 +33,14 @@ jobs:
       # "not enough memory" although the memory is free.
       - name: Allow processes to be started from large ones
         run: sudo sysctl -w vm.overcommit_memory=1
+      # The documentation of the dependencies (above all Mathlib) is kept between runs: it changes
+      # only with lean-toolchain or lake-manifest.json. Lake then rebuilds only what has changed.
+      - name: Restore the documentation of earlier runs
+        id: doccache
+        uses: actions/cache/restore@v6
+        with:
+          path: docbuild/.lake/build
+          key: docs-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
       # The commands of scripts/build_docs.sh of docgen-action, with the output kept in docs.log.
       - name: Build the documentation
         id: docs
@@ -58,6 +66,14 @@ jobs:
           cd docbuild
           MATHLIB_NO_CACHE_ON_UPDATE=1 ~/.elan/bin/lake update Billiard3D 2>&1 | tee ../step.log
           ~/.elan/bin/lake build Billiard3D/Billiard3D:docs Billiard3D/Solution:docs 2>&1 | tee -a ../step.log
+      # Saved also when the documentation of Billiard3D fails: that of Mathlib is still there.
+      # Not saved when the key was found: a key, once saved, cannot be overwritten.
+      - name: Save the documentation for later runs
+        if: steps.doccache.outputs.cache-hit != 'true' && (steps.docs.outcome == 'success' || steps.docs.outcome == 'failure')
+        uses: actions/cache/save@v6
+        with:
+          path: docbuild/.lake/build
+          key: ${{ steps.doccache.outputs.cache-primary-key }}
       - name: Report the errors of the documentation
         if: steps.docs.outcome == 'failure'
         shell: bash
